@@ -35,14 +35,16 @@ import type { CardDef, CombatEvent, CombatState, Effect, LastingId } from '../..
 import { blockPersists } from '../../src/core/weather';
 import { getCard } from '../../src/data/cards';
 import type { EventOutcome } from '../../src/data/events';
+import { cloneCombat } from './clone';
 import { MAX_RUN_STEPS, playEvent, type EventPolicy } from './autoplay';
 
 /**
  * A heuristic player for balance testing. In fights it tries every playable
  * card (and potion), simulates the rest of the round on a copy of the fight,
  * and plays the one that leaves the best position, until ending the turn is
- * best. It also picks the better of Out and Cover the same way. It knows the
- * fight's random seed, so it plays a little better than a person would.
+ * best. It also picks the better of Out and Cover the same way. It sees the
+ * real order of the draw pile when it tries a card that draws, which a person
+ * can't; expertplay.ts has a stronger player that doesn't.
  */
 
 const W_HP = 1;
@@ -52,14 +54,14 @@ const KILL_BONUS = 12;
 const POTION_VALUE = 8;
 const WIN_VALUE = 1000;
 /** What a Lasting card in play is worth at the start of a fight (less as the enemies' HP runs out). */
-const LASTING_VALUE: Record<LastingId, number> = { conductor: 14, steadyHands: 10, skyHarvest: 8 };
+export const LASTING_VALUE: Record<LastingId, number> = { conductor: 14, steadyHands: 10, skyHarvest: 8 };
 
-type Action = { kind: 'card'; uid: number; target?: number } | { kind: 'potion'; index: number; target?: number };
+export type Action = { kind: 'card'; uid: number; target?: number } | { kind: 'potion'; index: number; target?: number };
 
-const clone = (s: CombatState): CombatState => structuredClone(s);
+const clone = cloneCombat;
 
 /** Total damage a Burn of this size deals before it runs out. */
-const burnTotal = (burn = 0) => (burn * (burn + 1)) / 2;
+export const burnTotal = (burn = 0) => (burn * (burn + 1)) / 2;
 
 /** A rough worth of effects, used for the cauldron's contents and for picking cards. */
 export function effectsValue(effects: readonly Effect[], enemies = 1): number {
@@ -112,7 +114,7 @@ export function effectsValue(effects: readonly Effect[], enemies = 1): number {
 }
 
 /** How good a position is (after the enemies have acted). */
-function score(s: CombatState): number {
+export function score(s: CombatState): number {
   if (s.status === 'lost') return -WIN_VALUE;
   const p = s.player;
   let value = p.hp * W_HP + s.potions.length * POTION_VALUE;
@@ -160,7 +162,7 @@ function endTurnValue(s: CombatState): { value: number; exposed: boolean } {
   return best;
 }
 
-function candidates(s: CombatState): Action[] {
+export function candidates(s: CombatState): Action[] {
   const living = s.enemies.flatMap((e, i) => (isAlive(e) ? [i] : []));
   const actions: Action[] = [];
   const seen = new Set<string>();
@@ -176,7 +178,7 @@ function candidates(s: CombatState): Action[] {
   return actions;
 }
 
-function apply(s: CombatState, action: Action): CombatEvent[] | null {
+export function apply(s: CombatState, action: Action): CombatEvent[] | null {
   const result = action.kind === 'card' ? playCard(s, action.uid, action.target) : usePotion(s, action.index, action.target);
   return result.ok ? result.events : null;
 }
@@ -220,8 +222,11 @@ export interface FightStats {
   potionsUsed: number;
 }
 
-/** Plays a whole fight with the heuristic player. */
-export function smartFight(s: CombatState): FightStats {
+/** Plays one turn without ending it, and picks the stance. Returns the events of the cards played. */
+export type TurnPlayer = (s: CombatState) => CombatEvent[];
+
+/** Plays a whole fight, with the heuristic player unless told otherwise. */
+export function smartFight(s: CombatState, playTurn: TurnPlayer = smartTurn): FightStats {
   const stats: FightStats = {
     enemies: s.enemies.map((e) => e.defId).join('+'),
     turns: 0,
@@ -252,7 +257,7 @@ export function smartFight(s: CombatState): FightStats {
     }
   };
   for (let turn = 0; turn < 60 && s.status === 'playing'; turn++) {
-    count(smartTurn(s));
+    count(playTurn(s));
     if (s.status === 'playing') count(endTurn(s));
   }
   stats.turns = s.turn;
@@ -417,7 +422,7 @@ function pickBossRelic(ids: readonly string[], rng: Rng): string | undefined {
 }
 
 /** Plays a whole run with the heuristic player. */
-export function smartRun(seed: number, levels: Readonly<Levels> = NO_LEVELS): { run: RunState; stats: RunStats } {
+export function smartRun(seed: number, levels: Readonly<Levels> = NO_LEVELS, playTurn: TurnPlayer = smartTurn): { run: RunState; stats: RunStats } {
   const rng = new Rng(seed * 7919 + 17);
   const run = createRun(seed, levels);
   const grimoire = createGrimoire();
@@ -448,7 +453,7 @@ export function smartRun(seed: number, levels: Readonly<Levels> = NO_LEVELS): { 
     else {
       if (node.type === 'boss') stats.hpAtBoss.push(run.hp);
       const { state } = startFight(run);
-      stats.fights.push(smartFight(state));
+      stats.fights.push(smartFight(state, playTurn));
       const rewards = finishFight(run, state);
       const relic = rewards.bossRelics ? pickBossRelic(rewards.bossRelics, rng) : undefined;
       if (relic) {

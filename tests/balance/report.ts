@@ -2,7 +2,8 @@ import { it } from 'vitest';
 import { MAP_FLOORS } from '../../src/core/map';
 import { ACTS } from '../../src/data/acts';
 import { autoplayRun } from '../helpers/autoplay';
-import { smartRun, type FightStats, type RunStats } from '../helpers/smartplay';
+import { expertTurn } from '../helpers/expertplay';
+import { smartRun, smartTurn, type FightStats, type RunStats } from '../helpers/smartplay';
 
 /**
  * Balance report: plays many runs with the heuristic player and prints how
@@ -10,11 +11,14 @@ import { smartRun, type FightStats, type RunStats } from '../helpers/smartplay';
  * `RUNS=1000 SEED=1001 npm run balance` plays more runs, from another seed:
  * 200 runs can easily be 5 points off, so compare versions with a thousand or
  * more. `STORM=3 SNOW=1` plays with those weather
- * levels (also RAIN and HEATWAVE).
+ * levels (also RAIN and HEATWAVE). `PLAYER=expert`
+ * plays with the stronger player (expertplay.ts), at a few seconds a run.
  */
 const RUNS = Number(process.env.RUNS ?? 200);
 const level = (name: string) => Number(process.env[name] ?? 0);
 const LEVELS = { storm: level('STORM'), rain: level('RAIN'), heatwave: level('HEATWAVE'), snow: level('SNOW') };
+const EXPERT = process.env.PLAYER === 'expert';
+const PLAY_TURN = EXPERT ? expertTurn() : smartTurn;
 const FIRST_SEED = Number(process.env.SEED ?? 1);
 
 const avg = (xs: readonly number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
@@ -24,7 +28,7 @@ const fixed = (x: number) => x.toFixed(1);
 function report(runs: RunStats[]): string {
   const lines: string[] = [];
   const won = runs.filter((r) => r.won);
-  lines.push(`Levels: ${JSON.stringify(LEVELS)}`, `Runs: ${runs.length}, won: ${won.length} (${pct(won.length / runs.length)})`);
+  lines.push(`Player: ${EXPERT ? 'expert' : 'heuristic'}`, `Levels: ${JSON.stringify(LEVELS)}`, `Runs: ${runs.length}, won: ${won.length} (${pct(won.length / runs.length)})`);
   const lost = runs.filter((r) => !r.won);
   for (const act of ACTS) {
     const here = lost.filter((r) => r.act === act.number);
@@ -93,7 +97,7 @@ function report(runs: RunStats[]): string {
 }
 
 it('balance report', () => {
-  const runs = Array.from({ length: RUNS }, (_, i) => smartRun(FIRST_SEED + i, LEVELS).stats);
+  const runs = Array.from({ length: RUNS }, (_, i) => smartRun(FIRST_SEED + i, LEVELS, PLAY_TURN).stats);
   // For comparison: a player who plays random cards and picks rewards at random.
   const random = Array.from({ length: RUNS }, (_, i) => autoplayRun(FIRST_SEED + i, { distill: true }));
   const randomWins = random.filter((r) => r.status === 'won').length;

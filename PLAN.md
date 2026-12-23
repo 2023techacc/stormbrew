@@ -1036,3 +1036,45 @@ What the tuning changed:
   now it halves healing.
 
 `STORM=3 SNOW=1 npm run balance` plays any mix (also `RAIN`, `HEATWAVE`).
+
+### 12.8 A stronger computer player
+
+The heuristic player picks one card at a time and looks to the end of the
+round. The **expert** (`tests/helpers/expertplay.ts`) is for finding out what
+skill can overcome:
+- It only uses what a person can see. It imagines four versions of what is
+  hidden (the order of the draw pile, the sky after the forecast, where
+  lightning strikes) and picks what is best on average. A test shows that the
+  real hidden order can't change its choices.
+- It searches whole turns for combinations of cards, then plays its best three
+  first moves one more turn ahead.
+- Its idea of a good position was tuned on 400–600 fights that every version
+  played: an enemy's HP is worth half as much as the heuristic player thought,
+  and a win is worth no more than the HP left after it. HP lost per fight went
+  from 12.9 to 6.5.
+- Outside fights (cards, shops, paths) it still decides like the heuristic
+  player.
+
+| Runs won | Heuristic | Expert |
+|---|---|---|
+| No levels | 33% | 82% (200 runs, ±5) |
+| Storm 8 | 4% | 55% |
+| Rain 5 | 21% | 73% |
+| Heatwave 5 | 12% | 80% |
+| Snow 5 | 15% | 78% |
+| All at their highest | 1 of 300 | 16% |
+
+(The expert's level rows are 96 runs each, about ±9 points, on seeds where it
+won 77% without levels.)
+
+What it says about the levels: every one can be beaten by playing well, even
+all together. Rain, Heatwave and Snow alone hardly slow the expert down, so
+they are hard for average play but not for strong play; only Storm 8 is hard
+for both.
+
+`PLAYER=expert npm run balance` plays with it, at about 4 seconds a run (the
+heuristic player takes 0.04, now that copying a fight is much faster).
+
+Next: choosing cards, shops, sky cards and paths by the chance of winning the
+run, learned from recorded runs, and learning the value of a position the same
+way.
