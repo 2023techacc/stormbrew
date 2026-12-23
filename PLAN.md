@@ -1075,6 +1075,48 @@ for both.
 `PLAYER=expert npm run balance` plays with it, at about 4 seconds a run (the
 heuristic player takes 0.04, now that copying a fight is much faster).
 
-Next: choosing cards, shops, sky cards and paths by the chance of winning the
-run, learned from recorded runs, and learning the value of a position the same
-way.
+### 12.9 Choosing cards, shops and paths
+
+The **planned** player (`tests/helpers/plannedRun.ts`) also decides everything
+outside fights well. Whether a run was won says little about one card, so it
+learned from single fights instead:
+- A small neural network guesses what a fight will cost (HP lost, and the
+  chance of losing) from the deck, relics, potions, sky, weather levels,
+  enemies and HP. It was trained on 57,000 fights: about 60% with made-up decks,
+  the rest with decks an earlier version of it had built, changed a little at
+  random. On
+  fights it hadn't seen, it explains 74% of the differences in cost.
+- A card, relic, infusion, removal or weather card is worth what it saves in
+  the fights still to come. Skipping a card is a choice like any other.
+- Paths are searched to the act's boss, weighing what each place gives against
+  the danger of dying on the way.
+
+| Runs won | Heuristic | Expert in fights | Planned |
+|---|---|---|---|
+| No levels | 33% | 79% | 97% |
+| Storm 8 | 4% | 55% | 95% |
+| Rain 5 | 21% | 73% | 95% |
+| Heatwave 5 | 12% | 80% | 96% |
+| Snow 5 | 15% | 78% | 98% |
+| All at their highest | 1 of 300 | 18% | 70% |
+
+(Planned: 200 runs a row, about ±3 points, ±6 in the last row, on seeds not
+used for tuning. The expert's no-level and all-highest rows are on the same
+seeds; its other rows are from 12.8.)
+
+What it says about the game:
+- Choosing the deck matters as much as playing it: the heuristic player with
+  these choices wins 81% without levels.
+- Smaller decks win: it skips about 38% of card rewards and ends with 23 cards,
+  not 30.
+- One ladder at its highest is easy for this player. Harder levels have room.
+- It almost always takes Philosopher's Stone (97% of offers) and hardly ever
+  Thunder Drum (2%) or Bottomless Flask (10%).
+- It likes the flasks and essences of Thaw, Downpour and Tonic most, and never
+  took many ordinary cards (Pilfer, Whisk, Forked Lightning, Hoarfrost, ...).
+  Part of that can be the fight player not using a card well, so check before
+  changing one.
+
+`PLAYER=planned npm run balance` plays with it, at about 2 seconds a run. The
+model has to be trained again when content or balance changes
+(`tests/training/README.md`, about half an hour).

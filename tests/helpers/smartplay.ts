@@ -421,8 +421,32 @@ function pickBossRelic(ids: readonly string[], rng: Rng): string | undefined {
   return best;
 }
 
-/** Plays a whole run with the heuristic player. */
-export function smartRun(seed: number, levels: Readonly<Levels> = NO_LEVELS, playTurn: TurnPlayer = smartTurn): { run: RunState; stats: RunStats } {
+/** Everything a player decides outside fights. */
+export interface RunPolicy {
+  pickNode: (run: RunState, rng: Rng) => string | undefined;
+  visitShop: (run: RunState, rng: Rng) => void;
+  visitRest: (run: RunState, rng: Rng) => void;
+  events: (run: RunState, rng: Rng) => EventPolicy;
+  pickReward: (run: RunState, choices: readonly string[], rng: Rng) => string | undefined;
+  pickBossRelic: (run: RunState, ids: readonly string[], rng: Rng) => string | undefined;
+}
+
+export const HEURISTIC_POLICY: RunPolicy = {
+  pickNode,
+  visitShop,
+  visitRest,
+  events: smartEventPolicy,
+  pickReward: (_, choices, rng) => pickReward(choices, rng),
+  pickBossRelic: (_, ids, rng) => pickBossRelic(ids, rng),
+};
+
+/** Plays a whole run, with the heuristic player unless told otherwise. */
+export function smartRun(
+  seed: number,
+  levels: Readonly<Levels> = NO_LEVELS,
+  playTurn: TurnPlayer = smartTurn,
+  policy: RunPolicy = HEURISTIC_POLICY,
+): { run: RunState; stats: RunStats } {
   const rng = new Rng(seed * 7919 + 17);
   const run = createRun(seed, levels);
   const grimoire = createGrimoire();
@@ -441,26 +465,26 @@ export function smartRun(seed: number, levels: Readonly<Levels> = NO_LEVELS, pla
     gold: 0,
   };
   for (let step = 0; step < MAX_RUN_STEPS && run.status === 'playing'; step++) {
-    const id = pickNode(run, rng);
+    const id = policy.pickNode(run, rng);
     if (!id) break;
     const node = enterNode(run, id);
     stats.act = run.act;
     stats.floor = node.floor;
     stats.runFloor = runFloor(run, node);
-    if (node.type === 'rest') visitRest(run, rng);
-    else if (node.type === 'shop') visitShop(run, rng);
-    else if (node.type === 'event' && !playEvent(run, grimoire, smartEventPolicy(run, rng))) continue;
+    if (node.type === 'rest') policy.visitRest(run, rng);
+    else if (node.type === 'shop') policy.visitShop(run, rng);
+    else if (node.type === 'event' && !playEvent(run, grimoire, policy.events(run, rng))) continue;
     else {
       if (node.type === 'boss') stats.hpAtBoss.push(run.hp);
       const { state } = startFight(run);
       stats.fights.push(smartFight(state, playTurn));
       const rewards = finishFight(run, state);
-      const relic = rewards.bossRelics ? pickBossRelic(rewards.bossRelics, rng) : undefined;
+      const relic = rewards.bossRelics ? policy.pickBossRelic(run, rewards.bossRelics, rng) : undefined;
       if (relic) {
         takeBossRelic(run, rewards, relic);
         stats.bossRelics.push(relic);
       }
-      const pick = run.status === 'playing' ? pickReward(rewards.cardChoices, rng) : undefined;
+      const pick = run.status === 'playing' ? policy.pickReward(run, rewards.cardChoices, rng) : undefined;
       if (pick) addCardToDeck(run, pick);
       if (run.status === 'playing' && currentNode(run)?.type === 'boss') startNextAct(run);
     }

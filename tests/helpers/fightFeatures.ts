@@ -1,0 +1,131 @@
+import type { RunState } from '../../src/core/run';
+import type { CardDef, DeckCard, Effect, ElementId } from '../../src/core/types';
+import { ACTS } from '../../src/data/acts';
+import { CARDS, getCard } from '../../src/data/cards';
+import { DISTILLED_CARDS } from '../../src/data/distilled';
+import { activeRules, maxLevel } from '../../src/data/levels';
+import { RELICS } from '../../src/data/relics';
+import { getSkyCard } from '../../src/data/sky';
+
+/**
+ * What the fight model (fightModel.ts) knows about a fight before it starts:
+ * the deck, relics, potions, sky and weather levels, the enemies and the
+ * player's HP, as a list of numbers. Training data and predictions both come
+ * from here, so they can't drift apart; FEATURE_NAMES is stored with the
+ * trained model and checked when it is loaded.
+ */
+const ELEMENT_IDS: readonly ElementId[] = ['fire', 'water', 'earth', 'air', 'spark', 'frost'];
+const WEATHERS = ['clear', 'rain', 'storm', 'heatwave', 'snow'] as const;
+const CARD_IDS = [...Object.keys(CARDS), ...Object.keys(DISTILLED_CARDS)];
+const RELIC_IDS = Object.keys(RELICS);
+export const ENCOUNTER_KEYS = [...new Set(ACTS.flatMap((a) => Object.values(a.encounters).flatMap((tier: string[][]) => tier.map((e) => e.join('+')))))];
+const RULE_IDS = activeRules({ storm: maxLevel('storm'), rain: maxLevel('rain'), heatwave: maxLevel('heatwave'), snow: maxLevel('snow') }).map((r) => r.id);
+
+/** What a card does, in a few numbers, so cards seen rarely can be judged by what they share with others. */
+const TRAITS = ['cost', 'damage', 'damageAll', 'block', 'heal', 'draw', 'energy', 'burn', 'weak', 'brew', 'weather', 'lasting', 'other', 'attuned', ...ELEMENT_IDS] as const;
+type Trait = (typeof TRAITS)[number];
+
+function traitsOf(def: CardDef): Record<Trait, number> {
+  const traits = Object.fromEntries(TRAITS.map((id) => [id, 0])) as Record<Trait, number>;
+  traits.cost = def.cost;
+  const add = (e: Effect, share: number) => {
+    switch (e.type) {
+      case 'damage':
+        traits[e.all ? 'damageAll' : 'damage'] += (e.amount / 10) * share;
+        break;
+      case 'block':
+        traits.block += (e.amount / 10) * share;
+        break;
+      case 'heal':
+        traits.heal += (e.amount / 5) * share;
+        break;
+      case 'draw':
+      case 'energy':
+        traits[e.type] += e.amount * share;
+        break;
+      case 'applyStatus':
+        traits[e.status === 'burn' ? 'burn' : 'weak'] += (e.amount / 2) * share;
+        break;
+      case 'addElement':
+        traits[e.element] += share;
+        break;
+      case 'brew':
+      case 'lasting':
+        traits[e.type] += share;
+        break;
+      case 'setWeather':
+        traits.weather += share;
+        break;
+      default:
+        traits.other += share;
+    }
+  };
+  for (const e of def.effects) add(e, 1);
+  for (const e of def.attuned?.effects ?? []) add(e, 0.3);
+  traits.attuned = def.attuned ? 1 : 0;
+  return traits;
+}
+const traitCache = new Map<string, number[]>();
+function cardTraits(id: string): number[] {
+  let traits = traitCache.get(id);
+  if (!traits) traitCache.set(id, (traits = Object.values(traitsOf(getCard(id)))));
+  return traits;
+}
+
+export const FEATURE_NAMES: readonly string[] = [
+  'deckSize',
+  ...CARD_IDS.map((id) => `card:${id}`),
+  ...TRAITS.map((id) => `trait:${id}`),
+  ...ELEMENT_IDS.map((id) => `infused:${id}`),
+  ...RELIC_IDS.map((id) => `relic:${id}`),
+  ...WEATHERS.map((id) => `sky:${id}`),
+  'skyTurns',
+  'potions',
+  'hp',
+  'maxHp',
+  ...RULE_IDS.map((id) => `rule:${id}`),
+  ...ENCOUNTER_KEYS.map((id) => `enemies:${id}`),
+];
+const INDEX = new Map(FEATURE_NAMES.map((name, i) => [name, i]));
+const at = (name: string): number => {
+  const i = INDEX.get(name);
+  if (i === undefined) throw new Error(`No feature ${name}`);
+  return i;
+};
+const TRAITS_AT = at(`trait:${TRAITS[0]}`);
+export const HP_AT = at('hp');
+
+export type RunLike = Pick<RunState, 'deck' | 'relics' | 'potions' | 'sky' | 'hp' | 'maxHp' | 'levels'>;
+
+/** A run's features without the enemies: add those with `withEnemies`. */
+export function runFeatures(run: RunLike): Float64Array {
+  const x = new Float64Array(FEATURE_NAMES.length);
+  const add = (i: number, amount: number) => {
+    x[i] = (x[i] ?? 0) + amount;
+  };
+  // Shares of the deck, not counts: what matters is how often you draw a card.
+  const share = 10 / Math.max(1, run.deck.length);
+  add(at('deckSize'), run.deck.length / 10);
+  for (const card of run.deck as readonly DeckCard[]) {
+    add(at(`card:${card.id}`), share);
+    cardTraits(card.id).forEach((value, i) => add(TRAITS_AT + i, value * share));
+    if (card.infusion) add(at(`infused:${card.infusion}`), share);
+  }
+  for (const id of run.relics) add(at(`relic:${id}`), 1);
+  for (const id of run.sky) {
+    const card = getSkyCard(id);
+    add(at(`sky:${card.weather}`), (card.turns / 3) * (5 / run.sky.length));
+    add(at('skyTurns'), card.turns / 3 / run.sky.length);
+  }
+  add(at('potions'), run.potions.length);
+  add(HP_AT, run.hp / 40);
+  add(at('maxHp'), run.maxHp / 40);
+  for (const rule of activeRules(run.levels)) add(at(`rule:${rule.id}`), 1);
+  return x;
+}
+
+/** The index of the feature that says which enemies the fight is against. */
+export function enemiesFeature(enemies: readonly string[]): number {
+  return at(`enemies:${enemies.join('+')}`);
+}
+

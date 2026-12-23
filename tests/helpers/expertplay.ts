@@ -77,6 +77,12 @@ export function evaluate(s: CombatState, w: Weights): number {
 export const EXPERT: SearchOptions = { worlds: 4, width: 4, finalists: 3, turnsAhead: 1, weights: WEIGHTS };
 
 /**
+ * Without playing ahead. With decks the fight model chose (plannedRun.ts) this
+ * won more runs than EXPERT, and it is the player the model learned from.
+ */
+export const EXPERT_ONE_TURN: SearchOptions = { ...EXPERT, finalists: 0, turnsAhead: 0 };
+
+/**
  * A copy of the fight where everything the player can't see is made up. The
  * hidden cards are sorted before they are shuffled, so nothing about their real
  * order can reach a decision.
