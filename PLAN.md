@@ -1021,7 +1021,7 @@ was measured before its level 3 rule changed:
 | Heatwave | 33% | – | – | 25% | 21% | 12% | | | |
 | Snow | 33% | – | – | 27% | 21% | 15% | | | |
 
-All four at level 1: 25%. All four at their highest: 0 of 300, a challenge for people who plan better than the heuristic
+All four at level 1: 25%. All four at their highest: 1 of 300, a challenge for people who plan better than the heuristic
 player does.
 
 What the tuning changed:
