@@ -1,8 +1,10 @@
 import { Capacitor } from '@capacitor/core';
 import { isKnown, type Grimoire } from '../core/grimoire';
+import type { Records } from '../core/records';
 import type { ElementId, WeatherId } from '../core/types';
 import { RECIPES, getRecipe } from '../data/recipes';
-import { LANGUAGES, getLanguage, t, type Lang } from '../i18n';
+import { MAX_STORM_LEVEL, STORM_RULES } from '../data/storms';
+import { LANGUAGES, getLanguage, langTag, t, type Lang } from '../i18n';
 import { elementName, recipeName, recipeText, weatherName } from '../i18n/content';
 import { esc } from './dom';
 import { buzz } from './haptics';
@@ -22,6 +24,7 @@ export interface TitleActions {
   onNewRun: () => void;
   onSandbox: () => void;
   onGrimoire: () => void;
+  onRecords: () => void;
   onSettings: () => void;
 }
 
@@ -50,6 +53,7 @@ export function showTitle(root: HTMLElement, actions: TitleActions): void {
           <button class="secondary-button" data-action="grimoire">${ICONS.grimoire} ${esc(t('title.grimoire'))}</button>
           <span class="title-row">
             <button class="text-button" data-action="sandbox">${esc(t('title.sandbox'))}</button>
+            <button class="text-button" data-action="records">${ICONS.records} ${esc(t('title.records'))}</button>
             <button class="text-button" data-action="settings">${ICONS.settings} ${esc(t('title.settings'))}</button>
           </span>
         </span>
@@ -70,6 +74,7 @@ export function showTitle(root: HTMLElement, actions: TitleActions): void {
       } else actions.onNewRun();
     } else if (action === 'sandbox') actions.onSandbox();
     else if (action === 'grimoire') actions.onGrimoire();
+    else if (action === 'records') actions.onRecords();
     else if (action === 'settings') actions.onSettings();
   };
   render();
@@ -102,6 +107,100 @@ export function showGrimoire(root: HTMLElement, grimoire: Grimoire, onBack: () =
     playSfx('tap');
     onBack();
   };
+}
+
+/** How the finished runs went, kept between runs. */
+export function showRecords(root: HTMLElement, records: Records, onBack: () => void): void {
+  setWeatherFx(null);
+  const stat = (label: string, value: string | number) =>
+    `<span class="record"><strong>${esc(value)}</strong><small>${esc(label)}</small></span>`;
+  const date = new Intl.DateTimeFormat(langTag(getLanguage()), { month: 'short', day: 'numeric' });
+  root.innerHTML = `
+    <main class="screen enter">
+      <h2>${ICONS.records} ${esc(t('records.title'))}</h2>
+      <section class="record-grid">
+        ${stat(t('records.runs'), records.runs)}
+        ${stat(t('records.wins'), records.wins)}
+        ${stat(t('records.bestStorm'), records.bestStorm ?? '–')}
+        ${stat(t('records.bestFloor'), records.bestFloor || '–')}
+        ${stat(t('records.fights'), records.fightsWon)}
+      </section>
+      ${
+        records.recent.length
+          ? `<h3 class="records-heading">${esc(t('records.recent'))}</h3>
+            <ul class="run-list">
+              ${records.recent
+                .map(
+                  (r) => `<li>
+                    <span>${r.won ? ICONS.won : ICONS.lost} ${esc(r.won ? t('records.won') : t('records.floor', { floor: r.floor }))}</span>
+                    <span class="muted">${r.stormLevel > 0 ? `${esc(t('storm.level', { n: r.stormLevel }))} · ` : ''}${esc(date.format(r.endedAt))}</span>
+                  </li>`,
+                )
+                .join('')}
+            </ul>`
+          : `<p class="muted">${esc(t('records.none'))}</p>`
+      }
+      <button class="primary-button" data-action="back">${esc(t('common.back'))}</button>
+    </main>
+  `;
+  root.onclick = (event) => {
+    if (!(event.target as HTMLElement).closest('[data-action="back"]')) return;
+    playSfx('tap');
+    onBack();
+  };
+}
+
+export interface StormPickerActions {
+  /** The highest level that can be chosen. */
+  unlocked: number;
+  selected: number;
+  onStart: (level: number) => void;
+  onBack: () => void;
+}
+
+/** Before a new run, once a run has been won: how hard the climb will be. */
+export function showStormPicker(root: HTMLElement, actions: StormPickerActions): void {
+  setWeatherFx(null);
+  let level = actions.selected;
+  let entering = true;
+  const render = () => {
+    const step = (by: number, sign: string, label: string, possible: boolean) =>
+      `<button class="choice-button step" data-step="${by}" aria-label="${esc(label)}" ${possible ? '' : 'disabled'}>${sign}</button>`;
+    const next = actions.unlocked < MAX_STORM_LEVEL ? t('storm.unlockHint', { n: actions.unlocked }) : t('storm.allUnlocked');
+    root.innerHTML = `
+      <main class="screen ${entering ? 'enter' : ''}">
+        <h2>${ICONS.stormLevel} ${esc(t('storm.title'))}</h2>
+        <span class="storm-stepper">
+          ${step(-1, '−', t('storm.lower'), level > 0)}
+          <strong aria-live="polite">${level > 0 ? level : esc(t('storm.calm'))}</strong>
+          ${step(1, '+', t('storm.higher'), level < actions.unlocked)}
+        </span>
+        <ol class="storm-rules">
+          ${STORM_RULES.map((rule, i) => {
+            const locked = i >= actions.unlocked;
+            return `<li class="${i < level ? 'on' : ''}"><b>${i + 1}</b> ${
+              locked ? '🔒' : esc(t(`storm.rule.${rule.id}`, { n: rule.amount }))
+            }</li>`;
+          }).join('')}
+        </ol>
+        <p class="muted small">${esc(next)}</p>
+        <button class="primary-button" data-action="start">${esc(t('storm.start'))}</button>
+        <button class="text-button" data-action="back">${esc(t('common.back'))}</button>
+      </main>
+    `;
+    entering = false;
+  };
+  root.onclick = (event) => {
+    const el = (event.target as HTMLElement).closest<HTMLElement>('[data-step],[data-action]');
+    if (!el) return;
+    playSfx('tap');
+    if (el.dataset.step) {
+      level = Math.max(0, Math.min(actions.unlocked, level + Number(el.dataset.step)));
+      render();
+    } else if (el.dataset.action === 'start') actions.onStart(level);
+    else actions.onBack();
+  };
+  render();
 }
 
 export interface SettingsActions {

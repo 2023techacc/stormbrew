@@ -41,6 +41,7 @@ import {
   type EventResult,
 } from '../core/events';
 import type { Grimoire } from '../core/grimoire';
+import { recordRun, type Records } from '../core/records';
 import { makeRunSave, type RunSave } from '../core/save';
 import type { CombatState, ElementId } from '../core/types';
 import { getCard } from '../data/cards';
@@ -67,7 +68,7 @@ import { cardFace, showCombat } from './combatView';
 import { esc, fitCards } from './dom';
 import { capture, countTo, flash, fly, type Ghost } from './motion';
 import { playSfx, type Sfx } from './sound';
-import { clearRun, saveGrimoire, saveRun } from './storage';
+import { clearRun, saveGrimoire, saveRecords, saveRun } from './storage';
 import { baseText } from './text';
 import { ELEMENTS, EVENT_ICONS, ICONS, NODE_ICONS, RELIC_ICONS, WEATHERS, nodeIcon } from './theme';
 import { setWeatherFx } from './weatherFx';
@@ -76,6 +77,12 @@ export interface RunViewOptions {
   onExit: () => void;
   /** Recipes known so far; updated (and saved) as new ones are brewed. */
   grimoire: Grimoire;
+  /** Finished runs are added to these (and saved). */
+  records: Records;
+  /** "New run" on the last screen of a finished run. */
+  onNewRun: () => void;
+  /** The storm level of a new run. */
+  stormLevel?: number;
   /** A saved run to continue instead of starting a new one. */
   resume?: RunSave | null;
 }
@@ -85,12 +92,14 @@ export interface RunViewOptions {
  * boss. The run is saved after every action, so it can be continued later.
  */
 export function showRun(root: HTMLElement, options: RunViewOptions): void {
-  const { onExit, grimoire } = options;
-  let run: RunState = options.resume?.run ?? createRun(randomSeed());
+  const { onExit, grimoire, records } = options;
+  const run: RunState = options.resume?.run ?? createRun(randomSeed(), options.stormLevel);
   let screen: RunScreen = options.resume?.screen ?? { name: 'map' };
   let showDeck = false;
   let showSky = false;
   let message = '';
+  /** The storm level this run unlocked by being won. */
+  let unlocked: number | undefined;
   /**
    * What the next render does with the scroll position: arriving at the map
    * scrolls to the reachable spots, other new screens start at the top, and
@@ -122,7 +131,7 @@ export function showRun(root: HTMLElement, options: RunViewOptions): void {
     // A new screen fades in; redrawing the same one doesn't.
     const entering = scroll !== 'keep';
     if (screen.name === 'over') {
-      root.innerHTML = renderOver(run);
+      root.innerHTML = renderOver(run, unlocked);
       return;
     }
     const body =
@@ -199,8 +208,11 @@ export function showRun(root: HTMLElement, options: RunViewOptions): void {
 
   const afterFight = (combat: CombatState) => {
     const rewards = finishFight(run, combat);
-    if (run.status !== 'playing') go({ name: 'over' });
-    else if (rewards.bossRelics?.length) go({ name: 'bossRelic', rewards });
+    if (run.status !== 'playing') {
+      unlocked = recordRun(records, run, Date.now());
+      saveRecords(records);
+      go({ name: 'over' });
+    } else if (rewards.bossRelics?.length) go({ name: 'bossRelic', rewards });
     else go({ name: 'reward', rewards });
   };
 
@@ -364,10 +376,8 @@ export function showRun(root: HTMLElement, options: RunViewOptions): void {
     if (screen.name === 'over') {
       if (d.action) playSfx('tap');
       if (d.action === 'new-run') {
-        run = createRun(randomSeed());
-        showDeck = false;
-        showSky = false;
-        go({ name: 'map' });
+        root.onclick = null;
+        options.onNewRun();
       } else if (d.action === 'title') {
         root.onclick = null;
         onExit();
@@ -468,8 +478,10 @@ function renderMap(run: RunState): string {
 
   return `
     <p class="map-title muted small"><strong>${esc(t('map.act', { n: run.act }))} · ${esc(actName(run.act))}</strong>${
-      // How to move, until the first move of the run.
-      run.act === 1 && run.nodeId === null ? ` · ${esc(t('map.hint'))}` : ''
+      run.stormLevel > 0 ? ` · ${ICONS.stormLevel} ${esc(t('storm.level', { n: run.stormLevel }))}` : ''
+    }${
+      // How to move, until the first move of the run (whoever plays a storm level has won before).
+      run.stormLevel === 0 && run.act === 1 && run.nodeId === null ? ` · ${esc(t('map.hint'))}` : ''
     }</p>
     <section class="map" style="--rows: ${rows}">
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lines.join('')}</svg>
@@ -780,7 +792,7 @@ function renderSky(run: RunState): string {
   `;
 }
 
-function renderOver(run: RunState): string {
+function renderOver(run: RunState, unlocked?: number): string {
   const won = run.status === 'won';
   const floor = runFloor(run);
   return `
@@ -793,6 +805,8 @@ function renderOver(run: RunState): string {
             ? t('over.lostText1', { floor })
             : t('over.lostText', { floor, n: run.fightsWon }),
       )}</p>
+      ${run.stormLevel > 0 ? `<p>${ICONS.stormLevel} ${esc(t('storm.level', { n: run.stormLevel }))}</p>` : ''}
+      ${unlocked !== undefined ? `<p class="unlocked">${ICONS.stormLevel} ${esc(t('over.unlocked', { n: unlocked }))}</p>` : ''}
       <p class="muted small">
         ${esc(t('over.summary', { n: run.deck.length, relics: run.relics.map((id) => RELIC_ICONS[id] ?? '').join(' ') }))}
       </p>

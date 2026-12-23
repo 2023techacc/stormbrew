@@ -202,6 +202,10 @@ export const CARD_KIND_COLORS: Record<CardKind, string> = {
 export const RARE_COLOR = '#e8c35a';
 
 export const ICONS = {
+  stormLevel: '⛈️',
+  records: '🏆',
+  won: '🏆',
+  lost: '💀',
   attack: '⚔️',
   block: '🛡️',
   energy: '⚡',

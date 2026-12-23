@@ -195,7 +195,10 @@ button {
 .title-row {
   display: flex;
   justify-content: center;
-  gap: 8px;
+  gap: 4px;
+  /* Three short buttons on one line, a little wider than the big buttons above. */
+  margin: 0 -44px;
+  white-space: nowrap;
 }
 
 .settings-group {
@@ -247,6 +250,100 @@ button {
   border: none;
   background: none;
   color: var(--text-muted);
+}
+
+/* ---------- Storm levels and records ---------- */
+
+.storm-stepper {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.storm-stepper strong {
+  min-width: 96px;
+  font-size: 1.75rem;
+}
+
+.choice-button.step {
+  min-width: 52px;
+  padding: 0;
+  font-size: 1.5rem;
+}
+
+.choice-button.step:disabled {
+  opacity: 0.35;
+}
+
+.storm-rules,
+.run-list {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.85rem;
+  text-align: start;
+}
+
+.storm-rules li,
+.run-list li {
+  display: flex;
+  gap: 10px;
+  padding: calc(3px + var(--roomy) * 0.02) 10px;
+  border-radius: 8px;
+  background: rgb(0 0 0 / 0.25);
+}
+
+.storm-rules li {
+  color: var(--text-muted);
+}
+
+.storm-rules li.on {
+  color: var(--text);
+  background: color-mix(in srgb, #e0a33a 25%, transparent);
+}
+
+.run-list li {
+  justify-content: space-between;
+}
+
+.record-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.record {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 30%;
+  padding: 6px;
+  border-radius: 12px;
+  background: rgb(0 0 0 / 0.25);
+}
+
+.record strong {
+  font-size: 1.4rem;
+}
+
+.record small,
+.records-heading {
+  color: var(--text-muted);
+}
+
+.records-heading {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.unlocked {
+  color: #e0a33a;
+  font-weight: 700;
 }
 
 /* ---------- Combat screen ---------- */

@@ -416,9 +416,9 @@ function pickBossRelic(ids: readonly string[], rng: Rng): string | undefined {
 }
 
 /** Plays a whole run with the heuristic player. */
-export function smartRun(seed: number): { run: RunState; stats: RunStats } {
+export function smartRun(seed: number, stormLevel = 0): { run: RunState; stats: RunStats } {
   const rng = new Rng(seed * 7919 + 17);
-  const run = createRun(seed);
+  const run = createRun(seed, stormLevel);
   const grimoire = createGrimoire();
   const stats: RunStats = {
     won: false,

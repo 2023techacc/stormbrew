@@ -168,6 +168,8 @@ export interface EnemyState extends Combatant {
   gatherIndex: number;
   /** Its next brew fails. */
   spoiled: boolean;
+  /** Extra damage on every hit (storm levels). */
+  damageBonus?: number;
 }
 
 export type CombatStatus = 'playing' | 'won' | 'lost';

@@ -5,6 +5,7 @@ import { EVENT_IDS, eventInAct } from '../data/events';
 import { RECIPES } from '../data/recipes';
 import { BOSS_RELIC_POOL, RELIC_POOL, STARTING_RELICS, getRelic } from '../data/relics';
 import { SKY_POOL, STARTING_SKY, getSkyCard } from '../data/sky';
+import { MAX_STORM_LEVEL, stormRule } from '../data/storms';
 import { t } from '../i18n';
 import { BASE_ELEMENTS, createCombat, potionCapacity } from './combat';
 import { MAP_FLOORS, generateMap, reachableNodes, type MapNode, type MapState } from './map';
@@ -108,6 +109,8 @@ export interface ShopState {
  */
 export interface RunState {
   rngState: number;
+  /** How hard the climb is: 0, or a storm level (see data/storms.ts). */
+  stormLevel: number;
   /** The act being played: 1, 2 or 3 (see data/acts.ts). */
   act: number;
   hp: number;
@@ -160,15 +163,19 @@ export type RunScreen =
   | { name: 'event'; step: 'choose' | 'pickCard' | 'pickSky' | 'pickReward' }
   | { name: 'over' };
 
-export function createRun(seed: number): RunState {
+export function createRun(seed: number, stormLevel = 0): RunState {
+  if (!Number.isInteger(stormLevel) || stormLevel < 0 || stormLevel > MAX_STORM_LEVEL) {
+    throw new Error(`Unknown storm level: ${stormLevel}`);
+  }
   const rng = new Rng(seed);
   const map = generateMap(rng);
   return {
     rngState: rng.getState(),
+    stormLevel,
     act: 1,
     hp: PLAYER_MAX_HP,
     maxHp: PLAYER_MAX_HP,
-    gold: STARTING_GOLD,
+    gold: STARTING_GOLD - (stormRule(stormLevel, 'startGold') ?? 0),
     deck: STARTER_DECK.map((id) => ({ id })),
     relics: [...STARTING_RELICS],
     potions: [],
@@ -245,6 +252,8 @@ export function startFight(run: RunState): { state: CombatState; events: CombatE
     seed,
     deck: run.deck,
     enemies,
+    enemyHpBonus: stormRule(run.stormLevel, node.type === 'boss' ? 'bossHp' : isEliteFight(run, node) ? 'eliteHp' : 'enemyHp'),
+    enemyDamageBonus: run.act >= 2 ? stormRule(run.stormLevel, 'enemyDamage') : undefined,
     playerHp: run.hp,
     playerMaxHp: run.maxHp,
     relics: run.relics,
@@ -356,7 +365,7 @@ export function takeBossRelic(run: RunState, rewards: FightRewards, id: string):
 
 /**
  * After an act's boss: on to the next act's map. You rest before the climb and
- * heal fully. Returns how much was healed.
+ * heal fully (only part of the way on the highest storm level). Returns how much was healed.
  */
 export function startNextAct(run: RunState): number {
   if (run.act >= LAST_ACT) throw new Error('There is no act after the last one');
@@ -366,7 +375,8 @@ export function startNextAct(run: RunState): number {
   run.visited = [];
   delete run.shop;
   delete run.event;
-  return heal(run, run.maxHp);
+  const missing = run.maxHp - run.hp;
+  return heal(run, Math.ceil((missing * (stormRule(run.stormLevel, 'actHeal') ?? 100)) / 100));
 }
 
 export function addCardToDeck(run: RunState, cardId: string): void {
@@ -377,11 +387,12 @@ export function addCardToDeck(run: RunState, cardId: string): void {
 // ---------- Rest sites ----------
 
 export function restHealAmount(run: RunState): number {
-  return Math.min(Math.ceil(run.maxHp * REST_HEAL), run.maxHp - run.hp);
+  const percent = stormRule(run.stormLevel, 'restHeal') ?? REST_HEAL * 100;
+  return Math.min(Math.ceil((run.maxHp * percent) / 100), run.maxHp - run.hp);
 }
 
 export function rest(run: RunState): number {
-  return heal(run, Math.ceil(run.maxHp * REST_HEAL));
+  return heal(run, restHealAmount(run));
 }
 
 /** Infusing permanently adds an element to a card: playing it also adds that element. */
@@ -423,10 +434,13 @@ function createShop(run: RunState): ShopState {
   });
 }
 
-/** A shop price, after the Golden Scale's discount. */
+/** A shop price, after the storm level's increase and the Golden Scale's discount. */
 function shopPrice(run: RunState, price: number): number {
-  return run.relics.includes('goldenScale') ? Math.round(price * GOLDEN_SCALE_PRICE) : price;
+  const raised = Math.round((price * (100 + (stormRule(run.stormLevel, 'shopPrices') ?? 0))) / 100);
+  return run.relics.includes('goldenScale') ? discounted(raised) : raised;
 }
+
+const discounted = (price: number) => Math.round(price * GOLDEN_SCALE_PRICE);
 
 export type ShopResult = { ok: true } | { ok: false; reason: string };
 
@@ -525,9 +539,9 @@ export function gainRelic(run: RunState, id: string): void {
   if (id === 'goldenScale' && run.shop) {
     const shop = run.shop;
     for (const item of [...shop.cards, ...shop.relics, ...shop.potions, ...shop.sky]) {
-      if (!item.sold) item.price = shopPrice(run, item.price);
+      if (!item.sold) item.price = discounted(item.price);
     }
-    shop.removalPrice = shopPrice(run, shop.removalPrice);
+    shop.removalPrice = discounted(shop.removalPrice);
   }
 }
 

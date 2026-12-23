@@ -65,6 +65,9 @@ export interface CombatSetup {
   /** Card ids, or deck cards with infusions. */
   deck: Array<string | DeckCard>;
   enemies: string[];
+  /** Enemies have this % more HP, and hit for this much more (storm levels). */
+  enemyHpBonus?: number;
+  enemyDamageBonus?: number;
   playerHp: number;
   playerMaxHp: number;
   startWeather?: WeatherId;
@@ -144,17 +147,19 @@ export function createCombat(setup: CombatSetup): { state: CombatState; events: 
     },
     enemies: setup.enemies.map((id) => {
       const def = getEnemy(id);
+      const maxHp = Math.round((def.maxHp * (100 + (setup.enemyHpBonus ?? 0))) / 100);
       return {
         defId: id,
         name: def.name,
-        hp: def.maxHp,
-        maxHp: def.maxHp,
+        hp: maxHp,
+        maxHp,
         block: 0,
         statuses: {},
         moveIndex: 0,
         cauldron: [],
         gatherIndex: 0,
         spoiled: false,
+        ...(setup.enemyDamageBonus ? { damageBonus: setup.enemyDamageBonus } : {}),
       };
     }),
     drawPile: rng.shuffle(deck),
@@ -359,13 +364,13 @@ export function playerAttackDamage(
 }
 
 /**
- * How much an enemy's attack will hit for: its bonuses (Attuned, and against
- * a player out in the open), then weather, then Weak.
+ * How much an enemy's attack will hit for: its bonuses (Attuned, against a
+ * player out in the open, and from the storm level), then weather, then Weak.
  */
 export function enemyAttackDamage(enemy: EnemyState, move: EnemyMove, weather: WeatherId, playerExposed = false): number {
   const attuned = move.attuned?.weather === weather ? (move.attuned.damage ?? 0) : 0;
   const hunting = playerExposed ? (move.exposedBonus ?? 0) : 0;
-  const amount = modifyDamage((move.damage ?? 0) + attuned + hunting, move.element, weather);
+  const amount = modifyDamage((move.damage ?? 0) + attuned + hunting + (enemy.damageBonus ?? 0), move.element, weather);
   return enemy.statuses.weak ? Math.floor(amount * WEAK_MULTIPLIER) : amount;
 }
 
