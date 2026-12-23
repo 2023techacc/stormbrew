@@ -1,7 +1,8 @@
 import './style.css';
-import { suggestedStorm, unlockedStorm } from './core/records';
+import { suggestedLevels, unlockedLevels } from './core/records';
 import { SANDBOX_ENEMIES, createSandbox } from './core/sandbox';
 import type { RunSave } from './core/save';
+import type { Levels } from './data/levels';
 import { langTag, setLanguage, type Lang } from './i18n';
 import { showCombat } from './ui/combatView';
 import { setVibrationEnabled } from './ui/haptics';
@@ -9,7 +10,7 @@ import { showRun } from './ui/runView';
 import type { Settings } from './ui/settings';
 import { setSoundEnabled, unlockAudio } from './ui/sound';
 import { loadGrimoire, loadRecords, loadRun, loadSettings, saveSettings } from './ui/storage';
-import { showGrimoire, showRecords, showSettings, showStormPicker, showTitle } from './ui/titleView';
+import { showGrimoire, showRecords, showSettings, showLevelPicker, showTitle } from './ui/titleView';
 import { setEffectsEnabled } from './ui/weatherFx';
 
 const app = document.querySelector<HTMLDivElement>('#app');
@@ -19,7 +20,7 @@ const root: HTMLElement = app;
 /** Discovered recipes, kept across runs. Loaded once and updated in place. */
 const grimoire = loadGrimoire();
 
-/** Finished runs and the storm levels they unlocked. Loaded once and updated in place. */
+/** Finished runs and the weather levels they unlocked. Loaded once and updated in place. */
 const records = loadRecords();
 
 const settings = loadSettings();
@@ -68,19 +69,18 @@ function goToTitle(): void {
   });
 }
 
-function startRun(start: { resume?: RunSave; stormLevel?: number }): void {
+function startRun(start: { resume?: RunSave; levels?: Levels }): void {
   showRun(root, { onExit: goToTitle, onNewRun: newRun, grimoire, records, ...start });
 }
 
-/** Starts a new run; once storm levels are unlocked, the player chooses one first. */
+/** Starts a new run; after the first win, the player chooses weather levels first. */
 function newRun(): void {
   window.scrollTo(0, 0);
-  const unlocked = unlockedStorm(records);
-  if (unlocked === 0) return startRun({});
-  showStormPicker(root, {
-    unlocked,
-    selected: suggestedStorm(records),
-    onStart: (stormLevel) => startRun({ stormLevel }),
+  if (!records.best) return startRun({});
+  showLevelPicker(root, {
+    unlocked: unlockedLevels(records),
+    selected: suggestedLevels(records),
+    onStart: (levels) => startRun({ levels }),
     onBack: goToTitle,
   });
 }

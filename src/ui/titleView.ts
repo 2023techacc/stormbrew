@@ -3,11 +3,12 @@ import { isKnown, type Grimoire } from '../core/grimoire';
 import type { Records } from '../core/records';
 import type { ElementId, WeatherId } from '../core/types';
 import { RECIPES, getRecipe } from '../data/recipes';
-import { MAX_STORM_LEVEL, STORM_RULES } from '../data/storms';
+import { LADDERS, LADDER_IDS, maxLevel, type LadderId, type Levels } from '../data/levels';
 import { LANGUAGES, getLanguage, langTag, t, type Lang } from '../i18n';
 import { elementName, recipeName, recipeText, weatherName } from '../i18n/content';
 import { esc } from './dom';
 import { buzz } from './haptics';
+import { levelIcons } from './levels';
 import { TOGGLES, type Settings, type Toggle } from './settings';
 import { playSfx } from './sound';
 import { baseText } from './text';
@@ -121,9 +122,12 @@ export function showRecords(root: HTMLElement, records: Records, onBack: () => v
       <section class="record-grid">
         ${stat(t('records.runs'), records.runs)}
         ${stat(t('records.wins'), records.wins)}
-        ${stat(t('records.bestStorm'), records.bestStorm ?? '–')}
         ${stat(t('records.bestFloor'), records.bestFloor || '–')}
         ${stat(t('records.fights'), records.fightsWon)}
+        <span class="record wide">
+          <strong>${LADDER_IDS.map((id) => `<span>${WEATHERS[id].icon} ${records.best?.[id] ?? '–'}</span>`).join('')}</strong>
+          <small>${esc(t('records.best'))}</small>
+        </span>
       </section>
       ${
         records.recent.length
@@ -133,7 +137,7 @@ export function showRecords(root: HTMLElement, records: Records, onBack: () => v
                 .map(
                   (r) => `<li>
                     <span>${r.won ? ICONS.won : ICONS.lost} ${esc(r.won ? t('records.won') : t('records.floor', { floor: r.floor }))}</span>
-                    <span class="muted">${r.stormLevel > 0 ? `${esc(t('storm.level', { n: r.stormLevel }))} · ` : ''}${esc(date.format(r.endedAt))}</span>
+                    <span class="muted">${levelIcons(r.levels)} <span class="run-date">${esc(date.format(r.endedAt))}</span></span>
                   </li>`,
                 )
                 .join('')}
@@ -150,55 +154,70 @@ export function showRecords(root: HTMLElement, records: Records, onBack: () => v
   };
 }
 
-export interface StormPickerActions {
-  /** The highest level that can be chosen. */
-  unlocked: number;
-  selected: number;
-  onStart: (level: number) => void;
+export interface LevelPickerActions {
+  /** The highest level that can be chosen on each ladder. */
+  unlocked: Levels;
+  selected: Levels;
+  onStart: (levels: Levels) => void;
   onBack: () => void;
 }
 
-/** Before a new run, once a run has been won: how hard the climb will be. */
-export function showStormPicker(root: HTMLElement, actions: StormPickerActions): void {
+/** Before a new run, once a run has been won: how hard the climb will be. Each weather has its own level. */
+export function showLevelPicker(root: HTMLElement, actions: LevelPickerActions): void {
   setWeatherFx(null);
-  let level = actions.selected;
+  const levels = { ...actions.selected };
+  let open: LadderId = 'storm';
   let entering = true;
   const render = () => {
+    const level = levels[open];
+    const unlocked = actions.unlocked[open];
+    const weather = weatherName(open);
     const step = (by: number, sign: string, label: string, possible: boolean) =>
       `<button class="choice-button step" data-step="${by}" aria-label="${esc(label)}" ${possible ? '' : 'disabled'}>${sign}</button>`;
-    const next = actions.unlocked < MAX_STORM_LEVEL ? t('storm.unlockHint', { n: actions.unlocked }) : t('storm.allUnlocked');
+    const next = unlocked < maxLevel(open) ? t('level.unlockHint', { weather, n: unlocked }) : t('level.allUnlocked', { weather });
     root.innerHTML = `
       <main class="screen ${entering ? 'enter' : ''}">
-        <h2>${ICONS.stormLevel} ${esc(t('storm.title'))}</h2>
-        <span class="storm-stepper">
-          ${step(-1, '−', t('storm.lower'), level > 0)}
-          <strong aria-live="polite">${level > 0 ? level : esc(t('storm.calm'))}</strong>
-          ${step(1, '+', t('storm.higher'), level < actions.unlocked)}
+        <h2>${esc(t('level.title'))}</h2>
+        <p class="muted small">${esc(t('level.note'))}</p>
+        <section class="ladders">
+          ${LADDER_IDS.map(
+            (id) => `<button class="choice-button ladder ${id === open ? 'selected' : ''} ${levels[id] > 0 ? 'raised' : ''}"
+              data-ladder="${id}" aria-pressed="${id === open}" aria-label="${esc(`${weatherName(id)} ${levels[id]}`)}">
+              ${WEATHERS[id].icon} <strong>${levels[id]}</strong></button>`,
+          ).join('')}
+        </section>
+        <span class="level-stepper">
+          ${step(-1, '−', t('level.lower'), level > 0)}
+          <strong aria-live="polite">${esc(weather)} ${level}</strong>
+          ${step(1, '+', t('level.higher'), level < unlocked)}
         </span>
-        <ol class="storm-rules">
-          ${STORM_RULES.map((rule, i) => {
-            const locked = i >= actions.unlocked;
-            return `<li class="${i < level ? 'on' : ''}"><b>${i + 1}</b> ${
-              locked ? '🔒' : esc(t(`storm.rule.${rule.id}`, { n: rule.amount }))
-            }</li>`;
-          }).join('')}
+        <ol class="level-rules">
+          ${LADDERS[open]
+            .map(
+              (rule, i) => `<li class="${i < level ? 'on' : ''}"><b>${i + 1}</b> ${
+                i >= unlocked ? '🔒' : esc(t(`level.rule.${rule.id}`, { n: rule.amount }))
+              }</li>`,
+            )
+            .join('')}
         </ol>
         <p class="muted small">${esc(next)}</p>
-        <button class="primary-button" data-action="start">${esc(t('storm.start'))}</button>
-        <button class="text-button" data-action="back">${esc(t('common.back'))}</button>
+        <span class="button-row">
+          <button class="text-button" data-action="back">${esc(t('common.back'))}</button>
+          <button class="primary-button" data-action="start">${esc(t('level.start'))}</button>
+        </span>
       </main>
     `;
     entering = false;
   };
   root.onclick = (event) => {
-    const el = (event.target as HTMLElement).closest<HTMLElement>('[data-step],[data-action]');
+    const el = (event.target as HTMLElement).closest<HTMLElement>('[data-ladder],[data-step],[data-action]');
     if (!el) return;
     playSfx('tap');
-    if (el.dataset.step) {
-      level = Math.max(0, Math.min(actions.unlocked, level + Number(el.dataset.step)));
-      render();
-    } else if (el.dataset.action === 'start') actions.onStart(level);
-    else actions.onBack();
+    if (el.dataset.action === 'start') return actions.onStart(levels);
+    if (el.dataset.action === 'back') return actions.onBack();
+    if (el.dataset.ladder) open = el.dataset.ladder as LadderId;
+    else levels[open] = Math.max(0, Math.min(actions.unlocked[open], levels[open] + Number(el.dataset.step)));
+    render();
   };
   render();
 }

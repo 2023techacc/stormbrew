@@ -6,7 +6,7 @@ A roguelike deck-builder like *Slay the Spire*, built around **weather** and **b
 - **Brewing** combines elements in a cauldron. Different combinations produce different results, including brews that change the weather.
 - A run climbs **three acts** (the Mirelands, the Frostpeaks and the Sky Citadel), each with its own enemies, elites and boss, and a boss relic to choose between acts.
 - **Rare cards** turn up now and then (more often in later acts), among them **Lasting** cards whose effect stays for the whole fight. The game has 55 cards (plus a Flask and an Essence card for each of its 27 recipes), 23 relics and 11 events.
-- **Storm levels**: winning opens the next of 8 harder levels, each adding one more rule. The Records screen keeps your wins, best level and latest runs.
+- **Weather levels**: winning opens harder climbs, with a separate level for each weather (Storm, Rain, Heatwave, Snow) that you can mix freely. The Records screen keeps your wins, best levels and latest runs.
 
 Made for **Android (APK)** first, and also runs in a web browser. iOS and desktop builds may come later.
 
@@ -37,7 +37,7 @@ npm run dev        # run in the browser with hot reload
 npm test           # unit tests (Vitest)
 npm run typecheck  # TypeScript checks
 npm run build      # production web build in dist/
-npm run balance    # balance report: 200 runs by a computer player (about a minute; STORM=3 plays storm level 3)
+npm run balance    # balance report: 200 runs by a computer player (about a minute; STORM=3 SNOW=1 plays those weather levels)
 ```
 
 Releasing: bump the version (`npm version 0.13.0 --no-git-tag-version`) and merge it into `main`. CI builds the APK, creates the tag `v0.13.0` and publishes the release. Pushing a `v0.13.0` tag by hand does the same; CI refuses a tag that doesn't match `package.json`. The Android app's version comes from `package.json` too.
@@ -53,7 +53,7 @@ npx cap open android  # or open the project in Android Studio
 
 ```
 src/core/   game logic (no DOM), unit-tested
-src/data/   content: cards, recipes, enemies, relics, events, weather cards, storm levels
+src/data/   content: cards, recipes, enemies, relics, events, weather cards, weather levels
 src/i18n/   languages: messages (en.ts has every key) and content tables (ko, ja, zh, es)
 src/ui/     rendering and theme (colors, icons), sound, vibration and the weather sky
 resources/  the app icon art (icon.svg); the Android icon and splash screen use the same shapes

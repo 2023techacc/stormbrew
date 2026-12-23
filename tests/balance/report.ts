@@ -9,10 +9,12 @@ import { smartRun, type FightStats, type RunStats } from '../helpers/smartplay';
  * they went. Run it with `npm run balance` (it is not part of `npm test`).
  * `RUNS=1000 SEED=1001 npm run balance` plays more runs, from another seed:
  * 200 runs can easily be 5 points off, so compare versions with a thousand or
- * more. `STORM=3` plays on that storm level.
+ * more. `STORM=3 SNOW=1` plays with those weather
+ * levels (also RAIN and HEATWAVE).
  */
 const RUNS = Number(process.env.RUNS ?? 200);
-const STORM = Number(process.env.STORM ?? 0);
+const level = (name: string) => Number(process.env[name] ?? 0);
+const LEVELS = { storm: level('STORM'), rain: level('RAIN'), heatwave: level('HEATWAVE'), snow: level('SNOW') };
 const FIRST_SEED = Number(process.env.SEED ?? 1);
 
 const avg = (xs: readonly number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
@@ -22,7 +24,7 @@ const fixed = (x: number) => x.toFixed(1);
 function report(runs: RunStats[]): string {
   const lines: string[] = [];
   const won = runs.filter((r) => r.won);
-  lines.push(`Storm level: ${STORM}`, `Runs: ${runs.length}, won: ${won.length} (${pct(won.length / runs.length)})`);
+  lines.push(`Levels: ${JSON.stringify(LEVELS)}`, `Runs: ${runs.length}, won: ${won.length} (${pct(won.length / runs.length)})`);
   const lost = runs.filter((r) => !r.won);
   for (const act of ACTS) {
     const here = lost.filter((r) => r.act === act.number);
@@ -91,7 +93,7 @@ function report(runs: RunStats[]): string {
 }
 
 it('balance report', () => {
-  const runs = Array.from({ length: RUNS }, (_, i) => smartRun(FIRST_SEED + i, STORM).stats);
+  const runs = Array.from({ length: RUNS }, (_, i) => smartRun(FIRST_SEED + i, LEVELS).stats);
   // For comparison: a player who plays random cards and picks rewards at random.
   const random = Array.from({ length: RUNS }, (_, i) => autoplayRun(FIRST_SEED + i, { distill: true }));
   const randomWins = random.filter((r) => r.status === 'won').length;

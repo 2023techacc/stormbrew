@@ -5,7 +5,7 @@ import { EVENT_IDS, eventInAct } from '../data/events';
 import { RECIPES } from '../data/recipes';
 import { BOSS_RELIC_POOL, RELIC_POOL, STARTING_RELICS, getRelic } from '../data/relics';
 import { SKY_POOL, STARTING_SKY, getSkyCard } from '../data/sky';
-import { MAX_STORM_LEVEL, stormRule } from '../data/storms';
+import { NO_LEVELS, levelRule, validLevels, type Levels } from '../data/levels';
 import { t } from '../i18n';
 import { BASE_ELEMENTS, createCombat, potionCapacity } from './combat';
 import { MAP_FLOORS, generateMap, reachableNodes, type MapNode, type MapState } from './map';
@@ -109,8 +109,8 @@ export interface ShopState {
  */
 export interface RunState {
   rngState: number;
-  /** How hard the climb is: 0, or a storm level (see data/storms.ts). */
-  stormLevel: number;
+  /** How hard the climb is: the level chosen for each weather (see data/levels.ts). */
+  levels: Levels;
   /** The act being played: 1, 2 or 3 (see data/acts.ts). */
   act: number;
   hp: number;
@@ -163,19 +163,18 @@ export type RunScreen =
   | { name: 'event'; step: 'choose' | 'pickCard' | 'pickSky' | 'pickReward' }
   | { name: 'over' };
 
-export function createRun(seed: number, stormLevel = 0): RunState {
-  if (!Number.isInteger(stormLevel) || stormLevel < 0 || stormLevel > MAX_STORM_LEVEL) {
-    throw new Error(`Unknown storm level: ${stormLevel}`);
-  }
+export function createRun(seed: number, levels: Readonly<Levels> = NO_LEVELS): RunState {
+  if (!validLevels(levels)) throw new Error(`Unknown levels: ${JSON.stringify(levels)}`);
+  const maxHp = PLAYER_MAX_HP - (levelRule(levels, 'maxHp') ?? 0);
   const rng = new Rng(seed);
   const map = generateMap(rng);
   return {
     rngState: rng.getState(),
-    stormLevel,
+    levels: { ...levels },
     act: 1,
-    hp: PLAYER_MAX_HP,
-    maxHp: PLAYER_MAX_HP,
-    gold: STARTING_GOLD - (stormRule(stormLevel, 'startGold') ?? 0),
+    hp: maxHp,
+    maxHp,
+    gold: STARTING_GOLD - (levelRule(levels, 'startGold') ?? 0),
     deck: STARTER_DECK.map((id) => ({ id })),
     relics: [...STARTING_RELICS],
     potions: [],
@@ -252,8 +251,18 @@ export function startFight(run: RunState): { state: CombatState; events: CombatE
     seed,
     deck: run.deck,
     enemies,
-    enemyHpBonus: stormRule(run.stormLevel, node.type === 'boss' ? 'bossHp' : isEliteFight(run, node) ? 'eliteHp' : 'enemyHp'),
-    enemyDamageBonus: run.act >= 2 ? stormRule(run.stormLevel, 'enemyDamage') : undefined,
+    enemyHpBonus: levelRule(run.levels, node.type === 'boss' ? 'bossHp' : isEliteFight(run, node) ? 'eliteHp' : 'enemyHp'),
+    enemyDamageBonus: run.act >= 2 ? levelRule(run.levels, 'enemyDamage') : undefined,
+    rules: {
+      rainHeal: levelRule(run.levels, 'rainHeal'),
+      rainBlock: levelRule(run.levels, 'rainBlock'),
+      heatBurn: levelRule(run.levels, 'heatBurn'),
+      startBurn: levelRule(run.levels, 'startBurn'),
+      firstEnergy: levelRule(run.levels, 'firstEnergy'),
+      startBlock: levelRule(run.levels, 'startBlock'),
+      snowKeep: levelRule(run.levels, 'snowKeep'),
+      firstDraw: levelRule(run.levels, 'firstDraw'),
+    },
     playerHp: run.hp,
     playerMaxHp: run.maxHp,
     relics: run.relics,
@@ -295,8 +304,9 @@ export function finishFight(
   const healed = run.relics.includes('healingHerb') ? heal(run, HEALING_HERB_HEAL) : 0;
   const [min, max] = boss ? GOLD_REWARD.boss : elite ? GOLD_REWARD.elite : GOLD_REWARD.fight;
   const bonus = boss ? 0 : (run.act - 1) * ACT_GOLD_BONUS * (elite ? 2 : 1);
-  const gold =
+  const fullGold =
     withRng(run, (rng) => rng.int(min, max)) + bonus + (run.relics.includes('luckyCoin') ? LUCKY_COIN_GOLD : 0);
+  const gold = lessPercent(fullGold, levelRule(run.levels, 'fightGold'), Math.round);
   run.gold += gold;
 
   const brewed = options.distill === false ? [] : combat.brewed;
@@ -306,7 +316,8 @@ export function finishFight(
     rewards.bossRelics = bossRelicChoices(run);
     return rewards;
   }
-  const potion = withRng(run, (rng) => (rng.next() < POTION_DROP_CHANCE ? rng.pick(potionPool(run.act)) : undefined));
+  const potionChance = lessPercent(POTION_DROP_CHANCE, levelRule(run.levels, 'potionDrops'));
+  const potion = withRng(run, (rng) => (rng.next() < potionChance ? rng.pick(potionPool(run.act)) : undefined));
   if (potion && run.potions.length < potionCapacity(run.relics)) {
     run.potions.push(potion);
     rewards.potion = potion;
@@ -330,19 +341,20 @@ export function finishFight(
  * boss, all the cards are rare.
  */
 export function rewardChoices(run: RunState, brewed: readonly string[] = [], tier: RewardTier = 'fight'): string[] {
+  const choices = REWARD_CHOICES - (levelRule(run.levels, 'rewardCards') ?? 0);
   return withRng(run, (rng) => {
-    if (tier === 'boss') return rng.shuffle(RARE_POOL).slice(0, REWARD_CHOICES);
+    if (tier === 'boss') return rng.shuffle(RARE_POOL).slice(0, choices);
     const owned = new Set(run.deck.flatMap((c) => distilledRecipe(c.id) ?? []));
     const eligible = brewed.filter((id) => !owned.has(id) || rng.next() < REPEAT_DISTILL_CHANCE);
     const distilled = rng
       .shuffle(eligible)
-      .slice(0, MAX_DISTILLED)
+      .slice(0, Math.min(MAX_DISTILLED, choices - 1))
       .map((id) => (rng.next() < 0.5 ? flaskId(id) : essenceId(id)));
     const chances = RARE_CHANCE[tier];
-    const chance = chances[Math.min(run.act, chances.length) - 1] ?? 0;
+    const chance = lessPercent(chances[Math.min(run.act, chances.length) - 1] ?? 0, levelRule(run.levels, 'rareCards'));
     const commons = rng.shuffle(REWARD_POOL);
     const rares = rng.shuffle(RARE_POOL);
-    const random = Array.from({ length: REWARD_CHOICES - distilled.length }, () =>
+    const random = Array.from({ length: choices - distilled.length }, () =>
       rng.next() < chance && rares.length ? rares.pop() : commons.pop(),
     ).filter((id): id is string => id !== undefined);
     return [...distilled, ...random];
@@ -352,7 +364,8 @@ export function rewardChoices(run: RunState, brewed: readonly string[] = [], tie
 /** The boss relics offered after an act's boss: a few the player doesn't have. */
 export function bossRelicChoices(run: RunState): string[] {
   const options = BOSS_RELIC_POOL.filter((id) => !run.relics.includes(id));
-  return withRng(run, (rng) => rng.shuffle(options).slice(0, BOSS_RELIC_CHOICES));
+  const choices = BOSS_RELIC_CHOICES - (levelRule(run.levels, 'bossRelics') ?? 0);
+  return withRng(run, (rng) => rng.shuffle(options).slice(0, choices));
 }
 
 /** Takes one of the offered boss relics. */
@@ -365,7 +378,7 @@ export function takeBossRelic(run: RunState, rewards: FightRewards, id: string):
 
 /**
  * After an act's boss: on to the next act's map. You rest before the climb and
- * heal fully (only part of the way on the highest storm level). Returns how much was healed.
+ * heal fully (only part of the way on Storm's highest level). Returns how much was healed.
  */
 export function startNextAct(run: RunState): number {
   if (run.act >= LAST_ACT) throw new Error('There is no act after the last one');
@@ -376,7 +389,7 @@ export function startNextAct(run: RunState): number {
   delete run.shop;
   delete run.event;
   const missing = run.maxHp - run.hp;
-  return heal(run, Math.ceil((missing * (stormRule(run.stormLevel, 'actHeal') ?? 100)) / 100));
+  return heal(run, Math.ceil((missing * (levelRule(run.levels, 'actHeal') ?? 100)) / 100));
 }
 
 export function addCardToDeck(run: RunState, cardId: string): void {
@@ -387,7 +400,7 @@ export function addCardToDeck(run: RunState, cardId: string): void {
 // ---------- Rest sites ----------
 
 export function restHealAmount(run: RunState): number {
-  const percent = stormRule(run.stormLevel, 'restHeal') ?? REST_HEAL * 100;
+  const percent = levelRule(run.levels, 'restHeal') ?? REST_HEAL * 100;
   return Math.min(Math.ceil((run.maxHp * percent) / 100), run.maxHp - run.hp);
 }
 
@@ -417,7 +430,7 @@ export function infuseCard(
 
 function createShop(run: RunState): ShopState {
   return withRng(run, (rng) => {
-    const cards = rng.shuffle(REWARD_POOL).slice(0, 2);
+    const cards = rng.shuffle(REWARD_POOL).slice(0, 2 - (levelRule(run.levels, 'shopCards') ?? 0));
     const rare = rng.pick(RARE_POOL);
     const relics = rng.shuffle(RELIC_POOL.filter((id) => !run.relics.includes(id))).slice(0, 2);
     const potion = rng.pick(potionPool(run.act));
@@ -434,9 +447,9 @@ function createShop(run: RunState): ShopState {
   });
 }
 
-/** A shop price, after the storm level's increase and the Golden Scale's discount. */
+/** A shop price, after the Storm ladder's increase and the Golden Scale's discount. */
 function shopPrice(run: RunState, price: number): number {
-  const raised = Math.round((price * (100 + (stormRule(run.stormLevel, 'shopPrices') ?? 0))) / 100);
+  const raised = Math.round((price * (100 + (levelRule(run.levels, 'shopPrices') ?? 0))) / 100);
   return run.relics.includes('goldenScale') ? discounted(raised) : raised;
 }
 
@@ -514,6 +527,11 @@ export function removeCard(run: RunState, deckIndex: number): ShopResult {
 }
 
 // ---------- Helpers ----------
+
+/** An amount cut by a level rule's percentage, if the rule applies. */
+function lessPercent(amount: number, percent = 0, round: (n: number) => number = (n) => n): number {
+  return percent ? round((amount * (100 - percent)) / 100) : amount;
+}
 
 /** Heals up to max HP; returns how much was healed. */
 export function heal(run: RunState, amount: number): number {

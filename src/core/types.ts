@@ -168,7 +168,7 @@ export interface EnemyState extends Combatant {
   gatherIndex: number;
   /** Its next brew fails. */
   spoiled: boolean;
-  /** Extra damage on every hit (storm levels). */
+  /** Extra damage on every hit (weather levels). */
   damageBonus?: number;
 }
 
@@ -188,7 +188,17 @@ export interface WeatherState {
   skyDeck: string[];
 }
 
+/** Weather level rules that work during a fight, with their amounts (see data/levels.ts). */
+export type CombatRules = Partial<
+  Record<
+    'rainHeal' | 'rainBlock' | 'heatBurn' | 'startBurn' | 'firstEnergy' | 'startBlock' | 'snowKeep' | 'firstDraw',
+    number | undefined
+  >
+>;
+
 export interface CombatState {
+  /** Missing in fights saved before weather levels. */
+  rules?: CombatRules;
   player: PlayerState;
   enemies: EnemyState[];
   drawPile: CardInstance[];

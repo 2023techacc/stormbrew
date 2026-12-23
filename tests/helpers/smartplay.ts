@@ -1,3 +1,4 @@
+import { NO_LEVELS, type Levels } from '../../src/data/levels';
 import { findBrew } from '../../src/core/brewing';
 import {
   cannotPlayReason,
@@ -416,9 +417,9 @@ function pickBossRelic(ids: readonly string[], rng: Rng): string | undefined {
 }
 
 /** Plays a whole run with the heuristic player. */
-export function smartRun(seed: number, stormLevel = 0): { run: RunState; stats: RunStats } {
+export function smartRun(seed: number, levels: Readonly<Levels> = NO_LEVELS): { run: RunState; stats: RunStats } {
   const rng = new Rng(seed * 7919 + 17);
-  const run = createRun(seed, stormLevel);
+  const run = createRun(seed, levels);
   const grimoire = createGrimoire();
   const stats: RunStats = {
     won: false,

@@ -440,28 +440,36 @@ Part 2 of Milestone 10 added rare cards, relics, recipes, potions and events
 | Events | 11 (6 to 10 in each act) |
 | Enemies | 20 normal enemies, 9 elites and 3 bosses over three acts |
 
-### 5.8 Storm levels and records (Milestone 10, part 3)
+### 5.8 Weather levels and records (Milestone 10, part 3)
 
-A reason to climb again after winning. Winning a run opens **storm level 1**,
-and winning on the highest open level opens the next, up to **8**. Each level
-keeps the rules below it and adds one (`src/data/storms.ts`):
+A reason to climb again after winning: four **ladders** of harder rules, one
+for each weather. Each has its own level, and a run can use **any mix** (Storm
+3 with Snow 1). A level keeps the rules below it on its ladder and adds one.
+The rules are in `src/data/levels.ts`:
 
-| Level | Adds |
-|---|---|
-| 1 | Elites have 15% more HP |
-| 2 | Start with 30 less gold |
-| 3 | Normal enemies have 10% more HP |
-| 4 | Resting heals 20% of max HP instead of 30% |
-| 5 | Shops charge 20% more |
-| 6 | Bosses have 10% more HP |
-| 7 | From Act 2, every enemy hit deals 1 more damage |
-| 8 | Between acts, recover only half of your missing HP |
+| Level | ⛈️ Storm: enemies, recovery | 🌧️ Rain: supplies | ☀️ Heatwave: your body | 🌨️ Snow: your cards |
+|---|---|---|---|---|
+| 1 | Elites +15% HP | Fights give 25% less gold | 5 less max HP | Enemies start with 5 Block |
+| 2 | Start with 30 less gold | Potions drop 50% less often | A Heatwave gives you 1 more Burn each turn | Rare cards 50% less often in rewards |
+| 3 | Normal enemies +10% HP | In Rain, enemies recover 1 HP each turn | 1 boss relic fewer to choose from | In Snow, keep at most 15 Block |
+| 4 | Resting heals 20%, not 30% | Shops sell 1 card fewer | Start fights with 1 Burn | Draw 1 card fewer on turn 1 |
+| 5 | Shops charge 20% more | In Rain, enemies gain 3 Block each turn | 1 less energy on turn 1 | 1 card fewer in card rewards |
+| 6 | Bosses +10% HP | | | |
+| 7 | From Act 2, enemy hits deal 1 more | | | |
+| 8 | Recover only half your missing HP between acts | | | |
 
-- **New run** starts right away until the first win; after that it asks for a
-  level first and suggests the last one played (or, after a win, the next).
-- **Records** (from the title screen): runs, wins, the best storm level won,
-  the highest floor, fights won and the latest 8 runs. Abandoned runs aren't
-  counted. Records start with this version, so earlier wins don't open a level.
+- **No clashes**: every rule changes its own number, so no rule replaces or
+  multiplies another, whatever the mix.
+- **Unlocking**: the first win opens level 1 on every ladder. After that,
+  winning on a ladder's highest open level opens its next; one win can open
+  levels on several ladders.
+- **New run** starts right away until the first win; after that it asks for
+  levels and suggests the last run's. On the map, tapping the levels lists the
+  rules in force.
+- **Records** (from the title screen): runs, wins, the highest level won on
+  each ladder, the highest floor, fights won and the latest 8 runs. Abandoned
+  runs aren't counted. Records start with this version, so earlier wins don't
+  open a level.
 
 ### MVP content targets (reached in Milestone 8)
 
@@ -670,7 +678,7 @@ Important choices:
 | 7 | **Identity** (A–D done, see §11) | The features that make Stormbrew play differently from *Slay the Spire*: Exposure, enemy cauldrons, the Sky Deck, Distilling |
 | 8 | **MVP content & balance** ✅ | MVP content targets reached (§5), events, a balance pass with a computer player and `WEATHER_INTERVAL` tested (§12). Playtesting on real phones is still to do |
 | 9 | **Polish** (in progress) | Languages (English, Korean, Japanese, Simplified Chinese and Spanish) ✅. Round 1 ✅: animations, sound, vibration feedback, weather particles, app icon and splash screen (§6.5). Round 2 ✅: every screen fits the phone without scrolling (§6.2), fewer vibrations. Round 3 ✅: more motion (health bars, turns, defeated enemies, results, run screens; §6.5). Later: new enemy and card art (§6.3). Next rounds follow feedback from playing on a phone |
-| 10 | **Expansion** (in progress) | Acts 2–3 with their own enemies, elites and bosses, and boss relics ✅ (§5.6). Rare and Lasting cards, relics, recipes, potions by act and events ✅ (§5.7). Storm levels and records ✅ (§5.8). Later: Fog/Gale/Eclipse, a second character, iOS/desktop builds |
+| 10 | **Expansion** (in progress) | Acts 2–3 with their own enemies, elites and bosses, and boss relics ✅ (§5.6). Rare and Lasting cards, relics, recipes, potions by act and events ✅ (§5.7). Weather levels and records ✅ (§5.8). Later: Fog/Gale/Eclipse, a second character, iOS/desktop builds |
 
 Milestones 1–3 prove the game's core idea. If combat with weather and brewing
 is fun in a single fight on a phone, the rest is adding content.
@@ -992,14 +1000,28 @@ heuristic player takes most; Hoarfrost and Avalanche the least, since it
 doesn't plan around Snow and Block. How strong the Lasting cards feel is a
 question for playtesting.
 
-### 12.7 Storm levels (Milestone 10, part 3)
+### 12.7 Weather levels (Milestone 10, part 3)
 
-The heuristic player's wins on each level (600 runs each, about ±4 points):
+The heuristic player's wins with one ladder raised (Storm: 600 runs each,
+about ±4 points; the others 300 runs, about ±5):
 
-| Level | 0 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
-|---|---|---|---|---|---|---|---|---|
-| Runs won | 33% | 28% | 24% | 18% | 16% | 14% | 8% | 4% |
+| Level | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|---|
+| Storm | 33% | – | 28% | 24% | 18% | 16% | 14% | 8% | 4% |
+| Rain | 33% | – | – | 21% | – | 18% | | | |
+| Heatwave | 33% | – | – | 26% | 21% | 12% | | | |
+| Snow | 33% | – | – | 27% | 21% | 15% | | | |
 
-Level 7 first added the extra damage in every act. That dropped it from 14%
-to 5% in one step and ended 44% of runs before the Act 1 boss, so it now
-starts in Act 2. `STORM=7 npm run balance` plays a level.
+All four at level 1: 25%. All four at their highest: 0 of 300 (before the last
+two changes below), a challenge for people who plan better than the heuristic
+player does.
+
+What the tuning changed:
+- Storm 7 first added its damage in every act. That dropped it from 14% to 5%
+  in one step, so it starts in Act 2.
+- Heatwave 4 started fights with 2 Burn, which dropped it from 26% to 8%; 1
+  Burn is enough.
+- Rain 3 let enemies recover 2 HP a turn (17%, no easier than Rain 4 or
+  Storm 5); now 1.
+
+`STORM=3 SNOW=1 npm run balance` plays any mix (also `RAIN`, `HEATWAVE`).

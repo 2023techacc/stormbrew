@@ -10,6 +10,7 @@ import type {
   DeckCard,
   Effect,
   CombatEvent,
+  CombatRules,
   CombatState,
   Combatant,
   EnemyMove,
@@ -65,9 +66,11 @@ export interface CombatSetup {
   /** Card ids, or deck cards with infusions. */
   deck: Array<string | DeckCard>;
   enemies: string[];
-  /** Enemies have this % more HP, and hit for this much more (storm levels). */
+  /** Enemies have this % more HP, and hit for this much more (weather levels). */
   enemyHpBonus?: number;
   enemyDamageBonus?: number;
+  /** Weather level rules for this fight. */
+  rules?: CombatRules;
   playerHp: number;
   playerMaxHp: number;
   startWeather?: WeatherId;
@@ -124,6 +127,7 @@ export function cardEffects(card: CardInstance, weather: WeatherId): Effect[] {
 export function createCombat(setup: CombatSetup): { state: CombatState; events: CombatEvent[] } {
   const rng = new Rng(setup.seed);
   const relics = setup.relics ?? [];
+  const rules = setup.rules ?? {};
   const deck: CardInstance[] = setup.deck.map((card, uid) => {
     const { id, infusion } = typeof card === 'string' ? { id: card, infusion: undefined } : card;
     return infusion ? { uid, defId: id, infusion } : { uid, defId: id };
@@ -136,11 +140,12 @@ export function createCombat(setup: CombatSetup): { state: CombatState; events: 
   // Cloud Seed: the fight starts in a weather from the sky instead of Clear.
   const start = setup.startWeather ?? (relics.includes('cloudSeed') ? 'sky' : 'clear');
   const state: CombatState = {
+    rules,
     player: {
       hp: setup.playerHp,
       maxHp: setup.playerMaxHp,
       block: 0,
-      statuses: {},
+      statuses: rules.startBurn ? { burn: rules.startBurn } : {},
       energy: 0,
       maxEnergy: PLAYER_MAX_ENERGY + ENERGY_RELICS.filter((id) => relics.includes(id)).length,
       exposed: true,
@@ -153,7 +158,7 @@ export function createCombat(setup: CombatSetup): { state: CombatState; events: 
         name: def.name,
         hp: maxHp,
         maxHp,
-        block: 0,
+        block: rules.startBlock ?? 0,
         statuses: {},
         moveIndex: 0,
         cauldron: [],
@@ -365,7 +370,7 @@ export function playerAttackDamage(
 
 /**
  * How much an enemy's attack will hit for: its bonuses (Attuned, against a
- * player out in the open, and from the storm level), then weather, then Weak.
+ * player out in the open, and from the weather levels), then weather, then Weak.
  */
 export function enemyAttackDamage(enemy: EnemyState, move: EnemyMove, weather: WeatherId, playerExposed = false): number {
   const attuned = move.attuned?.weather === weather ? (move.attuned.damage ?? 0) : 0;
@@ -426,6 +431,7 @@ function weatherChanged(state: CombatState): CombatEvent[] {
 
 function startPlayerTurn(state: CombatState): CombatEvent[] {
   const events: CombatEvent[] = [];
+  const rules = state.rules ?? {};
   state.turn += 1;
 
   let changed = false;
@@ -439,6 +445,7 @@ function startPlayerTurn(state: CombatState): CombatEvent[] {
   }
 
   if (!blockPersists(state.weather.current)) state.player.block = 0;
+  else state.player.block = Math.min(state.player.block, rules.snowKeep ?? Infinity);
   // After Block resets, so a scheduled change's Weathervane Block lasts this turn.
   if (changed) events.push(...weatherChanged(state));
   if (state.status !== 'playing') return events;
@@ -451,14 +458,17 @@ function startPlayerTurn(state: CombatState): CombatEvent[] {
   if (weather === 'heatwave') {
     for (const ref of livingUnits(state, 'heatwave')) {
       const unit = getUnit(state, ref);
-      unit.statuses.burn = (unit.statuses.burn ?? 0) + HEATWAVE_BURN;
-      events.push({ type: 'status', target: ref, status: 'burn', amount: HEATWAVE_BURN });
+      const amount = HEATWAVE_BURN + (ref.side === 'player' ? (rules.heatBurn ?? 0) : 0);
+      unit.statuses.burn = (unit.statuses.burn ?? 0) + amount;
+      events.push({ type: 'status', target: ref, status: 'burn', amount });
     }
   }
+  if (weather === 'rain') events.push(...rainHelpsEnemies(state, rules));
 
   events.push(...catchWeather(state));
 
-  state.player.energy = state.player.maxEnergy;
+  const first = state.turn === 1;
+  state.player.energy = state.player.maxEnergy - (first ? (rules.firstEnergy ?? 0) : 0);
   if (weather === 'rain' && hasRelic(state, 'rainBarrel')) {
     state.player.energy += 1;
     events.push({ type: 'relic', relic: 'rainBarrel' });
@@ -474,7 +484,25 @@ function startPlayerTurn(state: CombatState): CombatEvent[] {
   }
   const lantern = weather === 'clear' && hasRelic(state, 'sunlitLantern');
   if (lantern) events.push({ type: 'relic', relic: 'sunlitLantern' });
-  events.push(...drawCards(state, HAND_SIZE + (lantern ? 1 : 0)));
+  events.push(...drawCards(state, HAND_SIZE + (lantern ? 1 : 0) - (first ? (rules.firstDraw ?? 0) : 0)));
+  return events;
+}
+
+/** The Rain ladder's rules: in Rain, enemies recover HP and gain Block as your turn starts. */
+function rainHelpsEnemies(state: CombatState, rules: CombatRules): CombatEvent[] {
+  const events: CombatEvent[] = [];
+  state.enemies.forEach((enemy, index) => {
+    if (!isAlive(enemy)) return;
+    const healed = Math.min(rules.rainHeal ?? 0, enemy.maxHp - enemy.hp);
+    if (healed > 0) {
+      enemy.hp += healed;
+      events.push({ type: 'enemyHeal', index, amount: healed });
+    }
+    if (rules.rainBlock) {
+      gainBlock(enemy, rules.rainBlock);
+      events.push({ type: 'block', target: { side: 'enemy', index }, amount: rules.rainBlock });
+    }
+  });
   return events;
 }
 

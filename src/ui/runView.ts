@@ -46,6 +46,7 @@ import { makeRunSave, type RunSave } from '../core/save';
 import type { CombatState, ElementId } from '../core/types';
 import { getCard } from '../data/cards';
 import { distilledRecipe } from '../data/distilled';
+import { activeRules, type Levels } from '../data/levels';
 import { getRecipe } from '../data/recipes';
 import { getSkyCard } from '../data/sky';
 import { t } from '../i18n';
@@ -66,6 +67,7 @@ import {
 } from '../i18n/content';
 import { cardFace, showCombat } from './combatView';
 import { esc, fitCards } from './dom';
+import { levelIcons } from './levels';
 import { capture, countTo, flash, fly, type Ghost } from './motion';
 import { playSfx, type Sfx } from './sound';
 import { clearRun, saveGrimoire, saveRecords, saveRun } from './storage';
@@ -81,8 +83,8 @@ export interface RunViewOptions {
   records: Records;
   /** "New run" on the last screen of a finished run. */
   onNewRun: () => void;
-  /** The storm level of a new run. */
-  stormLevel?: number;
+  /** The weather levels of a new run. */
+  levels?: Levels;
   /** A saved run to continue instead of starting a new one. */
   resume?: RunSave | null;
 }
@@ -93,13 +95,14 @@ export interface RunViewOptions {
  */
 export function showRun(root: HTMLElement, options: RunViewOptions): void {
   const { onExit, grimoire, records } = options;
-  const run: RunState = options.resume?.run ?? createRun(randomSeed(), options.stormLevel);
+  const run: RunState = options.resume?.run ?? createRun(randomSeed(), options.levels);
   let screen: RunScreen = options.resume?.screen ?? { name: 'map' };
   let showDeck = false;
   let showSky = false;
+  let showLevels = false;
   let message = '';
-  /** The storm level this run unlocked by being won. */
-  let unlocked: number | undefined;
+  /** The weather levels this run unlocked by being won. */
+  let unlocked: Partial<Levels> = {};
   /**
    * What the next render does with the scroll position: arriving at the map
    * scrolls to the reachable spots, other new screens start at the top, and
@@ -160,6 +163,7 @@ export function showRun(root: HTMLElement, options: RunViewOptions): void {
         ${body}
         ${showDeck ? renderDeck(run) : ''}
         ${showSky ? renderSky(run) : ''}
+        ${showLevels ? renderLevels(run) : ''}
       </main>
     `;
     fitCards(root);
@@ -232,10 +236,11 @@ export function showRun(root: HTMLElement, options: RunViewOptions): void {
     if (!el) return;
     const d = el.dataset;
 
-    if (d.action === 'deck' || d.action === 'sky' || d.action === 'close' || d.relic || d.potionInfo) playSfx('tap');
+    if (d.action === 'deck' || d.action === 'sky' || d.action === 'levels' || d.action === 'close' || d.relic || d.potionInfo) playSfx('tap');
     if (d.action === 'deck') return ((showDeck = true), render());
     if (d.action === 'sky') return ((showSky = true), render());
-    if (d.action === 'close') return ((showDeck = false), (showSky = false), render());
+    if (d.action === 'levels') return ((showLevels = true), render());
+    if (d.action === 'close') return ((showDeck = false), (showSky = false), (showLevels = false), render());
     if (d.relic) {
       return go(screen, `${RELIC_ICONS[d.relic] ?? ''} ${relicName(d.relic)}${t('common.colon')}${relicText(d.relic)}`);
     }
@@ -243,7 +248,7 @@ export function showRun(root: HTMLElement, options: RunViewOptions): void {
       const text = potionText(d.potionInfo);
       return go(screen, `${ICONS.potion} ${t('run.potionInfo', { name: recipeName(d.potionInfo), text })}`);
     }
-    if (d.action === 'none' || showDeck || showSky) return;
+    if (d.action === 'none' || showDeck || showSky || showLevels) return;
 
     if (screen.name === 'map' && d.node) {
       playSfx('tap');
@@ -449,6 +454,7 @@ function renderHeader(run: RunState): string {
 }
 
 function renderMap(run: RunState): string {
+  const levels = levelIcons(run.levels);
   const nodes = Object.values(run.map.nodes);
   const reachable = new Set(availableNodes(run).map((n) => n.id));
   const visited = new Set(run.visited);
@@ -478,10 +484,10 @@ function renderMap(run: RunState): string {
 
   return `
     <p class="map-title muted small"><strong>${esc(t('map.act', { n: run.act }))} · ${esc(actName(run.act))}</strong>${
-      run.stormLevel > 0 ? ` · ${ICONS.stormLevel} ${esc(t('storm.level', { n: run.stormLevel }))}` : ''
+      levels ? `<button class="levels-button" data-action="levels" aria-label="${esc(t('level.title'))}">${levels}</button>` : ''
     }${
-      // How to move, until the first move of the run (whoever plays a storm level has won before).
-      run.stormLevel === 0 && run.act === 1 && run.nodeId === null ? ` · ${esc(t('map.hint'))}` : ''
+      // How to move, until the first move of the run (whoever plays with levels has won before).
+      !levels && run.act === 1 && run.nodeId === null ? ` · ${esc(t('map.hint'))}` : ''
     }</p>
     <section class="map" style="--rows: ${rows}">
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lines.join('')}</svg>
@@ -792,7 +798,29 @@ function renderSky(run: RunState): string {
   `;
 }
 
-function renderOver(run: RunState, unlocked?: number): string {
+/** The weather level rules this run is played with. */
+function renderLevels(run: RunState): string {
+  return `
+    <span class="overlay" data-action="close">
+      <span class="recipe-panel" role="dialog" aria-label="${esc(t('level.title'))}" data-action="none">
+        <span class="recipe-header">
+          <h2>${esc(t('level.title'))}</h2>
+          <button class="text-button" data-action="close">${esc(t('common.close'))}</button>
+        </span>
+        <span class="deck-scroll">
+          <ul class="level-rules">
+            ${activeRules(run.levels)
+              .map((rule) => `<li class="on">${WEATHERS[rule.ladder].icon} ${esc(t(`level.rule.${rule.id}`, { n: rule.amount }))}</li>`)
+              .join('')}
+          </ul>
+        </span>
+      </span>
+    </span>
+  `;
+}
+
+function renderOver(run: RunState, unlocked: Partial<Levels>): string {
+  const opened = levelIcons(unlocked);
   const won = run.status === 'won';
   const floor = runFloor(run);
   return `
@@ -805,8 +833,8 @@ function renderOver(run: RunState, unlocked?: number): string {
             ? t('over.lostText1', { floor })
             : t('over.lostText', { floor, n: run.fightsWon }),
       )}</p>
-      ${run.stormLevel > 0 ? `<p>${ICONS.stormLevel} ${esc(t('storm.level', { n: run.stormLevel }))}</p>` : ''}
-      ${unlocked !== undefined ? `<p class="unlocked">${ICONS.stormLevel} ${esc(t('over.unlocked', { n: unlocked }))}</p>` : ''}
+      <p>${levelIcons(run.levels)}</p>
+      ${opened ? `<p class="unlocked">${esc(t('over.unlocked', { levels: opened }))}</p>` : ''}
       <p class="muted small">
         ${esc(t('over.summary', { n: run.deck.length, relics: run.relics.map((id) => RELIC_ICONS[id] ?? '').join(' ') }))}
       </p>

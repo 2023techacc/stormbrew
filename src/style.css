@@ -252,17 +252,43 @@ button {
   color: var(--text-muted);
 }
 
-/* ---------- Storm levels and records ---------- */
+/* ---------- Weather levels and records ---------- */
 
-.storm-stepper {
+.level-stepper {
   display: flex;
   align-items: center;
   gap: 16px;
 }
 
-.storm-stepper strong {
-  min-width: 96px;
-  font-size: 1.75rem;
+.level-stepper strong {
+  min-width: 120px;
+  font-size: 1.35rem;
+}
+
+.ladders {
+  display: flex;
+  gap: 6px;
+  width: 100%;
+}
+
+.choice-button.ladder {
+  flex: 1;
+  min-width: 0;
+  padding: 4px;
+  color: var(--text-muted);
+}
+
+.choice-button.ladder.raised {
+  color: var(--text);
+}
+
+/* On the map: the run's levels; tapping them lists their rules. The padding makes it easy to hit. */
+.levels-button {
+  margin: -12px 0;
+  padding: 12px 8px;
+  border: none;
+  background: none;
+  color: var(--text);
 }
 
 .choice-button.step {
@@ -275,7 +301,7 @@ button {
   opacity: 0.35;
 }
 
-.storm-rules,
+.level-rules,
 .run-list {
   width: 100%;
   margin: 0;
@@ -288,7 +314,7 @@ button {
   text-align: start;
 }
 
-.storm-rules li,
+.level-rules li,
 .run-list li {
   display: flex;
   gap: 10px;
@@ -297,11 +323,11 @@ button {
   background: rgb(0 0 0 / 0.25);
 }
 
-.storm-rules li {
+.level-rules li {
   color: var(--text-muted);
 }
 
-.storm-rules li.on {
+.level-rules li.on {
   color: var(--text);
   background: color-mix(in srgb, #e0a33a 25%, transparent);
 }
@@ -321,7 +347,7 @@ button {
 .record {
   display: flex;
   flex-direction: column;
-  flex: 1 0 30%;
+  flex: 1 0 22%;
   padding: 6px;
   border-radius: 12px;
   background: rgb(0 0 0 / 0.25);
@@ -329,6 +355,22 @@ button {
 
 .record strong {
   font-size: 1.4rem;
+}
+
+.record.wide {
+  flex-basis: 100%;
+}
+
+.record.wide strong {
+  display: flex;
+  justify-content: space-evenly;
+}
+
+/* Lined up, whatever the date. */
+.run-date {
+  display: inline-block;
+  min-width: 52px;
+  text-align: end;
 }
 
 .record small,
