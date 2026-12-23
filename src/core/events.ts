@@ -7,7 +7,6 @@ import { cardName, elementName, recipeName, relicName, skyName } from '../i18n/c
 import { potionCapacity } from './combat';
 import { isKnown, type Grimoire } from './grimoire';
 import {
-  MIN_SKY,
   addCardToDeck,
   canInfuse,
   gainRelic,
@@ -16,6 +15,7 @@ import {
   potionPool,
   randomRelic,
   relicsLeft,
+  skyRemovalBlocked,
   withRng,
   type RunState,
 } from './run';
@@ -63,7 +63,10 @@ export function eventOptionBlocked(run: RunState, option: EventOption, grimoire:
     if (o.type === 'learn' && unknownRecipes(grimoire).length === 0) return t('err.allRecipes');
     if (o.type === 'infuse' && !run.deck.some(canInfuse)) return t('err.allInfused');
     if ((o.type === 'swapCard' || o.type === 'removeCard') && run.deck.length <= 1) return t('err.deckSmall');
-    if (o.type === 'removeSky' && run.sky.length <= MIN_SKY) return t('err.minSky', { n: MIN_SKY });
+    if (o.type === 'removeSky') {
+      const reasons = run.sky.map((_, i) => skyRemovalBlocked(run, i));
+      if (reasons.every((reason) => reason !== null)) return reasons[0] ?? t('err.noWeather');
+    }
   }
   return null;
 }
@@ -192,6 +195,8 @@ export function pickEventSky(run: RunState, index: number, grimoire: Grimoire): 
   const pick = pendingPick(run);
   const id = eventSkyOptions(run)[index];
   if (!pick || id === undefined) return { ok: false, reason: t('err.nothingToPick') };
+  const blocked = pick.type === 'removeSky' ? skyRemovalBlocked(run, index) : null;
+  if (blocked) return { ok: false, reason: blocked };
   const paid = payForPending(run, grimoire);
   const name = skyName(id);
   if (pick.type === 'removeSky') run.sky.splice(index, 1);

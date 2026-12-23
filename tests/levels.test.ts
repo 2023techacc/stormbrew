@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { HAND_SIZE, endTurn, setWeather } from '../src/core/combat';
+import { CAULDRON_SLOTS, findBrew } from '../src/core/brewing';
+import { HAND_SIZE, cauldronRoom, endTurn, previewCardBrew, setWeather, usePotion } from '../src/core/combat';
 import { BOSS_ID, type MapNode } from '../src/core/map';
 import { MAX_RECENT, createRecords, parseRecords, recordRun, suggestedLevels, unlockedLevels } from '../src/core/records';
 import {
@@ -7,7 +8,7 @@ import {
   PLAYER_MAX_HP,
   STARTING_GOLD,
   availableNodes,
-  bossRelicChoices,
+  chartSky,
   createRun,
   enterNode,
   finishFight,
@@ -23,6 +24,7 @@ import { SAVE_VERSION, makeRunSave, parseRunSave } from '../src/core/save';
 import type { CombatState, WeatherId } from '../src/core/types';
 import { distilledRecipe } from '../src/data/distilled';
 import { LADDERS, LADDER_IDS, NO_LEVELS, activeRules, levelRule, maxLevel, type Levels } from '../src/data/levels';
+import { weatherEffect } from '../src/i18n/content';
 import { enemyHp } from './helpers/data';
 
 /** Puts a node of this type next to the player and walks there. */
@@ -172,11 +174,35 @@ describe('weather levels', () => {
     const wet = fightAt({ rain: 5 });
     const events = nextTurnIn(wet, 'rain');
     expect(wet.weather.current).toBe('rain');
-    expect(wet.enemies[0]).toMatchObject({ hp: 501, block: 3 });
-    expect(events).toContainEqual({ type: 'enemyHeal', index: 0, amount: 1 });
+    expect(wet.enemies[0]?.hp).toBe(502);
+    expect(events).toContainEqual({ type: 'enemyHeal', index: 0, amount: 2 });
     const dry = fightAt({ rain: 5 });
     nextTurnIn(dry, 'clear');
-    expect(dry.enemies[0]).toMatchObject({ hp: 500, block: 0 });
+    expect(dry.enemies[0]?.hp).toBe(500);
+  });
+
+  it('Rain: the cauldron holds one element fewer, only in rain, and never fewer than two', () => {
+    const state = fightAt({ rain: 5 });
+    expect(cauldronRoom(state)).toBe(CAULDRON_SLOTS);
+    // Elements already in the cauldron stay when the rain comes; the next one brews first.
+    state.cauldron = ['earth', 'earth', 'fire'];
+    setWeather(state, 'rain', 'player');
+    expect(cauldronRoom(state)).toBe(CAULDRON_SLOTS - 1);
+    expect(state.cauldron).toHaveLength(3);
+    const dew = { type: 'addElement', element: 'water' } as const;
+    expect(previewCardBrew(state, { effects: [dew] })?.recipe.id).toBe(findBrew(state.cauldron).recipe.id);
+    state.cauldronSlots = 2;
+    expect(cauldronRoom(state)).toBe(2);
+    expect(cauldronRoom(Object.assign(fightAt({ rain: 2 }), { weather: state.weather }))).toBe(CAULDRON_SLOTS);
+  });
+
+  it('Rain: a card that brings the rain and an element counts the smaller cauldron', () => {
+    const state = fightAt({ rain: 5 });
+    state.cauldron = ['fire', 'fire'];
+    const effects = [{ type: 'setWeather', weather: 'rain' }, { type: 'addElement', element: 'water' }] as const;
+    expect(previewCardBrew(state, { effects })?.recipe.id).toBe('fireball');
+    delete state.rules;
+    expect(previewCardBrew(state, { effects })).toBeNull();
   });
 
   it('Heatwave: less max HP, more Burn, and a slow start to fights', () => {
@@ -193,7 +219,38 @@ describe('weather levels', () => {
     expect(state.player.energy).toBe(state.player.maxEnergy - 1);
     nextTurnIn(state, 'clear');
     expect(state.player.energy).toBe(state.player.maxEnergy);
-    expect(bossRelicChoices(createRun(1, at({ heatwave: 3 })))).toHaveLength(2);
+  });
+
+  it('Heatwave: healing is halved, rounded up, only in a Heatwave', () => {
+    const drink = (heatwave: number, weather: WeatherId) => {
+      const state = fightAt({ heatwave });
+      setWeather(state, weather, 'player');
+      state.player.hp = 40;
+      state.potions = ['thaw'];
+      usePotion(state, 0);
+      return state.player.hp - 40;
+    };
+    expect([drink(2, 'heatwave'), drink(3, 'heatwave'), drink(3, 'clear')]).toEqual([3, 2, 3]);
+  });
+
+  it('the last card of a weather at level 3 stays in the sky deck', () => {
+    const chart = (rain: number, sky: string[]) => {
+      const run = createRun(1, at({ rain }));
+      run.sky = sky;
+      return chartSky(run, 0).ok;
+    };
+    expect(chart(2, ['rain', 'clear', 'snow'])).toBe(true);
+    expect(chart(3, ['rain', 'clear', 'snow'])).toBe(false);
+    expect(chart(3, ['rain', 'monsoon', 'snow'])).toBe(true);
+    expect(chart(3, ['snow', 'rain', 'clear'])).toBe(true);
+  });
+
+  it("a fight's weather text matches its rules", () => {
+    expect(weatherEffect('snow')).toBe('Block does not wear off.');
+    expect(weatherEffect('snow', fightAt({ snow: 3 }).rules)).toContain('15');
+    expect(weatherEffect('heatwave', fightAt({ heatwave: 3 }).rules)).toMatch(/You: \+1.*50%/);
+    expect(weatherEffect('rain', fightAt({ rain: 5 }).rules)).toMatch(/Cauldron −1.*recover 2 HP/);
+    expect(weatherEffect('rain', fightAt({ rain: 2 }).rules)).toBe(weatherEffect('rain'));
   });
 
   it('Snow: Block for the enemies, a limit on yours, and fewer cards', () => {

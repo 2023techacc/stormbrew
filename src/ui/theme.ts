@@ -203,6 +203,7 @@ export const RARE_COLOR = '#e8c35a';
 
 export const ICONS = {
   records: '🏆',
+  rules: '📋',
   won: '🏆',
   lost: '💀',
   attack: '⚔️',

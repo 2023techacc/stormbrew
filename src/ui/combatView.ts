@@ -1,9 +1,11 @@
+import type { Levels } from '../data/levels';
 import { WEATHER_ELEMENTS, findBrew } from '../core/brewing';
 import {
   WEAK_MULTIPLIER,
   cannotPlayReason,
   cardEffects,
   cardNeedsTarget,
+  cauldronRoom,
   canTakeCover,
   hasRelic,
   currentIntent,
@@ -60,6 +62,7 @@ import {
 } from '../i18n/content';
 import { esc, fitCards } from './dom';
 import { combatFeedback } from './feedback';
+import { levelIcons, renderLevelRules } from './levels';
 import { playSfx } from './sound';
 import { CARD_KIND_COLORS, RARE_COLOR, cardIcon, ELEMENTS, ENEMY_LOOKS, ICONS, RELIC_ICONS, WEATHERS } from './theme';
 import { burst, capture, flash, floatText, fly, motionAllowed, shake } from './motion';
@@ -69,6 +72,8 @@ export interface CombatViewOptions {
   state: CombatState;
   /** Shown in the top bar before the turn number, e.g. "Fight 3". */
   label?: string;
+  /** The run's weather levels; their rules can be listed during the fight. */
+  levels?: Levels;
   /** Called when the player taps Continue after the fight ends. */
   onFinished: (state: CombatState) => void;
   onExit: () => void;
@@ -80,7 +85,7 @@ export interface CombatViewOptions {
   onChange?: (state: CombatState) => void;
 }
 
-type Overlay = 'none' | 'recipes' | 'cards';
+type Overlay = 'none' | 'recipes' | 'cards' | 'levels';
 
 /**
  * One fight. Touch flow: tap a card to select it, then tap an enemy (when the
@@ -113,6 +118,7 @@ export function showCombat(root: HTMLElement, options: CombatViewOptions): void 
       hint,
       overlay,
       label: options.label,
+      levels: options.levels,
       sandbox: !!options.sandbox,
       known,
       fresh,
@@ -235,7 +241,7 @@ export function showCombat(root: HTMLElement, options: CombatViewOptions): void 
     const addsElement = effects.some(
       (e) => e.type === 'addElement' || (e.type === 'catchWeather' && WEATHER_ELEMENTS[state.weather.current]),
     );
-    const overflow = state.cauldron.length >= state.cauldronSlots && addsElement;
+    const overflow = state.cauldron.length >= cauldronRoom(state) && addsElement;
     const what = !brew
       ? ''
       : alembicGamble(state, brew.recipe)
@@ -306,7 +312,7 @@ export function showCombat(root: HTMLElement, options: CombatViewOptions): void 
       hint = `${cardIcon(def)} ${cardName(def)}${t('common.colon')}${plainText(cardItem(def), state.weather.current)}`;
       render();
     }
-    else if (el.dataset.action === 'recipes' || el.dataset.action === 'cards') {
+    else if (el.dataset.action === 'recipes' || el.dataset.action === 'cards' || el.dataset.action === 'levels') {
       overlay = el.dataset.action;
       render();
     } else if (el.dataset.action === 'close') {
@@ -346,6 +352,7 @@ interface CombatUi {
   hint: string;
   overlay: Overlay;
   label: string | undefined;
+  levels: Levels | undefined;
   sandbox: boolean;
   known: (recipeId: string) => boolean;
   /** Cards drawn since the last render (they slide in). */
@@ -388,7 +395,11 @@ function renderCombat(state: CombatState, ui: CombatUi): string {
           <span class="energy-value">${player.energy}/${player.maxEnergy}</span>
         </span>
         <span class="player-stats">
-          <span class="unit-name">${esc(t('combat.you'))}${renderLasting(state)}</span>
+          <span class="unit-name">${esc(t('combat.you'))}${renderLasting(state)}${
+            ui.levels && levelIcons(ui.levels)
+              ? `<button class="levels-button" data-action="levels" aria-label="${esc(t('level.title'))}">${ICONS.rules}</button>`
+              : ''
+          }</span>
           ${renderHpBar(player)}
         </span>
       </section>
@@ -412,6 +423,7 @@ function renderCombat(state: CombatState, ui: CombatUi): string {
 
       ${ui.overlay === 'recipes' ? renderRecipeBook(state, ui.known) : ''}
       ${ui.overlay === 'cards' ? renderCardPicker() : ''}
+      ${ui.overlay === 'levels' && ui.levels ? renderLevelRules(ui.levels) : ''}
       ${state.status === 'playing' ? '' : renderResult(state, ui.sandbox)}
     </main>
   `;
@@ -679,7 +691,7 @@ function alembicGamble(state: CombatState, recipe: RecipeDef): boolean {
 /** The cauldron's slots and what brewing now would make. */
 function renderCauldron(state: CombatState, known: (recipeId: string) => boolean): string {
   const weather = state.weather.current;
-  const slots = Array.from({ length: state.cauldronSlots }, (_, i) => {
+  const slots = Array.from({ length: Math.max(cauldronRoom(state), state.cauldron.length) }, (_, i) => {
     const element = state.cauldron[i];
     return element ? elementChip(element) : '<span class="slot empty"></span>';
   }).join('');
@@ -728,7 +740,7 @@ function renderRecipeBook(state: CombatState, known: (recipeId: string) => boole
       return `${weatherName(w)} ${element ? ELEMENTS[element].icon : ''}`;
     })
     .join(t('list.sep'));
-  const rules = t('recipes.rules', { slots: state.cauldronSlots, catches, sludge: recipeText(SLUDGE.id) });
+  const rules = t('recipes.rules', { slots: cauldronRoom(state), catches, sludge: recipeText(SLUDGE.id) });
   return `
     <span class="overlay" data-action="close">
       <span class="recipe-panel" role="dialog" aria-label="${esc(t('recipes.title'))}" data-action="none">
@@ -773,7 +785,7 @@ function renderForecast(state: CombatState): string {
         <span class="forecast-icon">${WEATHERS[current].icon}</span>
         <span class="forecast-text">
           <strong>${esc(skyName(state.weather.currentCard))}</strong>
-          <small>${esc(weatherEffect(current))}</small>
+          <small>${esc(weatherEffect(current, state.rules))}</small>
         </span>
       </span>
       ${
@@ -806,7 +818,7 @@ function describeForecast(state: CombatState): string {
   const { current, forecast } = state.weather;
   const next = forecast[0];
   const turns = turnsUntilChange(state.weather, state.turn);
-  const now = `${weatherName(current)}${t('common.colon')}${weatherEffect(current)}`;
+  const now = `${weatherName(current)}${t('common.colon')}${weatherEffect(current, state.rules)}`;
   const change = hasRelic(state, 'skyAnchor')
     ? ` ${ICONS.anchor} ${t('forecast.anchoredLong')}`
     : next
@@ -850,7 +862,7 @@ function describeEvents(state: CombatState, events: CombatEvent[]): string {
           : event.cause === 'enemy'
             ? t('ev.weatherEnemy', { enemy: actingEnemy, weather })
             : t('ev.weatherPlayer', { weather });
-      messages.push(`${WEATHERS[event.to].icon} ${what} ${weatherEffect(event.to)}`);
+      messages.push(`${WEATHERS[event.to].icon} ${what} ${weatherEffect(event.to, state.rules)}`);
     } else if (event.type === 'potion') {
       messages.push(`${ICONS.potion} ${t('ev.potion', { name: recipeName(event.recipeId) })}`);
     } else if (event.type === 'brew' && event.bottled) {

@@ -46,7 +46,7 @@ import { makeRunSave, type RunSave } from '../core/save';
 import type { CombatState, ElementId } from '../core/types';
 import { getCard } from '../data/cards';
 import { distilledRecipe } from '../data/distilled';
-import { activeRules, type Levels } from '../data/levels';
+import type { Levels } from '../data/levels';
 import { getRecipe } from '../data/recipes';
 import { getSkyCard } from '../data/sky';
 import { t } from '../i18n';
@@ -67,7 +67,7 @@ import {
 } from '../i18n/content';
 import { cardFace, showCombat } from './combatView';
 import { esc, fitCards } from './dom';
-import { levelIcons } from './levels';
+import { levelIcons, renderLevelRules } from './levels';
 import { capture, countTo, flash, fly, type Ghost } from './motion';
 import { playSfx, type Sfx } from './sound';
 import { clearRun, saveGrimoire, saveRecords, saveRun } from './storage';
@@ -163,7 +163,7 @@ export function showRun(root: HTMLElement, options: RunViewOptions): void {
         ${body}
         ${showDeck ? renderDeck(run) : ''}
         ${showSky ? renderSky(run) : ''}
-        ${showLevels ? renderLevels(run) : ''}
+        ${showLevels ? renderLevelRules(run.levels) : ''}
       </main>
     `;
     fitCards(root);
@@ -177,7 +177,7 @@ export function showRun(root: HTMLElement, options: RunViewOptions): void {
   const showFight = (state: CombatState, label: string) => {
     screen = { name: 'combat', label };
     persist(state);
-    showCombat(root, { state, label, grimoire, onFinished: afterFight, onExit, onChange: persist });
+    showCombat(root, { state, label, levels: run.levels, grimoire, onFinished: afterFight, onExit, onChange: persist });
   };
 
   const startNodeFight = (node: MapNode) => {
@@ -793,27 +793,6 @@ function renderSky(run: RunState): string {
         </span>
         <span class="recipe-rules">${esc(t('sky.rules'))}</span>
         <span class="deck-scroll">${skyList(run.sky, () => 'data-action="none"')}</span>
-      </span>
-    </span>
-  `;
-}
-
-/** The weather level rules this run is played with. */
-function renderLevels(run: RunState): string {
-  return `
-    <span class="overlay" data-action="close">
-      <span class="recipe-panel" role="dialog" aria-label="${esc(t('level.title'))}" data-action="none">
-        <span class="recipe-header">
-          <h2>${esc(t('level.title'))}</h2>
-          <button class="text-button" data-action="close">${esc(t('common.close'))}</button>
-        </span>
-        <span class="deck-scroll">
-          <ul class="level-rules">
-            ${activeRules(run.levels)
-              .map((rule) => `<li class="on">${WEATHERS[rule.ladder].icon} ${esc(t(`level.rule.${rule.id}`, { n: rule.amount }))}</li>`)
-              .join('')}
-          </ul>
-        </span>
       </span>
     </span>
   `;

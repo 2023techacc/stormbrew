@@ -191,7 +191,7 @@ export interface WeatherState {
 /** Weather level rules that work during a fight, with their amounts (see data/levels.ts). */
 export type CombatRules = Partial<
   Record<
-    'rainHeal' | 'rainBlock' | 'heatBurn' | 'startBurn' | 'firstEnergy' | 'startBlock' | 'snowKeep' | 'firstDraw',
+    'rainHeal' | 'rainSlots' | 'heatBurn' | 'heatHeal' | 'startBurn' | 'firstEnergy' | 'startBlock' | 'snowKeep' | 'firstDraw',
     number | undefined
   >
 >;

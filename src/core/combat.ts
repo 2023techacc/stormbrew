@@ -220,6 +220,18 @@ export function cannotPlayReason(state: CombatState, card: CardInstance): string
   return null;
 }
 
+/** A smaller cauldron still holds the two elements the simplest recipes need. */
+const MIN_CAULDRON_ROOM = 2;
+
+/**
+ * How many elements the cauldron holds in this weather. When Rain makes it
+ * smaller, elements already in it stay, and the next one added brews first.
+ */
+export function cauldronRoom(state: CombatState, weather: WeatherId = state.weather.current): number {
+  const fewer = weather === 'rain' ? (state.rules?.rainSlots ?? 0) : 0;
+  return fewer ? Math.max(Math.min(MIN_CAULDRON_ROOM, state.cauldronSlots), state.cauldronSlots - fewer) : state.cauldronSlots;
+}
+
 /** A card like Stir or Boil Over that does nothing but use what is in the cauldron. */
 function usesCauldronOnly(effects: readonly Effect[]): boolean {
   return effects.every((e) => e.type === 'brew' || e.type === 'boilOver');
@@ -232,11 +244,16 @@ function usesCauldronOnly(effects: readonly Effect[]): boolean {
  */
 export function previewCardBrew(state: CombatState, card: { effects: readonly Effect[] }): BrewResult | null {
   const cauldron = [...state.cauldron];
+  // The card may change the weather before it adds elements.
+  let weather = state.weather.current;
   for (const effect of card.effects) {
-    const element = effect.type === 'catchWeather' ? WEATHER_ELEMENTS[state.weather.current] : undefined;
+    if (effect.type === 'setWeather') weather = effect.weather;
+    const next = state.weather.forecast[0];
+    if ((effect.type === 'swapForecast' || effect.type === 'advanceWeather') && next) weather = skyWeather(next);
+    const element = effect.type === 'catchWeather' ? WEATHER_ELEMENTS[weather] : undefined;
     if (effect.type === 'addElement' || element) {
       // A full cauldron brews first to make room.
-      if (cauldron.length >= state.cauldronSlots) return findBrew(cauldron);
+      if (cauldron.length >= cauldronRoom(state, weather)) return findBrew(cauldron);
       cauldron.push(effect.type === 'addElement' ? effect.element : (element as ElementId));
     }
     if (effect.type === 'brew') return cauldron.length > 0 ? findBrew(cauldron) : null;
@@ -488,7 +505,7 @@ function startPlayerTurn(state: CombatState): CombatEvent[] {
   return events;
 }
 
-/** The Rain ladder's rules: in Rain, enemies recover HP and gain Block as your turn starts. */
+/** The Rain ladder's rule: in Rain, enemies recover HP as your turn starts. */
 function rainHelpsEnemies(state: CombatState, rules: CombatRules): CombatEvent[] {
   const events: CombatEvent[] = [];
   state.enemies.forEach((enemy, index) => {
@@ -497,10 +514,6 @@ function rainHelpsEnemies(state: CombatState, rules: CombatRules): CombatEvent[]
     if (healed > 0) {
       enemy.hp += healed;
       events.push({ type: 'enemyHeal', index, amount: healed });
-    }
-    if (rules.rainBlock) {
-      gainBlock(enemy, rules.rainBlock);
-      events.push({ type: 'block', target: { side: 'enemy', index }, amount: rules.rainBlock });
     }
   });
   return events;
@@ -517,7 +530,7 @@ function catchWeather(state: CombatState): CombatEvent[] {
   const harvests = lastingCount(state, 'skyHarvest');
   if (harvests > 0) events.push({ type: 'lastingEffect', card: 'skyHarvest' });
   for (let i = 0; i <= harvests; i++) {
-    if (state.cauldron.length >= state.cauldronSlots) {
+    if (state.cauldron.length >= cauldronRoom(state)) {
       events.push({ type: 'spill', element });
       continue;
     }
@@ -595,7 +608,9 @@ function applyEffects(state: CombatState, effects: readonly Effect[], target?: n
         events.push({ type: 'block', target: { side: 'player' }, amount: effect.amount });
         break;
       case 'heal': {
-        const healed = Math.min(effect.amount, state.player.maxHp - state.player.hp);
+        const weaker = state.weather.current === 'heatwave' ? (state.rules?.heatHeal ?? 0) : 0;
+        const amount = Math.ceil((effect.amount * (100 - weaker)) / 100);
+        const healed = Math.min(amount, state.player.maxHp - state.player.hp);
         state.player.hp += healed;
         events.push({ type: 'heal', amount: healed });
         break;
@@ -663,7 +678,7 @@ function applyEffects(state: CombatState, effects: readonly Effect[], target?: n
           const enemy = state.enemies[index] as EnemyState;
           const element = enemy.cauldron.pop();
           if (!element) continue;
-          const kept = state.cauldron.length < state.cauldronSlots;
+          const kept = state.cauldron.length < cauldronRoom(state);
           if (kept) state.cauldron.push(element);
           events.push({ type: 'pilfer', index, element, kept });
         }
@@ -702,7 +717,7 @@ function applyEffects(state: CombatState, effects: readonly Effect[], target?: n
 /** Adds an element to the cauldron. Adding to a full cauldron brews it first; a brew always uses at least one slot. */
 function addElement(state: CombatState, element: ElementId, target?: number): CombatEvent[] {
   const events: CombatEvent[] = [];
-  if (state.cauldron.length >= state.cauldronSlots) events.push(...brew(state, target));
+  if (state.cauldron.length >= cauldronRoom(state)) events.push(...brew(state, target));
   if (state.status !== 'playing') return events;
   state.cauldron.push(element);
   events.push({ type: 'element', element });

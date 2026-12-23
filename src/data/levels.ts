@@ -42,20 +42,20 @@ export const LADDERS = {
     { id: 'fightGold', amount: 25 },
     /** Fights drop potions this % less often. */
     { id: 'potionDrops', amount: 50 },
-    /** In Rain, enemies recover this much HP at the start of each of your turns. */
-    { id: 'rainHeal', amount: 1 },
+    /** In Rain, your cauldron holds this many fewer elements (but always two, so brewing still works). */
+    { id: 'rainSlots', amount: 1 },
     /** Shops sell this many fewer cards. */
     { id: 'shopCards', amount: 1 },
-    /** In Rain, enemies gain this much Block at the start of each of your turns. */
-    { id: 'rainBlock', amount: 3 },
+    /** In Rain, enemies recover this much HP at the start of each of your turns. */
+    { id: 'rainHeal', amount: 2 },
   ],
   heatwave: [
     /** You have this much less max HP. */
     { id: 'maxHp', amount: 5 },
     /** A Heatwave gives you this much more Burn each turn. */
     { id: 'heatBurn', amount: 1 },
-    /** Bosses offer this many fewer boss relics. */
-    { id: 'bossRelics', amount: 1 },
+    /** In a Heatwave, you heal this % less. */
+    { id: 'heatHeal', amount: 50 },
     /** You start each fight with this much Burn. */
     { id: 'startBurn', amount: 1 },
     /** You have this much less energy on the first turn of each fight. */
@@ -74,6 +74,12 @@ export const LADDERS = {
     { id: 'rewardCards', amount: 1 },
   ],
 } as const satisfies Record<LadderId, readonly { id: string; amount: number }[]>;
+
+/**
+ * From this level up, the last card of a ladder's weather can't leave your sky
+ * deck, so a level's weather can't be dodged by clearing it from the sky.
+ */
+export const SKY_LOCK_LEVEL = 3;
 
 export type LevelRuleId = (typeof LADDERS)[LadderId][number]['id'];
 

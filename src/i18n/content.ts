@@ -1,4 +1,4 @@
-import type { CardDef, ElementId, WeatherId } from '../core/types';
+import type { CombatRules, CardDef, ElementId, WeatherId } from '../core/types';
 import { HEATWAVE_BURN, STORM_BOLT_DAMAGE } from '../core/weather';
 import { ELEMENT_ICONS, distilledKind, distilledRecipe } from '../data/distilled';
 import { getAct } from '../data/acts';
@@ -94,8 +94,17 @@ export function weatherName(weather: WeatherId): string {
   return t(`weather.${weather}`);
 }
 
-export function weatherEffect(weather: WeatherId): string {
-  return t(`weather.${weather}.effect`, { bolt: STORM_BOLT_DAMAGE, burn: HEATWAVE_BURN });
+/** What a weather does, with the weather level rules of the fight that change it. */
+export function weatherEffect(weather: WeatherId, rules: CombatRules = {}): string {
+  // Japanese and Chinese full stops bring their own space.
+  const space = ['ja', 'zh'].includes(getLanguage()) ? '' : ' ';
+  const rule = (id: 'rainHeal' | 'rainSlots' | 'heatBurn' | 'heatHeal') =>
+    rules[id] ? space + t(`level.effect.${id}`, { n: rules[id] }) : '';
+  if (weather === 'snow' && rules.snowKeep) return t('level.effect.snowKeep', { n: rules.snowKeep });
+  const effect = t(`weather.${weather}.effect`, { bolt: STORM_BOLT_DAMAGE, burn: HEATWAVE_BURN });
+  if (weather === 'rain') return effect + rule('rainSlots') + rule('rainHeal');
+  if (weather === 'heatwave') return effect + rule('heatBurn') + rule('heatHeal');
+  return effect;
 }
 
 export function elementName(element: ElementId): string {

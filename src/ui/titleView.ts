@@ -3,7 +3,7 @@ import { isKnown, type Grimoire } from '../core/grimoire';
 import type { Records } from '../core/records';
 import type { ElementId, WeatherId } from '../core/types';
 import { RECIPES, getRecipe } from '../data/recipes';
-import { LADDERS, LADDER_IDS, maxLevel, type LadderId, type Levels } from '../data/levels';
+import { LADDERS, LADDER_IDS, SKY_LOCK_LEVEL, maxLevel, type LadderId, type Levels } from '../data/levels';
 import { LANGUAGES, getLanguage, langTag, t, type Lang } from '../i18n';
 import { elementName, recipeName, recipeText, weatherName } from '../i18n/content';
 import { esc } from './dom';
@@ -178,7 +178,7 @@ export function showLevelPicker(root: HTMLElement, actions: LevelPickerActions):
     root.innerHTML = `
       <main class="screen ${entering ? 'enter' : ''}">
         <h2>${esc(t('level.title'))}</h2>
-        <p class="muted small">${esc(t('level.note'))}</p>
+        <p class="muted small">${esc(t('level.note', { n: SKY_LOCK_LEVEL }))}</p>
         <section class="ladders">
           ${LADDER_IDS.map(
             (id) => `<button class="choice-button ladder ${id === open ? 'selected' : ''} ${levels[id] > 0 ? 'raised' : ''}"

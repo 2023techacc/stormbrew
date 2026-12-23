@@ -451,15 +451,23 @@ The rules are in `src/data/levels.ts`:
 |---|---|---|---|---|
 | 1 | Elites +15% HP | Fights give 25% less gold | 5 less max HP | Enemies start with 5 Block |
 | 2 | Start with 30 less gold | Potions drop 50% less often | A Heatwave gives you 1 more Burn each turn | Rare cards 50% less often in rewards |
-| 3 | Normal enemies +10% HP | In Rain, enemies recover 1 HP each turn | 1 boss relic fewer to choose from | In Snow, keep at most 15 Block |
+| 3 | Normal enemies +10% HP | In Rain, the cauldron holds 1 element fewer | In a Heatwave, healing is halved | In Snow, keep at most 15 Block |
 | 4 | Resting heals 20%, not 30% | Shops sell 1 card fewer | Start fights with 1 Burn | Draw 1 card fewer on turn 1 |
-| 5 | Shops charge 20% more | In Rain, enemies gain 3 Block each turn | 1 less energy on turn 1 | 1 card fewer in card rewards |
+| 5 | Shops charge 20% more | In Rain, enemies recover 2 HP each turn | 1 less energy on turn 1 | 1 card fewer in card rewards |
 | 6 | Bosses +10% HP | | | |
 | 7 | From Act 2, enemy hits deal 1 more | | | |
 | 8 | Recover only half your missing HP between acts | | | |
 
 - **No clashes**: every rule changes its own number, so no rule replaces or
   multiplies another, whatever the mix.
+- **No dodging**: from level 3 of a weather, the last card of that weather
+  can't leave your sky deck, at rest sites or in events. Below that, clearing
+  it from your sky is a fair answer.
+- **The small cauldron** (Rain 3): elements already in it stay when the rain
+  comes, and the next one added brews first. It never holds fewer than two, so
+  it doesn't stack with the Philosopher's Stone.
+- **In fights** the weather's text includes the rules that change it ("Up to
+  15 Block does not wear off"), and 📋 next to your name lists every rule.
 - **Unlocking**: the first win opens level 1 on every ladder. After that,
   winning on a ladder's highest open level opens its next; one win can open
   levels on several ladders.
@@ -1003,17 +1011,17 @@ question for playtesting.
 ### 12.7 Weather levels (Milestone 10, part 3)
 
 The heuristic player's wins with one ladder raised (Storm: 600 runs each,
-about ±4 points; the others 300 runs, about ±5):
+about ±4 points; the others 300 runs, about ±5; Rain 5 600 runs). Heatwave 4
+was measured before its level 3 rule changed:
 
 | Level | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 |---|---|---|---|---|---|---|---|---|---|
 | Storm | 33% | – | 28% | 24% | 18% | 16% | 14% | 8% | 4% |
-| Rain | 33% | – | – | 21% | – | 18% | | | |
-| Heatwave | 33% | – | – | 26% | 21% | 12% | | | |
+| Rain | 33% | – | – | 26% | – | 21% | | | |
+| Heatwave | 33% | – | – | 25% | 21% | 12% | | | |
 | Snow | 33% | – | – | 27% | 21% | 15% | | | |
 
-All four at level 1: 25%. All four at their highest: 0 of 300 (before the last
-two changes below), a challenge for people who plan better than the heuristic
+All four at level 1: 25%. All four at their highest: 0 of 300, a challenge for people who plan better than the heuristic
 player does.
 
 What the tuning changed:
@@ -1021,7 +1029,10 @@ What the tuning changed:
   in one step, so it starts in Act 2.
 - Heatwave 4 started fights with 2 Burn, which dropped it from 26% to 8%; 1
   Burn is enough.
-- Rain 3 let enemies recover 2 HP a turn (17%, no easier than Rain 4 or
-  Storm 5); now 1.
+- Rain 3 let enemies recover 2 HP a turn, which dropped it from 33% to 17%;
+  that is now Rain 5. Rain 5 gave enemies Block each turn, which felt like the
+  same rule twice; the small cauldron replaced it, as the milder Rain 3.
+- Heatwave 3 took away a boss relic choice, which had nothing to do with heat;
+  now it halves healing.
 
 `STORM=3 SNOW=1 npm run balance` plays any mix (also `RAIN`, `HEATWAVE`).
