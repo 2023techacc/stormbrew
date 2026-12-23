@@ -218,6 +218,8 @@ export interface CombatState {
   doubleNext: number;
   /** Recipes brewed this fight, by the player or enemies (no Sludge); they can be distilled afterwards. */
   brewed: string[];
+  /** How much more HP can be healed this fight; not set until something heals. */
+  healingLeft?: number;
   /** Lasting cards played this fight, and how many copies of each. */
   lasting: Partial<Record<LastingId, number>>;
   status: CombatStatus;

@@ -176,6 +176,7 @@ export const en = {
   'cauldron.aria': 'Cauldron. Tap to see recipes.',
   'recipes.title': 'Recipes',
   'recipes.unknown': 'Not discovered yet.',
+  'recipes.healing': 'Brews and potions can heal up to {max} HP in a fight ({left} left).',
   'recipes.rules':
     "Order doesn't matter. Stir brews the biggest recipe you can make, oldest elements first; the rest stay. The cauldron holds {slots}; adding another brews it first. Standing out in the weather drops its element into the cauldron each turn ({catches}). No match makes Sludge ({sludge})",
   'result.victory': 'Victory!',
@@ -222,6 +223,7 @@ export const en = {
   'ev.lightning': 'Lightning struck {enemy}!',
   'ev.steal': '{enemy} stole {icon} from your cauldron!',
   'ev.enemyHeal': '{enemy} healed {n} HP.',
+  'ev.healingLeft': 'Healing left this fight: {n} HP.',
   'ev.shatter': '{enemy} shattered your Block!',
   'ev.lasting': '{name} lasts for the rest of the fight.',
   // A relic or a Lasting card did its thing.

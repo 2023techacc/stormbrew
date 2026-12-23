@@ -173,6 +173,7 @@ export const ko: Record<MessageKey, string> = {
   'cauldron.aria': '가마솥. 누르면 레시피를 봅니다.',
   'recipes.title': '레시피',
   'recipes.unknown': '아직 발견하지 못했습니다.',
+  'recipes.healing': '양조와 포션으로는 한 전투에서 체력을 {max}까지만 회복할 수 있습니다({left} 남음).',
   'recipes.rules':
     '넣는 순서는 상관없습니다. 휘저으면 만들 수 있는 가장 큰 레시피를 오래된 원소부터 써서 양조하고, 남은 원소는 그대로 둡니다. 가마솥에는 {slots}칸이 있고, 가득 찬 채로 원소를 더 넣으면 먼저 양조됩니다. 날씨 속 야외에 있으면 매 턴 날씨의 원소가 가마솥에 떨어집니다({catches}). 맞는 레시피가 없으면 찌꺼기가 됩니다({sludge})',
   'result.victory': '승리!',
@@ -219,6 +220,7 @@ export const ko: Record<MessageKey, string> = {
   'ev.lightning': '번개가 {enemy}에게 떨어졌습니다!',
   'ev.steal': '{enemy|이} 내 가마솥에서 {icon} {element|을} 훔쳤습니다!',
   'ev.enemyHeal': '{enemy|이} 체력을 {n} 회복했습니다.',
+  'ev.healingLeft': '이 전투에서 더 회복할 수 있는 체력: {n}.',
   'ev.shatter': '{enemy|이} 내 방어도를 부쉈습니다!',
   'ev.lasting': '{name|은} 전투가 끝날 때까지 지속됩니다.',
   'ev.triggered': '{name}!',

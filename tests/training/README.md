@@ -40,3 +40,21 @@ an hour.
    ```bash
    PLAYER=planned RUNS=200 npm run balance
    ```
+
+## Measuring cards and relics
+
+`measureContent.ts` plays the same fights with and without each card or relic.
+Use it before and after a balance change (10 minutes on four cores gives about
+±0.5 HP; name single ids to measure only those):
+
+```bash
+npx vite build --ssr tests/training/measureContent.ts --outDir /tmp/measure --emptyOutDir
+```
+
+```bash
+for k in 1 2 3 4; do node /tmp/measure/measureContent.js /tmp/measure/c$k.txt $k 10 cards boss & done; wait
+```
+
+```bash
+python3 tests/training/measureContent.py /tmp/measure/c?.txt
+```

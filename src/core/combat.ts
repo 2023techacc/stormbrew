@@ -42,6 +42,12 @@ export const PLAYER_MAX_ENERGY = 3;
 /** Weak units deal this much less attack damage. */
 export const WEAK_MULTIPLIER = 0.75;
 
+export const IRON_CAULDRON_BLOCK = 2;
+export const GRIMOIRE_BLOCK = 1;
+
+/** Brews, potions and cards can heal this much in one fight, so fighting slowly doesn't pay. */
+export const HEALING_PER_FIGHT = 8;
+
 export const BASE_ELEMENTS: readonly ElementId[] = ['fire', 'water', 'earth', 'air'];
 export const WEATHERVANE_BLOCK = 3;
 /** Potions you can carry (the Bottomless Flask and the Belt Pouch add more). */
@@ -49,10 +55,10 @@ export const MAX_POTIONS = 3;
 export const BOTTOMLESS_FLASK_POTIONS = 2;
 export const BELT_POUCH_POTIONS = 1;
 /** Boss relics that give 1 extra energy each turn (each with a catch). */
-export const ENERGY_RELICS: readonly string[] = ['stormVow', 'skyAnchor', 'philosophersStone'];
+export const ENERGY_RELICS: readonly string[] = ['stormVow', 'philosophersStone'];
 export const SNOW_GLOBE_BLOCK = 3;
 /** Lasting cards: the Conductor's damage to every enemy when the weather changes, Steady Hands' Block per brew. */
-export const CONDUCTOR_DAMAGE = 5;
+export const CONDUCTOR_DAMAGE = 8;
 export const STEADY_HANDS_BLOCK = 4;
 export const UMBRELLA_BLOCK = 4;
 export const DEWCATCHER_BLOCK = 2;
@@ -105,6 +111,11 @@ export function lastingCount(state: CombatState, card: LastingId): number {
   return state.lasting[card] ?? 0;
 }
 
+/** How much healing this fight still allows. */
+export function healingLeft(state: CombatState): number {
+  return state.healingLeft ?? HEALING_PER_FIGHT;
+}
+
 /** Whether the player can step under cover (the Storm Vow keeps them out in the open). */
 export function canTakeCover(state: CombatState): boolean {
   return !hasRelic(state, 'stormVow');
@@ -138,7 +149,7 @@ export function createCombat(setup: CombatSetup): { state: CombatState; events: 
   const flask = relics.includes('bottomlessFlask') && potions.length < potionCapacity(relics);
   if (flask) potions.push(rng.pick(BASIC_RECIPES));
   // Cloud Seed: the fight starts in a weather from the sky instead of Clear.
-  const start = setup.startWeather ?? (relics.includes('cloudSeed') ? 'sky' : 'clear');
+  const start = setup.startWeather ?? (relics.includes('thunderDrum') ? 'storm' : relics.includes('cloudSeed') ? 'sky' : 'clear');
   const state: CombatState = {
     rules,
     player: {
@@ -174,7 +185,7 @@ export function createCombat(setup: CombatSetup): { state: CombatState; events: 
     weather: createWeather(rng, start, setup.sky),
     cauldron,
     cauldronSlots:
-      CAULDRON_SLOTS + (relics.includes('ironCauldron') ? 1 : 0) - (relics.includes('philosophersStone') ? 1 : 0),
+      CAULDRON_SLOTS + (relics.includes('ironCauldron') ? 1 : 0),
     relics: [...relics],
     potions,
     bottleNext: 0,
@@ -486,6 +497,10 @@ function startPlayerTurn(state: CombatState): CombatEvent[] {
 
   const first = state.turn === 1;
   state.player.energy = state.player.maxEnergy - (first ? (rules.firstEnergy ?? 0) : 0);
+  if (state.turn % 2 === 1 && hasRelic(state, 'skyAnchor')) {
+    state.player.energy += 1;
+    events.push({ type: 'relic', relic: 'skyAnchor' });
+  }
   if (weather === 'rain' && hasRelic(state, 'rainBarrel')) {
     state.player.energy += 1;
     events.push({ type: 'relic', relic: 'rainBarrel' });
@@ -494,6 +509,10 @@ function startPlayerTurn(state: CombatState): CombatEvent[] {
     state.player.energy += 1;
     events.push({ type: 'relic', relic: 'kiln' });
   }
+  if (weather === 'storm' && hasRelic(state, 'thunderDrum')) {
+    state.player.energy += 1;
+    events.push({ type: 'relic', relic: 'thunderDrum' });
+  }
   if (weather === 'snow' && hasRelic(state, 'snowGlobe')) {
     gainBlock(state.player, SNOW_GLOBE_BLOCK);
     events.push({ type: 'relic', relic: 'snowGlobe' });
@@ -501,7 +520,7 @@ function startPlayerTurn(state: CombatState): CombatEvent[] {
   }
   const lantern = weather === 'clear' && hasRelic(state, 'sunlitLantern');
   if (lantern) events.push({ type: 'relic', relic: 'sunlitLantern' });
-  events.push(...drawCards(state, HAND_SIZE + (lantern ? 1 : 0) - (first ? (rules.firstDraw ?? 0) : 0)));
+  events.push(...drawCards(state, HAND_SIZE + (lantern ? 1 : 0) - (hasRelic(state, 'philosophersStone') ? 1 : 0) - (first ? (rules.firstDraw ?? 0) : 0)));
   return events;
 }
 
@@ -610,8 +629,10 @@ function applyEffects(state: CombatState, effects: readonly Effect[], target?: n
       case 'heal': {
         const weaker = state.weather.current === 'heatwave' ? (state.rules?.heatHeal ?? 0) : 0;
         const amount = Math.ceil((effect.amount * (100 - weaker)) / 100);
-        const healed = Math.min(amount, state.player.maxHp - state.player.hp);
+        const left = healingLeft(state);
+        const healed = Math.min(amount, left, state.player.maxHp - state.player.hp);
         state.player.hp += healed;
+        state.healingLeft = left - healed;
         events.push({ type: 'heal', amount: healed });
         break;
       }
@@ -758,7 +779,8 @@ function brew(state: CombatState, target?: number): CombatEvent[] {
 
 /**
  * What every brew of yours also does: Master's Notes give energy for a big
- * recipe, Steady Hands give Block, the Grand Grimoire draws a card.
+ * recipe, Steady Hands and the Iron Cauldron give Block, the Grand Grimoire
+ * gives Block and draws a card.
  */
 function afterBrew(state: CombatState, recipe: RecipeDef): CombatEvent[] {
   if (state.status !== 'playing') return [];
@@ -773,7 +795,15 @@ function afterBrew(state: CombatState, recipe: RecipeDef): CombatEvent[] {
     gainBlock(state.player, amount);
     events.push({ type: 'lastingEffect', card: 'steadyHands' }, { type: 'block', target: { side: 'player' }, amount });
   }
-  if (hasRelic(state, 'grandGrimoire')) events.push({ type: 'relic', relic: 'grandGrimoire' }, ...drawCards(state, 1));
+  for (const [relic, amount] of [
+    ['ironCauldron', IRON_CAULDRON_BLOCK],
+    ['grandGrimoire', GRIMOIRE_BLOCK],
+  ] as const) {
+    if (!hasRelic(state, relic)) continue;
+    gainBlock(state.player, amount);
+    events.push({ type: 'relic', relic }, { type: 'block', target: { side: 'player' }, amount });
+  }
+  if (hasRelic(state, 'grandGrimoire')) events.push(...drawCards(state, 1));
   return events;
 }
 
@@ -887,20 +917,14 @@ function tickBurn(state: CombatState, ref: UnitRef): CombatEvent[] {
   return [{ type: 'damage', target: ref, amount: hpLost, blocked: 0, source: 'burn' }];
 }
 
-export const THUNDER_DRUM_BOLTS = 2;
-
-/** Storm lightning strikes a random unit out in the weather (the Thunder Drum: only enemies, twice). */
+/** Storm lightning strikes a random unit out in the weather. */
 function stormBolt(state: CombatState): CombatEvent[] {
-  const drum = hasRelic(state, 'thunderDrum');
-  const events: CombatEvent[] = [];
-  for (let bolt = 0; bolt < (drum ? THUNDER_DRUM_BOLTS : 1); bolt++) {
-    const candidates = livingUnits(state, 'storm').filter((ref) => !drum || ref.side === 'enemy');
-    if (candidates.length === 0 || state.status !== 'playing') break;
-    const ref = withRng(state, (rng) => rng.pick(candidates));
-    const { blocked, hpLost } = dealDamage(getUnit(state, ref), STORM_BOLT_DAMAGE);
-    events.push({ type: 'damage', target: ref, amount: hpLost, blocked, source: 'lightning' });
-    updateStatus(state);
-  }
+  const candidates = livingUnits(state, 'storm');
+  if (candidates.length === 0) return [];
+  const ref = withRng(state, (rng) => rng.pick(candidates));
+  const { blocked, hpLost } = dealDamage(getUnit(state, ref), STORM_BOLT_DAMAGE);
+  const events: CombatEvent[] = [{ type: 'damage', target: ref, amount: hpLost, blocked, source: 'lightning' }];
+  updateStatus(state);
   return events;
 }
 
@@ -912,7 +936,7 @@ function livingUnits(state: CombatState, weather: WeatherId): UnitRef[] {
   const refs: UnitRef[] = [];
   const playerProtected =
     !state.player.exposed ||
-    (weather === 'storm' && hasRelic(state, 'lightningRod')) ||
+    (weather === 'storm' && (hasRelic(state, 'lightningRod') || hasRelic(state, 'thunderDrum'))) ||
     (weather === 'heatwave' && hasRelic(state, 'sunStone'));
   if (isAlive(state.player) && !playerProtected) refs.push({ side: 'player' });
   state.enemies.forEach((enemy, index) => {

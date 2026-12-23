@@ -175,6 +175,7 @@ export const ja: Record<MessageKey, string> = {
   'cauldron.aria': '大釜。タップでレシピを表示。',
   'recipes.title': 'レシピ',
   'recipes.unknown': 'まだ見つけていません。',
+  'recipes.healing': '調合とポーションで回復できるのは1戦闘につき{max}まで（残り{left}）。',
   'recipes.rules':
     '入れる順番は関係ありません。かき混ぜると、作れる中でいちばん大きなレシピを古い元素から順に使って調合し、残りの元素はそのまま残ります。大釜には{slots}つまで入り、いっぱいのときに元素を加えると先に調合されます。屋外にいると、毎ターン天候の元素が大釜に落ちてきます（{catches}）。合うレシピがないとヘドロになります（{sludge}）',
   'result.victory': '勝利！',
@@ -221,6 +222,7 @@ export const ja: Record<MessageKey, string> = {
   'ev.lightning': '雷が{enemy}に落ちた！',
   'ev.steal': '{enemy}に大釜の{icon}を盗まれました！',
   'ev.enemyHeal': '{enemy}のHPが{n}回復しました。',
+  'ev.healingLeft': 'この戦闘で回復できる残り：{n}。',
   'ev.shatter': '{enemy}にブロックを粉砕されました！',
   'ev.lasting': '{name}は戦闘が終わるまで持続します。',
   'ev.triggered': '{name}！',

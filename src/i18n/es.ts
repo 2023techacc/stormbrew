@@ -178,6 +178,7 @@ export const es: Record<MessageKey, string> = {
   'cauldron.aria': 'Caldero. Toca para ver las recetas.',
   'recipes.title': 'Recetas',
   'recipes.unknown': 'Aún sin descubrir.',
+  'recipes.healing': 'Los brebajes y las pociones curan hasta {max} PV por combate (quedan {left}).',
   'recipes.rules':
     'El orden no importa. Al remover se prepara la receta más grande que puedas hacer, usando primero los elementos más antiguos; los demás se quedan. El caldero tiene {slots} huecos: si añades otro elemento cuando está lleno, primero se prepara. A la intemperie, el elemento del clima cae al caldero cada turno ({catches}). Si nada coincide, sale Cieno ({sludge})',
   'result.victory': '¡Victoria!',
@@ -224,6 +225,7 @@ export const es: Record<MessageKey, string> = {
   'ev.lightning': '¡Un rayo alcanza a {enemy}!',
   'ev.steal': '¡{enemy} te roba {icon} del caldero!',
   'ev.enemyHeal': '{enemy} recupera {n} PV.',
+  'ev.healingLeft': 'Curación restante en este combate: {n} PV.',
   'ev.shatter': '¡{enemy} destroza tu Bloqueo!',
   'ev.lasting': '{name} dura hasta el final del combate.',
   'ev.triggered': '¡{name}!',

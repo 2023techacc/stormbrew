@@ -7,7 +7,9 @@ import {
   cardNeedsTarget,
   cauldronRoom,
   canTakeCover,
+  HEALING_PER_FIGHT,
   hasRelic,
+  healingLeft,
   currentIntent,
   endTurn,
   enemyAttackDamage,
@@ -741,6 +743,7 @@ function renderRecipeBook(state: CombatState, known: (recipeId: string) => boole
     })
     .join(t('list.sep'));
   const rules = t('recipes.rules', { slots: cauldronRoom(state), catches, sludge: recipeText(SLUDGE.id) });
+  const healing = t('recipes.healing', { max: HEALING_PER_FIGHT, left: healingLeft(state) });
   return `
     <span class="overlay" data-action="close">
       <span class="recipe-panel" role="dialog" aria-label="${esc(t('recipes.title'))}" data-action="none">
@@ -749,6 +752,7 @@ function renderRecipeBook(state: CombatState, known: (recipeId: string) => boole
           <button class="text-button" data-action="close">${esc(t('common.close'))}</button>
         </span>
         <span class="recipe-rules">${esc(rules)}</span>
+        <span class="recipe-rules">${ICONS.heal} ${esc(healing)}</span>
         <ul class="recipe-list">${RECIPES.map(row).join('')}</ul>
       </span>
     </span>
@@ -904,6 +908,8 @@ function describeEvents(state: CombatState, events: CombatEvent[]): string {
       );
     } else if (event.type === 'steal') {
       messages.push(t('ev.steal', { enemy: enemy(event.index), ...element(event.element) }));
+    } else if (event.type === 'heal') {
+      messages.push(`${ICONS.heal} ${t('ev.healingLeft', { n: healingLeft(state) })}`);
     } else if (event.type === 'enemyHeal' && event.amount > 0) {
       messages.push(`${ICONS.heal} ${t('ev.enemyHeal', { enemy: enemy(event.index), n: event.amount })}`);
     } else if (event.type === 'shatter') {

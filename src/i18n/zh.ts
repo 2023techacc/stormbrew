@@ -175,6 +175,7 @@ export const zh: Record<MessageKey, string> = {
   'cauldron.aria': '坩埚。点击查看配方。',
   'recipes.title': '配方',
   'recipes.unknown': '尚未发现。',
+  'recipes.healing': '每场战斗中，调制和药水最多恢复{max}点生命（剩余{left}点）。',
   'recipes.rules':
     '放入的顺序无关紧要。搅拌时，会优先用最早放入的元素，调制出能做成的最大配方，没用到的元素会留下。坩埚能装{slots}个元素；装满时再加入元素，会先调制一次。身处露天时，每回合天气的元素会落入坩埚（{catches}）。没有对应的配方时，会变成残渣（{sludge}）',
   'result.victory': '胜利！',
@@ -221,6 +222,7 @@ export const zh: Record<MessageKey, string> = {
   'ev.lightning': '闪电击中了{enemy}！',
   'ev.steal': '{enemy}从你的坩埚里偷走了{icon}！',
   'ev.enemyHeal': '{enemy}恢复了{n}点生命。',
+  'ev.healingLeft': '本场战斗还能恢复{n}点生命。',
   'ev.shatter': '{enemy}击碎了你的格挡！',
   'ev.lasting': '{name}将持续到战斗结束。',
   'ev.triggered': '{name}！',

@@ -40,10 +40,12 @@ export interface Weights {
   /** What the cauldron would brew, as a share of the brew's worth. */
   cauldron: number;
   weak: number;
+  /** Weak lasts a turn a point, so more than this many add nothing. */
+  weakCap: number;
   lasting: number;
 }
 
-export const WEIGHTS: Weights = { enemyHp: 0.35, enemy: 12, loss: 200, potion: 8, block: 0.4, cauldron: 0.3, weak: 1, lasting: 1 };
+export const WEIGHTS: Weights = { enemyHp: 0.35, enemy: 12, loss: 200, potion: 8, block: 0.4, cauldron: 0.3, weak: 1, weakCap: 2, lasting: 1 };
 
 /**
  * How good a position is after the enemies have acted: the HP the player should
@@ -67,7 +69,7 @@ export function evaluate(s: CombatState, w: Weights): number {
     living += 1;
     hp += e.hp;
     value -= w.enemy + (e.hp + e.block * 0.8) * w.enemyHp;
-    value += Math.min(e.hp, burnTotal(e.statuses.burn)) * w.enemyHp + (e.statuses.weak ?? 0) * w.weak + (e.spoiled ? 3 : 0);
+    value += Math.min(e.hp, burnTotal(e.statuses.burn)) * w.enemyHp + Math.min(e.statuses.weak ?? 0, w.weakCap) * w.weak + (e.spoiled ? 3 : 0);
   }
   for (const id in s.lasting) value += (LASTING_VALUE[id as LastingId] * (s.lasting[id as LastingId] ?? 0) * w.lasting * hp) / maxHp;
   if (s.cauldron.length) value += effectsValue(findBrew(s.cauldron).recipe.effects, living) * w.cauldron;

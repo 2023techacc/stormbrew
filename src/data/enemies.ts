@@ -4,7 +4,7 @@ export const ENEMIES: Record<string, EnemyDef> = {
   cinderImp: {
     id: 'cinderImp',
     name: 'Cinder Imp',
-    maxHp: 46,
+    maxHp: 37,
     moves: [
       { name: 'Claw', damage: 10, element: 'fire' },
       { name: 'Smolder', damage: 6, element: 'fire', block: 7 },
@@ -15,7 +15,7 @@ export const ENEMIES: Record<string, EnemyDef> = {
   stormCaller: {
     id: 'stormCaller',
     name: 'Storm Caller',
-    maxHp: 44,
+    maxHp: 35,
     moves: [
       { name: 'Call the Storm', weather: 'storm', block: 7 },
       { name: 'Zap', damage: 10, element: 'spark' },
@@ -27,7 +27,7 @@ export const ENEMIES: Record<string, EnemyDef> = {
   drizzleSlime: {
     id: 'drizzleSlime',
     name: 'Drizzle Slime',
-    maxHp: 30,
+    maxHp: 24,
     moves: [
       { name: 'Spit', damage: 5, element: 'water', status: { status: 'weak', amount: 1 } },
       { name: 'Wobble', block: 6 },
@@ -39,7 +39,7 @@ export const ENEMIES: Record<string, EnemyDef> = {
   frostGolem: {
     id: 'frostGolem',
     name: 'Frost Golem',
-    maxHp: 64,
+    maxHp: 51,
     moves: [
       // It used to call Snow, but Snow kept the player's Block too, so it could never hurt anyone.
       { name: 'Frost Armor', block: 10 },
@@ -52,7 +52,7 @@ export const ENEMIES: Record<string, EnemyDef> = {
   mireWitch: {
     id: 'mireWitch',
     name: 'Mire Witch',
-    maxHp: 40,
+    maxHp: 32,
     moves: [
       { name: 'Hex', damage: 8, status: { status: 'weak', amount: 1 } },
       { name: 'Ward', block: 9 },
@@ -63,7 +63,7 @@ export const ENEMIES: Record<string, EnemyDef> = {
   skyHawk: {
     id: 'skyHawk',
     name: 'Sky Hawk',
-    maxHp: 34,
+    maxHp: 27,
     moves: [
       { name: 'Circle', block: 6 },
       // A hunter: dives hardest at a player out in the open.
@@ -74,7 +74,7 @@ export const ENEMIES: Record<string, EnemyDef> = {
   bogToad: {
     id: 'bogToad',
     name: 'Bog Toad',
-    maxHp: 44,
+    maxHp: 35,
     moves: [
       { name: 'Croak', weather: 'rain', block: 6 },
       { name: 'Tongue', damage: 8, stealElement: true },
@@ -86,7 +86,7 @@ export const ENEMIES: Record<string, EnemyDef> = {
   sparkWisp: {
     id: 'sparkWisp',
     name: 'Spark Wisp',
-    maxHp: 24,
+    maxHp: 19,
     moves: [
       { name: 'Flicker', damage: 7, element: 'spark' },
       { name: 'Hover', block: 5 },
@@ -98,7 +98,7 @@ export const ENEMIES: Record<string, EnemyDef> = {
   rainmaker: {
     id: 'rainmaker',
     name: 'Rainmaker',
-    maxHp: 40,
+    maxHp: 32,
     moves: [
       // Shuffles a Monsoon (5 turns of Rain) into your sky.
       { name: 'Seed the Clouds', block: 4, addSky: ['monsoon'] },
@@ -109,7 +109,7 @@ export const ENEMIES: Record<string, EnemyDef> = {
   snowWolf: {
     id: 'snowWolf',
     name: 'Snow Wolf',
-    maxHp: 50,
+    maxHp: 40,
     moves: [
       { name: 'Stalk', block: 6 },
       // Hunts best in Snow: pounces harder there.
@@ -123,7 +123,7 @@ export const ENEMIES: Record<string, EnemyDef> = {
   stormRoc: {
     id: 'stormRoc',
     name: 'Storm Roc',
-    maxHp: 100,
+    maxHp: 80,
     moves: [
       { name: 'Thunder Wings', weather: 'storm', block: 14 },
       { name: 'Dive', damage: 16, exposedBonus: 10 },
@@ -135,7 +135,7 @@ export const ENEMIES: Record<string, EnemyDef> = {
   cauldronCrone: {
     id: 'cauldronCrone',
     name: 'Cauldron Crone',
-    maxHp: 95,
+    maxHp: 76,
     moves: [
       { name: 'Hex', damage: 14, status: { status: 'weak', amount: 1 } },
       { name: 'Snatch', damage: 12, stealElement: true },
@@ -148,7 +148,7 @@ export const ENEMIES: Record<string, EnemyDef> = {
   cinderDrake: {
     id: 'cinderDrake',
     name: 'Cinder Drake',
-    maxHp: 100,
+    maxHp: 80,
     moves: [
       { name: 'Kindle the Sky', weather: 'heatwave', block: 12, addSky: ['heatDome'] },
       { name: 'Fire Breath', damage: 12, element: 'fire', attuned: { weather: 'heatwave', damage: 4 } },
@@ -161,7 +161,7 @@ export const ENEMIES: Record<string, EnemyDef> = {
   eyeOfTheStorm: {
     id: 'eyeOfTheStorm',
     name: 'Eye of the Storm',
-    maxHp: 150,
+    maxHp: 120,
     moves: [
       { name: 'Gale', weather: 'rain', damage: 12, element: 'water' },
       { name: 'Thunderhead', weather: 'storm', block: 16 },
@@ -190,7 +190,7 @@ export const ENEMIES: Record<string, EnemyDef> = {
   iceBat: {
     id: 'iceBat',
     name: 'Ice Bat',
-    maxHp: 26,
+    maxHp: 20,
     moves: [
       { name: 'Swoop', damage: 4, hits: 2, exposedBonus: 2 },
       { name: 'Screech', block: 5, status: { status: 'weak', amount: 1 } },
@@ -200,7 +200,7 @@ export const ENEMIES: Record<string, EnemyDef> = {
   frostMammoth: {
     id: 'frostMammoth',
     name: 'Frost Mammoth',
-    maxHp: 72,
+    maxHp: 54,
     moves: [
       { name: 'Trumpet', weather: 'snow', block: 14 },
       // Shattering your Block is the real threat, so the hit itself is lighter.
@@ -212,7 +212,7 @@ export const ENEMIES: Record<string, EnemyDef> = {
   sleetSprite: {
     id: 'sleetSprite',
     name: 'Sleet Sprite',
-    maxHp: 44,
+    maxHp: 33,
     moves: [
       { name: 'Chill', damage: 8, element: 'frost' },
       { name: 'Veil', block: 10 },
@@ -223,7 +223,7 @@ export const ENEMIES: Record<string, EnemyDef> = {
   thunderRam: {
     id: 'thunderRam',
     name: 'Thunder Ram',
-    maxHp: 72,
+    maxHp: 54,
     moves: [
       { name: 'Lower Horns', block: 12 },
       { name: 'Charge', damage: 18, attuned: { weather: 'storm', damage: 6 } },
@@ -234,7 +234,7 @@ export const ENEMIES: Record<string, EnemyDef> = {
   stormEel: {
     id: 'stormEel',
     name: 'Storm Eel',
-    maxHp: 58,
+    maxHp: 44,
     moves: [
       { name: 'Jolt', damage: 5, hits: 2, element: 'spark' },
       // Stirs up the sky: a Storm joins your sky for this fight.
@@ -248,7 +248,7 @@ export const ENEMIES: Record<string, EnemyDef> = {
   glacierTitan: {
     id: 'glacierTitan',
     name: 'Glacier Titan',
-    maxHp: 140,
+    maxHp: 105,
     moves: [
       { name: 'Deep Cold', weather: 'snow', block: 14 },
       { name: 'Crush', damage: 13, shatter: true },
@@ -260,7 +260,7 @@ export const ENEMIES: Record<string, EnemyDef> = {
   rimeWitch: {
     id: 'rimeWitch',
     name: 'Rime Witch',
-    maxHp: 120,
+    maxHp: 90,
     moves: [
       { name: 'Hex', damage: 12, status: { status: 'weak', amount: 1 } },
       { name: 'Snatch', damage: 11, stealElement: true },
@@ -272,7 +272,7 @@ export const ENEMIES: Record<string, EnemyDef> = {
   thunderOwl: {
     id: 'thunderOwl',
     name: 'Thunder Owl',
-    maxHp: 165,
+    maxHp: 124,
     moves: [
       { name: 'Night Sight', block: 12, addSky: ['squall'] },
       { name: 'Plunge', damage: 17, exposedBonus: 10, attuned: { weather: 'storm', damage: 4 } },
@@ -285,7 +285,7 @@ export const ENEMIES: Record<string, EnemyDef> = {
   frostWyrm: {
     id: 'frostWyrm',
     name: 'Frost Wyrm',
-    maxHp: 210,
+    maxHp: 158,
     moves: [
       { name: 'Frozen Roar', weather: 'snow', block: 14 },
       { name: 'Ice Breath', damage: 9, hits: 2, element: 'frost' },
@@ -309,7 +309,7 @@ export const ENEMIES: Record<string, EnemyDef> = {
   lavaLizard: {
     id: 'lavaLizard',
     name: 'Lava Lizard',
-    maxHp: 76,
+    maxHp: 53,
     moves: [
       { name: 'Scorch', damage: 8, element: 'fire', status: { status: 'burn', amount: 1 } },
       { name: 'Bask', weather: 'heatwave', block: 12 },
@@ -320,7 +320,7 @@ export const ENEMIES: Record<string, EnemyDef> = {
   stormElemental: {
     id: 'stormElemental',
     name: 'Storm Elemental',
-    maxHp: 90,
+    maxHp: 63,
     moves: [
       { name: 'Whirl', damage: 4, hits: 3 },
       // Two short Storms join your sky for this fight.
@@ -332,7 +332,7 @@ export const ENEMIES: Record<string, EnemyDef> = {
   brassAutomaton: {
     id: 'brassAutomaton',
     name: 'Brass Automaton',
-    maxHp: 100,
+    maxHp: 70,
     moves: [
       { name: 'Piston', damage: 12 },
       { name: 'Plating', block: 16 },
@@ -343,7 +343,7 @@ export const ENEMIES: Record<string, EnemyDef> = {
   emberWraith: {
     id: 'emberWraith',
     name: 'Ember Wraith',
-    maxHp: 60,
+    maxHp: 42,
     moves: [
       { name: 'Haunt', damage: 9, status: { status: 'weak', amount: 1 } },
       { name: 'Soul Fire', block: 8, status: { status: 'burn', amount: 2 } },
@@ -356,7 +356,7 @@ export const ENEMIES: Record<string, EnemyDef> = {
   cloudShark: {
     id: 'cloudShark',
     name: 'Cloud Shark',
-    maxHp: 80,
+    maxHp: 56,
     moves: [
       { name: 'Circle', block: 12 },
       { name: 'Strike from Above', damage: 14, exposedBonus: 10 },
@@ -368,7 +368,7 @@ export const ENEMIES: Record<string, EnemyDef> = {
   magmaColossus: {
     id: 'magmaColossus',
     name: 'Magma Colossus',
-    maxHp: 215,
+    maxHp: 150,
     moves: [
       { name: 'Eruption', weather: 'heatwave', damage: 10, element: 'fire', addSky: ['heatDome'] },
       { name: 'Obsidian Skin', block: 22 },
@@ -379,7 +379,7 @@ export const ENEMIES: Record<string, EnemyDef> = {
   tempestDjinn: {
     id: 'tempestDjinn',
     name: 'Tempest Djinn',
-    maxHp: 200,
+    maxHp: 140,
     moves: [
       { name: 'Summon Squall', weather: 'storm', block: 15 },
       { name: 'Thunderstrike', damage: 20, element: 'spark', attuned: { weather: 'storm', damage: 6 } },
@@ -391,7 +391,7 @@ export const ENEMIES: Record<string, EnemyDef> = {
   grandAlchemist: {
     id: 'grandAlchemist',
     name: 'Grand Alchemist',
-    maxHp: 190,
+    maxHp: 133,
     moves: [
       { name: 'Transmute', damage: 13, stealElement: true },
       { name: 'Elixir', block: 12, heal: 14 },
@@ -404,7 +404,7 @@ export const ENEMIES: Record<string, EnemyDef> = {
   heartOfTheStorm: {
     id: 'heartOfTheStorm',
     name: 'Heart of the Storm',
-    maxHp: 280,
+    maxHp: 196,
     moves: [
       { name: 'Gathering Storm', weather: 'storm', block: 20, addSky: ['squall', 'squall'] },
       { name: 'Lightning Barrage', damage: 5, hits: 4, element: 'spark' },
