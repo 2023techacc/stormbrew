@@ -455,13 +455,13 @@ The rules are in `src/data/levels.ts`:
 |---|---|---|---|---|
 | 1 | Elites +15% HP | Fights give 25% less gold | 5 less max HP | Enemies start with 5 Block |
 | 2 | Start with 30 less gold | Potions drop 50% less often | A Heatwave gives you 1 more Burn each turn | Rare cards 50% less often in rewards |
-| 3 | Normal enemies +10% HP | In Rain, the cauldron holds 1 element fewer | In a Heatwave, healing is halved | In Snow, keep at most 15 Block |
-| 4 | Resting heals 20%, not 30% | Shops sell 1 card fewer | Start fights with 1 Burn | Draw 1 card fewer on turn 1 |
+| 3 | Normal enemies +10% HP | When the sky or an enemy brings Rain, lose your 2 oldest elements | In the open in a Heatwave, cards and brews give 2 less Block | In Snow, play at most 4 cards a turn |
+| 4 | Resting heals 25%, not 30% | Rain puts out all Burn on enemies | Start fights with 1 Burn | Draw 1 card fewer on turn 1 |
 | 5 | Shops charge 20% more | In Rain, enemies recover 2 HP each turn | 1 less energy on turn 1 | 1 card fewer in card rewards |
-| 6 | Bosses +10% HP | Shops sell 1 relic fewer | Heatwaves last 1 turn longer | Snow lasts 1 turn longer |
-| 7 | From Act 2, enemy hits deal 1 more | Rain lasts 1 turn longer | In the open in a Heatwave, your last 3 Burn doesn't wear off | 1 Slush card (which does nothing) joins every fight |
-| 8 | Recover only half your missing HP between acts | End a turn in the open in Rain and your oldest element washes away | From Act 2, lose 1 HP each turn from turn 8 of a fight | From Act 2, enemies gain 2 Block each turn |
-| 9 | Heal at most 4 HP in a fight, not 8 | Carry 1 potion fewer | Your Burn costs 1 more HP each turn | Start with 1 more Strike |
+| 6 | Bosses +10% HP | Shops sell 1 relic fewer | Heatwaves don't burn enemies | When Snow starts, enemies gain 6 Block |
+| 7 | From Act 2, enemy hits deal 1 more | No potions in Rain | In the open in a Heatwave, your Burn doesn't wear off | 1 Slush card (which does nothing) joins every fight |
+| 8 | Recover only 70% of your missing HP between acts | End a turn in the open in Rain and your oldest element washes away | From Act 2, each brew in a Heatwave gives you 1 Burn | From Act 2, enemies gain 1 Block each turn |
+| 9 | Heal at most 5 HP in a fight, not 8 | Carry 1 potion fewer | Your Burn costs 1 more HP each turn | Start with 1 more Strike |
 | 10 | Each elite or boss attack costs at least 1 HP, even when blocked | On a turn that starts with new weather, catch no element | Each turn in the open in a Heatwave gives you 1 Weak | Each turn in the open in Snow, draw 1 card fewer |
 
 - **No clashes**: every rule changes its own number, so no rule replaces or
@@ -470,19 +470,17 @@ The rules are in `src/data/levels.ts`:
   the most wait for Act 2 (Heatwave 8, Snow 8) or for elites and bosses
   (Storm 10), so a mix isn't lost in the first act.
 - **Always an answer**: a rule about a weather can be avoided by taking cover
-  (Rain 8, Heatwave 7 and 10, Snow 10) or by planning around it, not only
+  (Rain 8, Heatwave 3, 7 and 10, Snow 10) or by planning around it, not only
   endured.
-- **Longer weather** counts however the weather came: from the sky, a card or
-  an enemy.
 - **Slush** costs 1 and does nothing, but playing it takes it out of the fight. It is only in the fight, never in the
   run's deck.
 - **No dodging**: from level 3 of a weather, the last card of that weather
   can't leave your sky deck, at rest sites or in events. Below that, clearing
   it from your sky is a fair answer.
-- **The small cauldron** (Rain 3): elements already in it stay when the rain
-  comes, and the next one added brews first. It never holds fewer than two.
-- **In fights** the weather's text includes the rules that change it ("Up to
-  15 Block does not wear off"), and 📋 next to your name lists every rule.
+- **Rain you bring yourself** doesn't wash out the cauldron (Rain 3), and the
+  forecast shows the sky's rain coming, so you can brew first.
+- **In fights** the weather's text includes the rules that change it ("At most
+  4 cards a turn"), and 📋 next to your name lists every rule.
 - **Unlocking**: the first win opens level 1 on every ladder. After that,
   winning on a ladder's highest open level opens its next; one win can open
   levels on several ladders.
@@ -1188,8 +1186,8 @@ levels.
 
 ### 12.11 Ten levels for every weather, and fairer rules
 
-Every ladder now goes to 10 (§5.8); levels 1–5 of each, and Storm 6–8, didn't
-change.
+Every ladder now goes to 10. Some of these rules changed again in 12.12; §5.8
+has the current ones.
 
 | Runs won | Heuristic (1,000 runs) | Planned (200 runs) |
 |---|---|---|
@@ -1226,6 +1224,45 @@ heuristic player with only that rule. Changed since:
 - Alone, a ladder is still easy for strong play: the top levels are for mixes.
 - The model was trained again on 61,000 fights with these rules.
 
-Still open: attacks are a little worse than Block, mostly in Act 1. In Rain and
-Snow some low levels barely matter (one card fewer in shops, a smaller cauldron
-in Rain, 15 Block kept in Snow).
+### 12.12 Rules that did nothing
+
+Eight rules cost nobody anything, alone or with the rest of their ladder, and
+Heatwave 8 had little to do with heat. New ones took their places:
+
+| Level | Was | Now | Heuristic player, only this rule (30% with none) |
+|---|---|---|---|
+| Rain 3 | Cauldron 1 smaller in Rain | Rain you didn't bring washes out 2 elements | 29% |
+| Rain 4 | 1 card fewer in shops | Rain puts out Burn on enemies | 28% |
+| Rain 7 | Rain 1 turn longer | No potions in Rain | 31% |
+| Heatwave 3 | Healing halved in a Heatwave | 2 less Block in the open | 27% |
+| Heatwave 6 | Heatwaves 1 turn longer | Heatwaves don't burn enemies | 29% |
+| Heatwave 7 | Burn of 3 or less stays | All Burn stays (in the open) | 29% |
+| Heatwave 8 | 1 HP a turn from turn 8 | Each brew in a Heatwave gives 1 Burn | 26% |
+| Snow 3 | Keep at most 15 Block | At most 4 cards a turn in Snow | 30% |
+| Snow 6 | Snow 1 turn longer | Enemies gain 6 Block when Snow starts | 28% |
+
+(±2 points, so single rows can't be told apart from 30%; whole ladders can.)
+They change how a weather is played, and most can be planned around, so some
+still cost little: Rain 7, Snow 3 and Heatwave 6 most of all.
+
+To keep mixes from getting harder, some harsh rules are milder: Storm 4 (rest
+heals 25%, was 20%), Storm 8 (70% of missing HP between acts, was 50%), Storm 9
+(5 HP of healing, was 4) and Snow 8 (1 Block a turn, was 2).
+
+| Runs won | Heuristic (1,000 runs) | Planned (200 runs) |
+|---|---|---|
+| No levels | 30% | 100% |
+| Storm 10 | 4% (was 2%) | 99% (was 96%) |
+| Rain 10 | 10% (was 14%) | 94% (was 99%) |
+| Heatwave 10 | 5% | 92% (was 96%) |
+| Snow 10 | 4% (was 5%) | 95% (was 96%) |
+| All at 5 | – | 88% (was 90%) |
+| All at 8 | – | 26% (was 37%) |
+| All at 9 | – | 15% (was 9%) |
+| All at 10 | – | 2.5% (was 1.5%) |
+
+(Planned: ±4 points for one ladder, ±6 for the mixes; new seeds.) At most 3
+cards a turn in Snow was tried and made mixes much harder (all at 8: 31% to
+19%). The model was trained again on 52,000 fights with these rules.
+
+Still open: attacks are a little worse than Block, mostly in Act 1.

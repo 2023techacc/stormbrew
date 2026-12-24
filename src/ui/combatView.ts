@@ -5,7 +5,6 @@ import {
   cannotPlayReason,
   cardEffects,
   cardNeedsTarget,
-  cauldronRoom,
   canTakeCover,
   hasRelic,
   healingLeft,
@@ -243,7 +242,7 @@ export function showCombat(root: HTMLElement, options: CombatViewOptions): void 
     const addsElement = effects.some(
       (e) => e.type === 'addElement' || (e.type === 'catchWeather' && WEATHER_ELEMENTS[state.weather.current]),
     );
-    const overflow = state.cauldron.length >= cauldronRoom(state) && addsElement;
+    const overflow = state.cauldron.length >= state.cauldronSlots && addsElement;
     const what = !brew
       ? ''
       : alembicGamble(state, brew.recipe)
@@ -693,7 +692,7 @@ function alembicGamble(state: CombatState, recipe: RecipeDef): boolean {
 /** The cauldron's slots and what brewing now would make. */
 function renderCauldron(state: CombatState, known: (recipeId: string) => boolean): string {
   const weather = state.weather.current;
-  const slots = Array.from({ length: Math.max(cauldronRoom(state), state.cauldron.length) }, (_, i) => {
+  const slots = Array.from({ length: Math.max(state.cauldronSlots, state.cauldron.length) }, (_, i) => {
     const element = state.cauldron[i];
     return element ? elementChip(element) : '<span class="slot empty"></span>';
   }).join('');
@@ -742,7 +741,7 @@ function renderRecipeBook(state: CombatState, known: (recipeId: string) => boole
       return `${weatherName(w)} ${element ? ELEMENTS[element].icon : ''}`;
     })
     .join(t('list.sep'));
-  const rules = t('recipes.rules', { slots: cauldronRoom(state), catches, sludge: recipeText(SLUDGE.id) });
+  const rules = t('recipes.rules', { slots: state.cauldronSlots, catches, sludge: recipeText(SLUDGE.id) });
   const healing = t('recipes.healing', { max: healingLimit(state), left: healingLeft(state) });
   return `
     <span class="overlay" data-action="close">
@@ -898,8 +897,8 @@ function describeEvents(state: CombatState, events: CombatEvent[]): string {
       messages.push(t('ev.caught', { weather: weatherName(state.weather.current), ...element(event.element) }));
     } else if (event.type === 'washAway') {
       messages.push(t('ev.washAway', element(event.element)));
-    } else if (event.type === 'damage' && event.source === 'exhaustion') {
-      messages.push(t('ev.exhaustion', { n: event.amount }));
+    } else if (event.type === 'doused') {
+      messages.push(t('ev.doused', { enemy: enemy(event.index) }));
     } else if (event.type === 'spill') {
       messages.push(t('ev.spill', element(event.element)));
     } else if (event.type === 'exposure') {

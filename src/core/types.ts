@@ -195,28 +195,29 @@ export type CombatRules = Partial<
   Record<
     | 'healCap'
     | 'chip'
+    | 'rainSpill'
+    | 'rainDouse'
     | 'rainHeal'
-    | 'rainSlots'
-    | 'rainTurns'
+    | 'rainPotions'
     | 'rainWash'
-    | 'lateCatch'
     | 'potionSlots'
+    | 'lateCatch'
     | 'heatBurn'
-    | 'heatHeal'
-    | 'heatTurns'
-    | 'burnStays'
-    | 'exhaustion'
-    | 'burnDamage'
-    | 'heatWeak'
+    | 'heatBlock'
     | 'startBurn'
     | 'firstEnergy'
+    | 'heatEnemies'
+    | 'burnStays'
+    | 'heatBrew'
+    | 'burnDamage'
+    | 'heatWeak'
     | 'startBlock'
-    | 'snowKeep'
-    | 'snowTurns'
-    | 'enemyGuard'
+    | 'snowPlays'
+    | 'firstDraw'
+    | 'snowfall'
     | 'slush'
-    | 'snowDraw'
-    | 'firstDraw',
+    | 'enemyGuard'
+    | 'snowDraw',
     number | undefined
   >
 >;
@@ -245,6 +246,8 @@ export interface CombatState {
   brewed: string[];
   /** How much more HP can be healed this fight; not set until something heals. */
   healingLeft?: number;
+  /** Cards played this turn; a Snow level rule limits them. */
+  played?: number;
   /** Lasting cards played this fight, and how many copies of each. */
   lasting: Partial<Record<LastingId, number>>;
   status: CombatStatus;
@@ -255,13 +258,15 @@ export type UnitRef = { side: 'player' } | { side: 'enemy'; index: number };
 
 /** Things that happened, returned so the UI can animate them. */
 export type CombatEvent =
-  | { type: 'damage'; target: UnitRef; amount: number; blocked: number; source?: 'burn' | 'lightning' | 'exhaustion' }
+  | { type: 'damage'; target: UnitRef; amount: number; blocked: number; source?: 'burn' | 'lightning' }
   | { type: 'block'; target: UnitRef; amount: number }
   | { type: 'enemyMove'; index: number; move: EnemyMove }
   | { type: 'status'; target: UnitRef; status: StatusId; amount: number }
   | { type: 'weather'; from: WeatherId; to: WeatherId; cause: 'schedule' | 'player' | 'enemy' }
   /** An element went into the cauldron (from a card, or caught from the weather). */
   | { type: 'element'; element: ElementId; fromWeather?: boolean }
+  /** Rain put out an enemy's Burn (a weather level rule). */
+  | { type: 'doused'; index: number }
   /** An element washed out of the cauldron at the end of the turn (a weather level rule). */
   | { type: 'washAway'; element: ElementId }
   /** A weather element was lost because the cauldron was full. */

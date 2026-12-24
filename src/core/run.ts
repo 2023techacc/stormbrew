@@ -258,7 +258,7 @@ export function startFight(run: RunState): { state: CombatState; events: CombatE
       ...Object.fromEntries(COMBAT_RULES.map((id) => [id, levelRule(run.levels, id)])),
       chip: node.type === 'boss' || isEliteFight(run, node) ? levelRule(run.levels, 'chip') : undefined,
       enemyGuard: run.act >= 2 ? levelRule(run.levels, 'enemyGuard') : undefined,
-      exhaustion: run.act >= 2 ? levelRule(run.levels, 'exhaustion') : undefined,
+      heatBrew: run.act >= 2 ? levelRule(run.levels, 'heatBrew') : undefined,
     },
     playerHp: run.hp,
     playerMaxHp: run.maxHp,
@@ -431,7 +431,7 @@ export function infuseCard(
 
 function createShop(run: RunState): ShopState {
   return withRng(run, (rng) => {
-    const cards = rng.shuffle(REWARD_POOL).slice(0, 2 - (levelRule(run.levels, 'shopCards') ?? 0));
+    const cards = rng.shuffle(REWARD_POOL).slice(0, 2);
     const rare = rng.pick(RARE_POOL);
     const relics = rng.shuffle(RELIC_POOL.filter((id) => !run.relics.includes(id))).slice(0, 2 - (levelRule(run.levels, 'shopRelics') ?? 0));
     const potion = rng.pick(potionPool(run.act));

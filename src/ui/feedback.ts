@@ -30,7 +30,7 @@ export function combatFeedback(events: readonly CombatEvent[], state: CombatStat
         if (e.source === 'lightning') {
           play('thunder');
           if (e.target.side === 'player' && e.amount > 0) buzz('heavy');
-        } else if (e.source === 'burn' || e.source === 'exhaustion') play('burn');
+        } else if (e.source === 'burn') play('burn');
         else if (e.target.side === 'player') {
           if (e.amount > 0) {
             play('hurt', 2);

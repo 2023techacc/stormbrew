@@ -33,7 +33,7 @@ export const LADDERS = {
     /** Normal enemies have this % more HP. */
     { id: 'enemyHp', amount: 10 },
     /** Resting heals this % of max HP. */
-    { id: 'restHeal', amount: 20 },
+    { id: 'restHeal', amount: 25 },
     /** Shops charge this % more. */
     { id: 'shopPrices', amount: 20 },
     /** Bosses have this % more HP. */
@@ -41,9 +41,9 @@ export const LADDERS = {
     /** From Act 2, every enemy hit deals this much more damage (in Act 1 it ended too many runs early). */
     { id: 'enemyDamage', amount: 1 },
     /** Between acts you recover this % of your missing HP. */
-    { id: 'actHeal', amount: 50 },
+    { id: 'actHeal', amount: 70 },
     /** Brews and potions heal at most this much HP in a fight. */
-    { id: 'healCap', amount: 4 },
+    { id: 'healCap', amount: 5 },
     /** Each attack from an elite or boss (however many hits) costs you at least this much HP, whatever your Block. */
     { id: 'chip', amount: 1 },
   ],
@@ -52,16 +52,16 @@ export const LADDERS = {
     { id: 'fightGold', amount: 25 },
     /** Fights drop potions this % less often. */
     { id: 'potionDrops', amount: 50 },
-    /** In Rain, your cauldron holds this many fewer elements (but always two, so brewing still works). */
-    { id: 'rainSlots', amount: 1 },
-    /** Shops sell this many fewer cards. */
-    { id: 'shopCards', amount: 1 },
+    /** When the sky or an enemy brings Rain, you lose this many of your oldest elements. */
+    { id: 'rainSpill', amount: 2 },
+    /** In Rain, all Burn on enemies goes out before it hurts them. */
+    { id: 'rainDouse', amount: 1 },
     /** In Rain, enemies recover this much HP at the start of each of your turns. */
     { id: 'rainHeal', amount: 2 },
     /** Shops sell this many fewer relics. */
     { id: 'shopRelics', amount: 1 },
-    /** Rain lasts this many turns longer. */
-    { id: 'rainTurns', amount: 1 },
+    /** You can't use potions in Rain. */
+    { id: 'rainPotions', amount: 1 },
     /** Ending a turn in the open in Rain washes away this many of your oldest elements. */
     { id: 'rainWash', amount: 1 },
     /** You carry this many fewer potions. */
@@ -74,18 +74,18 @@ export const LADDERS = {
     { id: 'maxHp', amount: 5 },
     /** A Heatwave gives you this much more Burn each turn. */
     { id: 'heatBurn', amount: 1 },
-    /** In a Heatwave, you heal this % less. */
-    { id: 'heatHeal', amount: 50 },
+    /** In the open in a Heatwave, each time a card, brew or potion gives you Block, it gives this much less. */
+    { id: 'heatBlock', amount: 2 },
     /** You start each fight with this much Burn. */
     { id: 'startBurn', amount: 1 },
     /** You have this much less energy on the first turn of each fight. */
     { id: 'firstEnergy', amount: 1 },
-    /** A Heatwave lasts this many turns longer. */
-    { id: 'heatTurns', amount: 1 },
-    /** In the open in a Heatwave, Burn of this much or less doesn't wear off you. */
-    { id: 'burnStays', amount: 3 },
-    /** From Act 2, you lose EXHAUSTION HP (core/combat.ts) at the start of each turn from this turn of a fight on. */
-    { id: 'exhaustion', amount: 8 },
+    /** Heatwaves don't burn enemies. */
+    { id: 'heatEnemies', amount: 1 },
+    /** In the open in a Heatwave, your Burn doesn't wear off. */
+    { id: 'burnStays', amount: 1 },
+    /** From Act 2, each brew in a Heatwave gives you this much Burn. */
+    { id: 'heatBrew', amount: 1 },
     /** Burn costs you this much more HP each turn. */
     { id: 'burnDamage', amount: 1 },
     /** Each turn you start in the open in a Heatwave gives you this much Weak. */
@@ -96,18 +96,18 @@ export const LADDERS = {
     { id: 'startBlock', amount: 5 },
     /** Card rewards are rare this % less often. */
     { id: 'rareCards', amount: 50 },
-    /** In Snow, you keep at most this much Block between turns. */
-    { id: 'snowKeep', amount: 15 },
+    /** In Snow, you can play at most this many cards a turn. */
+    { id: 'snowPlays', amount: 4 },
     /** You draw this many fewer cards on the first turn of each fight. */
     { id: 'firstDraw', amount: 1 },
     /** Card rewards offer this many fewer cards. */
     { id: 'rewardCards', amount: 1 },
-    /** Snow lasts this many turns longer. */
-    { id: 'snowTurns', amount: 1 },
+    /** When Snow starts, enemies gain this much Block. */
+    { id: 'snowfall', amount: 6 },
     /** Each fight, this many Slush cards (which do nothing, and leave the fight when played) are shuffled into your deck. */
     { id: 'slush', amount: 1 },
     /** From Act 2, enemies gain this much Block at the start of each of your turns. */
-    { id: 'enemyGuard', amount: 2 },
+    { id: 'enemyGuard', amount: 1 },
     /** Your starting deck has this many more Strikes. */
     { id: 'startStrikes', amount: 1 },
     /** Each turn you start in the open in Snow, you draw this many fewer cards. */
@@ -149,6 +149,7 @@ export function validLevels(levels: Readonly<Levels>): boolean {
 
 /** The rules that work during a fight; the others change the run around it. */
 export const COMBAT_RULES = [
-  'healCap', 'chip', 'rainHeal', 'rainSlots', 'rainTurns', 'rainWash', 'lateCatch', 'potionSlots', 'heatBurn', 'heatHeal', 'heatTurns', 'burnStays',
-  'exhaustion', 'burnDamage', 'heatWeak', 'startBurn', 'firstEnergy', 'startBlock', 'snowKeep', 'snowTurns', 'enemyGuard', 'slush', 'firstDraw', 'snowDraw',
+  'healCap', 'chip', 'rainSpill', 'rainDouse', 'rainHeal', 'rainPotions', 'rainWash', 'potionSlots', 'lateCatch',
+  'heatBurn', 'heatBlock', 'startBurn', 'firstEnergy', 'heatEnemies', 'burnStays', 'heatBrew', 'burnDamage', 'heatWeak',
+  'startBlock', 'snowPlays', 'firstDraw', 'snowfall', 'slush', 'enemyGuard', 'snowDraw',
 ] as const satisfies readonly LevelRuleId[];

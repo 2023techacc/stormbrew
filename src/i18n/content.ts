@@ -98,12 +98,12 @@ export function weatherName(weather: WeatherId): string {
 export function weatherEffect(weather: WeatherId, rules: CombatRules = {}): string {
   // Japanese and Chinese full stops bring their own space.
   const space = ['ja', 'zh'].includes(getLanguage()) ? '' : ' ';
-  const rule = (id: 'rainHeal' | 'rainSlots' | 'heatBurn' | 'heatHeal') =>
+  const rule = (id: 'rainDouse' | 'rainHeal' | 'rainPotions' | 'heatBurn' | 'heatBlock' | 'heatEnemies' | 'snowPlays') =>
     rules[id] ? space + t(`level.effect.${id}`, { n: rules[id] }) : '';
-  if (weather === 'snow' && rules.snowKeep) return t('level.effect.snowKeep', { n: rules.snowKeep });
   const effect = t(`weather.${weather}.effect`, { bolt: STORM_BOLT_DAMAGE, burn: HEATWAVE_BURN });
-  if (weather === 'rain') return effect + rule('rainSlots') + rule('rainHeal');
-  if (weather === 'heatwave') return effect + rule('heatBurn') + rule('heatHeal');
+  if (weather === 'rain') return effect + rule('rainDouse') + rule('rainHeal') + rule('rainPotions');
+  if (weather === 'heatwave') return effect + rule('heatBurn') + rule('heatEnemies') + rule('heatBlock');
+  if (weather === 'snow') return effect + rule('snowPlays');
   return effect;
 }
 
