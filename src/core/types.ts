@@ -191,7 +191,25 @@ export interface WeatherState {
 /** Weather level rules that work during a fight, with their amounts (see data/levels.ts). */
 export type CombatRules = Partial<
   Record<
-    'rainHeal' | 'rainSlots' | 'heatBurn' | 'heatHeal' | 'startBurn' | 'firstEnergy' | 'startBlock' | 'snowKeep' | 'firstDraw',
+    | 'healCap'
+    | 'chip'
+    | 'rainHeal'
+    | 'rainSlots'
+    | 'rainTurns'
+    | 'rainWash'
+    | 'heatBurn'
+    | 'heatHeal'
+    | 'heatTurns'
+    | 'burnStays'
+    | 'exhaustion'
+    | 'startBurn'
+    | 'firstEnergy'
+    | 'startBlock'
+    | 'snowKeep'
+    | 'snowTurns'
+    | 'enemyGuard'
+    | 'slush'
+    | 'firstDraw',
     number | undefined
   >
 >;
@@ -230,13 +248,15 @@ export type UnitRef = { side: 'player' } | { side: 'enemy'; index: number };
 
 /** Things that happened, returned so the UI can animate them. */
 export type CombatEvent =
-  | { type: 'damage'; target: UnitRef; amount: number; blocked: number; source?: 'burn' | 'lightning' }
+  | { type: 'damage'; target: UnitRef; amount: number; blocked: number; source?: 'burn' | 'lightning' | 'exhaustion' }
   | { type: 'block'; target: UnitRef; amount: number }
   | { type: 'enemyMove'; index: number; move: EnemyMove }
   | { type: 'status'; target: UnitRef; status: StatusId; amount: number }
   | { type: 'weather'; from: WeatherId; to: WeatherId; cause: 'schedule' | 'player' | 'enemy' }
   /** An element went into the cauldron (from a card, or caught from the weather). */
   | { type: 'element'; element: ElementId; fromWeather?: boolean }
+  /** An element washed out of the cauldron at the end of the turn (a weather level rule). */
+  | { type: 'washAway'; element: ElementId }
   /** A weather element was lost because the cauldron was full. */
   | { type: 'spill'; element: ElementId }
   | { type: 'exposure'; exposed: boolean }

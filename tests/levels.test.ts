@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CAULDRON_SLOTS, findBrew } from '../src/core/brewing';
-import { HAND_SIZE, cauldronRoom, endTurn, previewCardBrew, setWeather, usePotion } from '../src/core/combat';
+import { EXHAUSTION, HAND_SIZE, HEALING_PER_FIGHT, healingLimit, cauldronRoom, endTurn, previewCardBrew, setWeather, usePotion } from '../src/core/combat';
 import { BOSS_ID, type MapNode } from '../src/core/map';
 import { MAX_RECENT, createRecords, parseRecords, recordRun, suggestedLevels, unlockedLevels } from '../src/core/records';
 import {
@@ -22,6 +22,8 @@ import {
 } from '../src/core/run';
 import { SAVE_VERSION, makeRunSave, parseRunSave } from '../src/core/save';
 import type { CombatState, WeatherId } from '../src/core/types';
+import { WEATHER_INTERVAL } from '../src/core/weather';
+import { RARE_POOL, REWARD_POOL } from '../src/data/cards';
 import { distilledRecipe } from '../src/data/distilled';
 import { LADDERS, LADDER_IDS, NO_LEVELS, activeRules, levelRule, maxLevel, type Levels } from '../src/data/levels';
 import { weatherEffect } from '../src/i18n/content';
@@ -84,7 +86,7 @@ describe('weather levels', () => {
   });
 
   it('refuse levels that do not exist', () => {
-    expect(() => createRun(1, at({ snow: 6 }))).toThrow();
+    expect(() => createRun(1, at({ snow: maxLevel('snow') + 1 }))).toThrow();
     expect(() => createRun(1, at({ rain: -1 }))).toThrow();
   });
 
@@ -269,6 +271,104 @@ describe('weather levels', () => {
     expect(rewardChoices(run, [], 'boss')).toHaveLength(2);
   });
 
+  it('Storm: less healing in a fight, and elites and bosses always hurt', () => {
+    expect(healingLimit(fightAt({ storm: 8 }))).toBe(HEALING_PER_FIGHT);
+    expect(healingLimit(fightAt({ storm: 9 }))).toBe(4);
+    const hpAfterBlockedHit = (storm: number, node: MapNode['type']) => {
+      const run = createRun(5, at({ storm }));
+      placeAt(run, node);
+      const { state } = startFight(run);
+      state.enemies = state.enemies.slice(0, 1).map((e) => ({ ...e, defId: 'cinderImp', moveIndex: 0, cauldron: [] }));
+      state.player.block = 500;
+      endTurn(state);
+      return state.player.hp;
+    };
+    expect(hpAfterBlockedHit(9, 'boss')).toBe(PLAYER_MAX_HP);
+    expect(hpAfterBlockedHit(10, 'boss')).toBe(PLAYER_MAX_HP - 1);
+    expect(hpAfterBlockedHit(10, 'elite')).toBe(PLAYER_MAX_HP - 1);
+    expect(hpAfterBlockedHit(10, 'fight')).toBe(PLAYER_MAX_HP);
+  });
+
+  it.each([
+    ['rain', 'rain', 7],
+    ['heatwave', 'heatwave', 6],
+    ['snow', 'snow', 6],
+  ] as const)('%s lasts a turn longer, and the other weathers do not', (ladder, weather, level) => {
+    const turnsOf = (n: number, w: WeatherId) => {
+      const state = fightAt({ [ladder]: n });
+      setWeather(state, w, 'player');
+      return state.weather.nextChangeTurn - state.turn;
+    };
+    expect(turnsOf(level - 1, weather)).toBe(WEATHER_INTERVAL);
+    expect(turnsOf(level, weather)).toBe(WEATHER_INTERVAL + 1);
+    expect(turnsOf(level, 'storm')).toBe(WEATHER_INTERVAL);
+  });
+
+  it('Rain: fewer relics in shops, and the oldest element washes away each turn', () => {
+    const relics = (rain: number) => {
+      const run = createRun(2, at({ rain }));
+      placeAt(run, 'shop');
+      return run.shop?.relics.length;
+    };
+    expect([relics(5), relics(6)]).toEqual([2, 1]);
+    const run = createRun(5, at({ rain: 8 }));
+    placeAt(run, 'fight');
+    expect(startFight(run).state.rules?.rainWash).toBeUndefined();
+    run.act = 2;
+    placeAt(run, 'fight');
+    const { state } = startFight(run);
+    state.cauldron = ['fire', 'earth'];
+    const events = nextTurnIn(state, 'clear');
+    expect(events).toContainEqual({ type: 'washAway', element: 'fire' });
+    expect(state.cauldron).toEqual(['earth']);
+  });
+
+  it('Heatwave: a little Burn stays on you, only in a Heatwave', () => {
+    const burnAfter = (heatwave: number, weather: WeatherId, burn: number) => {
+      const state = fightAt({ heatwave });
+      state.player.exposed = false;
+      state.player.statuses.burn = burn;
+      nextTurnIn(state, weather);
+      return state.player.statuses.burn;
+    };
+    expect(burnAfter(6, 'heatwave', 3)).toBe(2);
+    expect(burnAfter(7, 'heatwave', 3)).toBe(3);
+    expect(burnAfter(7, 'heatwave', 5)).toBe(4);
+    expect(burnAfter(7, 'clear', 3)).toBe(2);
+  });
+
+  it('from Act 2, long fights are exhausting and enemies keep their guard up', () => {
+    const act = (n: number) => {
+      const run = createRun(5, at({ heatwave: 8, snow: 8 }));
+      run.act = n;
+      placeAt(run, 'fight');
+      return startFight(run).state;
+    };
+    expect(act(1).rules).toMatchObject({ exhaustion: undefined, enemyGuard: undefined });
+    const state = act(2);
+    expect(state.enemies[0]?.block).toBe(5 + 2);
+    state.player.statuses = {};
+    const hp = () => {
+      state.player.hp = 60;
+      const events = nextTurnIn(state, 'clear');
+      return [state.turn, state.player.hp, events.some((e) => e.type === 'damage' && e.source === 'exhaustion')];
+    };
+    for (let turn = 2; turn <= 7; turn++) expect(hp()).toEqual([turn, 60, false]);
+    expect(hp()).toEqual([8, 60 - EXHAUSTION, true]);
+  });
+
+  it('Snow: Slush joins each fight, not the deck', () => {
+    const run = createRun(5, at({ snow: 7 }));
+    const size = run.deck.length;
+    placeAt(run, 'fight');
+    const { state } = startFight(run);
+    const cards = [...state.hand, ...state.drawPile];
+    expect(cards.filter((c) => c.defId === 'slush')).toHaveLength(2);
+    expect(cards).toHaveLength(size + 2);
+    expect(run.deck).toHaveLength(size);
+    expect([...REWARD_POOL, ...RARE_POOL]).not.toContain('slush');
+  });
+
   it('leave fights at level 0 as they were', () => {
     const state = fightAt({});
     expect(state.player).toMatchObject({ block: 0, statuses: {}, energy: state.player.maxEnergy });
@@ -316,7 +416,7 @@ describe('records', () => {
     expect(parseRecords(JSON.stringify(records))).toEqual(records);
     for (const bad of [null, '{', 'null', '[]', '{"runs":-1,"recent":[null,3]}']) expect(parseRecords(bad)).toEqual(createRecords());
     const old = parseRecords('{"wins":1,"bestStorm":99,"recent":[{"won":true,"stormLevel":2,"floor":33,"endedAt":5}]}');
-    expect(old.best).toEqual(at({ storm: 8 }));
+    expect(old.best).toEqual(at({ storm: maxLevel('storm') }));
     expect(old.recent).toEqual([{ won: true, levels: at({ storm: 2 }), floor: 33, endedAt: 5 }]);
     expect(parseRecords('{"bestStorm":null}').best).toBeNull();
   });

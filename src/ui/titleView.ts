@@ -176,7 +176,7 @@ export function showLevelPicker(root: HTMLElement, actions: LevelPickerActions):
       `<button class="choice-button step" data-step="${by}" aria-label="${esc(label)}" ${possible ? '' : 'disabled'}>${sign}</button>`;
     const next = unlocked < maxLevel(open) ? t('level.unlockHint', { weather, n: unlocked }) : t('level.allUnlocked', { weather });
     root.innerHTML = `
-      <main class="screen ${entering ? 'enter' : ''}">
+      <main class="screen level-picker ${entering ? 'enter' : ''}">
         <h2>${esc(t('level.title'))}</h2>
         <p class="muted small">${esc(t('level.note', { n: SKY_LOCK_LEVEL }))}</p>
         <section class="ladders">
@@ -207,6 +207,7 @@ export function showLevelPicker(root: HTMLElement, actions: LevelPickerActions):
         </span>
       </main>
     `;
+    [...root.querySelectorAll('.level-rules .on')].at(-1)?.scrollIntoView({ block: 'nearest' });
     entering = false;
   };
   root.onclick = (event) => {

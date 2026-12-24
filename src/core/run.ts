@@ -5,7 +5,7 @@ import { EVENT_IDS, eventInAct } from '../data/events';
 import { RECIPES } from '../data/recipes';
 import { BOSS_RELIC_POOL, RELIC_POOL, STARTING_RELICS, getRelic } from '../data/relics';
 import { SKY_POOL, STARTING_SKY, getSkyCard } from '../data/sky';
-import { LADDER_IDS, NO_LEVELS, SKY_LOCK_LEVEL, levelRule, validLevels, type Levels } from '../data/levels';
+import { COMBAT_RULES, LADDER_IDS, NO_LEVELS, SKY_LOCK_LEVEL, levelRule, validLevels, type Levels } from '../data/levels';
 import { t } from '../i18n';
 import { weatherName } from '../i18n/content';
 import { BASE_ELEMENTS, createCombat, potionCapacity } from './combat';
@@ -255,15 +255,11 @@ export function startFight(run: RunState): { state: CombatState; events: CombatE
     enemyHpBonus: levelRule(run.levels, node.type === 'boss' ? 'bossHp' : isEliteFight(run, node) ? 'eliteHp' : 'enemyHp'),
     enemyDamageBonus: run.act >= 2 ? levelRule(run.levels, 'enemyDamage') : undefined,
     rules: {
-      rainHeal: levelRule(run.levels, 'rainHeal'),
-      rainSlots: levelRule(run.levels, 'rainSlots'),
-      heatBurn: levelRule(run.levels, 'heatBurn'),
-      heatHeal: levelRule(run.levels, 'heatHeal'),
-      startBurn: levelRule(run.levels, 'startBurn'),
-      firstEnergy: levelRule(run.levels, 'firstEnergy'),
-      startBlock: levelRule(run.levels, 'startBlock'),
-      snowKeep: levelRule(run.levels, 'snowKeep'),
-      firstDraw: levelRule(run.levels, 'firstDraw'),
+      ...Object.fromEntries(COMBAT_RULES.map((id) => [id, levelRule(run.levels, id)])),
+      chip: node.type === 'boss' || isEliteFight(run, node) ? levelRule(run.levels, 'chip') : undefined,
+      enemyGuard: run.act >= 2 ? levelRule(run.levels, 'enemyGuard') : undefined,
+      exhaustion: run.act >= 2 ? levelRule(run.levels, 'exhaustion') : undefined,
+      rainWash: run.act >= 2 ? levelRule(run.levels, 'rainWash') : undefined,
     },
     playerHp: run.hp,
     playerMaxHp: run.maxHp,
@@ -433,7 +429,7 @@ function createShop(run: RunState): ShopState {
   return withRng(run, (rng) => {
     const cards = rng.shuffle(REWARD_POOL).slice(0, 2 - (levelRule(run.levels, 'shopCards') ?? 0));
     const rare = rng.pick(RARE_POOL);
-    const relics = rng.shuffle(RELIC_POOL.filter((id) => !run.relics.includes(id))).slice(0, 2);
+    const relics = rng.shuffle(RELIC_POOL.filter((id) => !run.relics.includes(id))).slice(0, 2 - (levelRule(run.levels, 'shopRelics') ?? 0));
     const potion = rng.pick(potionPool(run.act));
     const sky = rng.pick(SKY_POOL);
     const item = (id: string, range: readonly [number, number]) => ({ id, price: shopPrice(run, rng.int(...range)), sold: false });

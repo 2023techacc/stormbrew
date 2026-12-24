@@ -67,6 +67,7 @@ export const ES_CONTENT: ContentTable = {
     sunbreak: { name: 'Claro de sol', text: 'Clima: Despejado. Gana 1 de energía.' },
     hoarfrost: { name: 'Helada blanca', text: 'Duplica tu Bloqueo.' },
     avalanche: { name: 'Avalancha', text: 'Inflige tanto daño como Bloqueo tengas.' },
+    slush: { name: 'Aguanieve', text: 'No hace nada.' },
   },
 
   // Recetas. El texto sirve para las pociones y el grimorio; cardText es la

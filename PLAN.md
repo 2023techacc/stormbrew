@@ -458,12 +458,21 @@ The rules are in `src/data/levels.ts`:
 | 3 | Normal enemies +10% HP | In Rain, the cauldron holds 1 element fewer | In a Heatwave, healing is halved | In Snow, keep at most 15 Block |
 | 4 | Resting heals 20%, not 30% | Shops sell 1 card fewer | Start fights with 1 Burn | Draw 1 card fewer on turn 1 |
 | 5 | Shops charge 20% more | In Rain, enemies recover 2 HP each turn | 1 less energy on turn 1 | 1 card fewer in card rewards |
-| 6 | Bosses +10% HP | | | |
-| 7 | From Act 2, enemy hits deal 1 more | | | |
-| 8 | Recover only half your missing HP between acts | | | |
+| 6 | Bosses +10% HP | Shops sell 1 relic fewer | Heatwaves last 1 turn longer | Snow lasts 1 turn longer |
+| 7 | From Act 2, enemy hits deal 1 more | Rain lasts 1 turn longer | In a Heatwave, your last 3 Burn doesn't wear off | 2 Slush cards (which do nothing) join every fight |
+| 8 | Recover only half your missing HP between acts | From Act 2, your oldest element washes away each turn | From Act 2, lose 2 HP each turn from turn 8 of a fight | From Act 2, enemies gain 2 Block each turn |
+| 9 | Heal at most 4 HP in a fight, not 8 | | | |
+| 10 | Elite and boss hits cost at least 1 HP, even when blocked | | | |
 
 - **No clashes**: every rule changes its own number, so no rule replaces or
   multiplies another, whatever the mix.
+- **The top levels** (Storm 9–10, the others 6–8) are for strong play. The ones
+  that wear you down the most wait for Act 2 (level 8 of Rain, Heatwave and
+  Snow) or for elites and bosses (Storm 10), so a mix isn't lost in the first act.
+- **Longer weather** counts however the weather came: from the sky, a card or
+  an enemy.
+- **Slush** costs 1 and does nothing. It is only in the fight, never in the
+  run's deck.
 - **No dodging**: from level 3 of a weather, the last card of that weather
   can't leave your sky deck, at rest sites or in events. Below that, clearing
   it from your sky is a fair answer.
@@ -1173,3 +1182,39 @@ won 70%, and the old model 76% on the same seeds: too close to tell apart.
 Still open: attacks are a little worse than Block, mostly in Act 1; and strong
 play wins nearly always unless the ladders are combined, so they need harder
 levels.
+
+### 12.11 More weather levels
+
+Storm got levels 9–10, the other ladders 6–8 (§5.8); the levels below didn't
+change.
+
+| Runs won | Heuristic (1,000 runs) | Planned (200 runs) |
+|---|---|---|
+| No levels | 30% | 100% |
+| Storm 8 | 3% | 98% |
+| Storm 10 | 1% | 98% |
+| Rain 8 | 10% | 98% |
+| Heatwave 8 | 7% | 98% |
+| Snow 8 | 7% | 100% |
+| Storm 8, the others 5 (the old top) | – | 80% |
+| Storm 9, the others 6 | – | 73% |
+| Storm 9, the others 7 | – | 40% |
+| All at their highest | 0% | 3% (6 of 200) |
+
+(Planned: ±2 points for one ladder, ±6 for the mixes, on seeds not used for
+tuning.)
+
+- **The new levels show in mixes, not alone.** One ladder is still easy for
+  strong play. Rules strong enough to change that made every mix unwinnable
+  (Heatwave 8 alone at 33–69% while all at their highest was 0%), and average
+  play already loses 9 of 10 there.
+- **The last step of the mix is steep** (40% → 3%). Level 8 of Rain, Heatwave
+  and Snow each wear you down all fight long, and together they multiply.
+  They were softened for this: Act 2 only, exhaustion from turn 8 and not 7,
+  2 Block and not 3.
+- **The model** was trained on 75,000 fights just before that softening. One
+  trained afterwards on 80,000 fights did as well with one ladder but worse in
+  mixes (Storm 9 with the others at 7: 21–28%, against 34–44% on the same
+  seeds), so the earlier one stayed.
+
+Still open: attacks are a little worse than Block, mostly in Act 1.

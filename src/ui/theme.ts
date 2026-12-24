@@ -148,6 +148,7 @@ export const CARD_ICONS: Record<string, string> = {
   pilfer: '🫳',
   curdle: '🤢',
   scatterClouds: '🌬️',
+  slush: '🧊',
   frostbite: '🥶',
   sunstrike: '🔆',
   staticShock: '🌩️',

@@ -42,6 +42,8 @@ export const PLAYER_MAX_ENERGY = 3;
 /** Weak units deal this much less attack damage. */
 export const WEAK_MULTIPLIER = 0.75;
 
+/** HP lost each turn once a fight has gone on too long (a Heatwave level rule). */
+export const EXHAUSTION = 2;
 export const IRON_CAULDRON_BLOCK = 2;
 export const GRIMOIRE_BLOCK = 1;
 
@@ -111,9 +113,14 @@ export function lastingCount(state: CombatState, card: LastingId): number {
   return state.lasting[card] ?? 0;
 }
 
+/** How much healing this fight allows in all. */
+export function healingLimit(state: CombatState): number {
+  return state.rules?.healCap ?? HEALING_PER_FIGHT;
+}
+
 /** How much healing this fight still allows. */
 export function healingLeft(state: CombatState): number {
-  return state.healingLeft ?? HEALING_PER_FIGHT;
+  return state.healingLeft ?? healingLimit(state);
 }
 
 /** Whether the player can step under cover (the Storm Vow keeps them out in the open). */
@@ -139,7 +146,8 @@ export function createCombat(setup: CombatSetup): { state: CombatState; events: 
   const rng = new Rng(setup.seed);
   const relics = setup.relics ?? [];
   const rules = setup.rules ?? {};
-  const deck: CardInstance[] = setup.deck.map((card, uid) => {
+  const slush = Array.from({ length: rules.slush ?? 0 }, () => 'slush');
+  const deck: CardInstance[] = [...setup.deck, ...slush].map((card, uid) => {
     const { id, infusion } = typeof card === 'string' ? { id: card, infusion: undefined } : card;
     return infusion ? { uid, defId: id, infusion } : { uid, defId: id };
   });
@@ -321,6 +329,9 @@ export function endTurn(state: CombatState): CombatEvent[] {
   events.push(...tickBurn(state, { side: 'player' }));
   if (state.player.statuses.weak) state.player.statuses.weak -= 1;
   updateStatus(state);
+  if (state.status === 'playing') {
+    for (const element of state.cauldron.splice(0, state.rules?.rainWash ?? 0)) events.push({ type: 'washAway', element });
+  }
 
   state.enemies.forEach((enemy, index) => {
     if (!isAlive(enemy) || state.status !== 'playing') return;
@@ -354,7 +365,10 @@ export function endTurn(state: CombatState): CombatEvent[] {
       const amount = enemyAttackDamage(enemy, move, state.weather.current, state.player.exposed);
       for (let hit = 0; hit < (move.hits ?? 1) && isAlive(state.player); hit++) {
         const { blocked, hpLost } = dealDamage(state.player, amount);
-        events.push({ type: 'damage', target: { side: 'player' }, amount: hpLost, blocked });
+        // The Storm ladder's chip damage: Block never stops a hit completely.
+        const chip = amount > 0 ? Math.min(state.player.hp, Math.max(0, (state.rules?.chip ?? 0) - hpLost)) : 0;
+        state.player.hp -= chip;
+        events.push({ type: 'damage', target: { side: 'player' }, amount: hpLost + chip, blocked });
       }
     }
     if (move.status) {
@@ -426,6 +440,7 @@ export function setWeather(
   // An enemy acts at the end of the round, so its weather starts counting next turn.
   const firstTurn = cause === 'enemy' ? state.turn + 1 : state.turn;
   withRng(state, (rng) => overrideWeather(state.weather, rng, weather, firstTurn));
+  stretchWeather(state);
   const events: CombatEvent[] = [{ type: 'weather', from, to: weather, cause }];
   if (from !== weather) events.push(...weatherChanged(state));
   return events;
@@ -461,6 +476,13 @@ function startPlayerTurn(state: CombatState): CombatEvent[] {
   const events: CombatEvent[] = [];
   const rules = state.rules ?? {};
   state.turn += 1;
+  if (rules.exhaustion && state.turn >= rules.exhaustion) {
+    const amount = Math.min(EXHAUSTION, state.player.hp);
+    state.player.hp -= amount;
+    events.push({ type: 'damage', target: { side: 'player' }, amount, blocked: 0, source: 'exhaustion' });
+    updateStatus(state);
+    if (state.status !== 'playing') return events;
+  }
 
   let changed = false;
   if (!canTakeCover(state)) state.player.exposed = true;
@@ -468,6 +490,7 @@ function startPlayerTurn(state: CombatState): CombatEvent[] {
   if (isChangeDue(state.weather, state.turn) && !hasRelic(state, 'skyAnchor')) {
     const from = state.weather.current;
     const to = withRng(state, (rng) => advanceWeather(state.weather, rng, state.turn));
+    stretchWeather(state);
     changed = from !== to;
     if (changed) events.push({ type: 'weather', from, to, cause: 'schedule' });
   }
@@ -492,6 +515,14 @@ function startPlayerTurn(state: CombatState): CombatEvent[] {
     }
   }
   if (weather === 'rain') events.push(...rainHelpsEnemies(state, rules));
+  const { enemyGuard } = rules;
+  if (enemyGuard) {
+    state.enemies.forEach((enemy, index) => {
+      if (!isAlive(enemy)) return;
+      gainBlock(enemy, enemyGuard);
+      events.push({ type: 'block', target: { side: 'enemy', index }, amount: enemyGuard });
+    });
+  }
 
   events.push(...catchWeather(state));
 
@@ -522,6 +553,13 @@ function startPlayerTurn(state: CombatState): CombatEvent[] {
   if (lantern) events.push({ type: 'relic', relic: 'sunlitLantern' });
   events.push(...drawCards(state, HAND_SIZE + (lantern ? 1 : 0) - (hasRelic(state, 'philosophersStone') ? 1 : 0) - (first ? (rules.firstDraw ?? 0) : 0)));
   return events;
+}
+
+/** From level rules: Rain, Heatwaves and Snow can last longer. Call it whenever the weather is set. */
+function stretchWeather(state: CombatState): void {
+  const { rainTurns, heatTurns, snowTurns } = state.rules ?? {};
+  const extra: Partial<Record<WeatherId, number | undefined>> = { rain: rainTurns, heatwave: heatTurns, snow: snowTurns };
+  state.weather.nextChangeTurn += extra[state.weather.current] ?? 0;
 }
 
 /** The Rain ladder's rule: in Rain, enemies recover HP as your turn starts. */
@@ -659,6 +697,7 @@ function applyEffects(state: CombatState, effects: readonly Effect[], target?: n
       case 'advanceWeather': {
         const from = state.weather.current;
         const to = withRng(state, (rng) => advanceWeather(state.weather, rng, state.turn));
+        stretchWeather(state);
         events.push({ type: 'weather', from, to, cause: 'player' });
         if (from !== to) events.push(...weatherChanged(state));
         break;
@@ -913,7 +952,8 @@ function tickBurn(state: CombatState, ref: UnitRef): CombatEvent[] {
   if (burn <= 0 || !isAlive(unit)) return [];
   const hpLost = Math.min(unit.hp, burn);
   unit.hp -= hpLost;
-  unit.statuses.burn = burn - 1;
+  const stays = ref.side === 'player' && state.weather.current === 'heatwave' && burn <= (state.rules?.burnStays ?? 0);
+  if (!stays) unit.statuses.burn = burn - 1;
   return [{ type: 'damage', target: ref, amount: hpLost, blocked: 0, source: 'burn' }];
 }
 

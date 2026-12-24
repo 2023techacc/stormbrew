@@ -595,6 +595,17 @@ export const CARDS: Record<string, CardDef> = {
     effects: [{ type: 'blockDamage' }],
     text: 'Deal damage equal to your Block.',
   },
+
+  // Shuffled into fights by a Snow level rule; it is never in a run's deck.
+  slush: {
+    id: 'slush',
+    name: 'Slush',
+    cost: 1,
+    kind: 'skill',
+    target: 'self',
+    effects: [],
+    text: 'Does nothing.',
+  },
 };
 
 /** Common cards that can be offered as rewards after a fight. */

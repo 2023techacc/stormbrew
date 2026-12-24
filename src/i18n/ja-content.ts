@@ -65,6 +65,7 @@ export const JA_CONTENT: ContentTable = {
     sunbreak: { name: '雲間の光', text: '天候：晴れ。エナジーを1得る。' },
     hoarfrost: { name: '白霜', text: 'ブロックを2倍にする。' },
     avalanche: { name: '雪崩', text: 'ブロックと同じだけダメージを与える。' },
+    slush: { name: 'ぬかるみ', text: '何の効果もない。' },
   },
 
   // レシピ。同じ文がフラスコのカードとポーションにも使われます。

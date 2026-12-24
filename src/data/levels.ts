@@ -4,6 +4,9 @@
  * A level keeps every rule of the levels below it and adds one more. Winning on
  * a ladder's highest open level opens its next (see core/records.ts).
  *
+ * The rules that wear you down the most wait for Act 2 (see startFight in
+ * core/run.ts) or for elites and bosses, so that ladders can be combined.
+ *
  * No two rules change the same number, on any ladder, so every mix works: Storm
  * is about the enemies' strength and your recovery, Rain about supplies, the
  * Heatwave about your body, Snow about your cards. A rule's numbers live here
@@ -36,6 +39,10 @@ export const LADDERS = {
     { id: 'enemyDamage', amount: 1 },
     /** Between acts you recover this % of your missing HP. */
     { id: 'actHeal', amount: 50 },
+    /** Brews and potions heal at most this much HP in a fight. */
+    { id: 'healCap', amount: 4 },
+    /** A hit from an elite or boss costs you at least this much HP, however much Block you have. */
+    { id: 'chip', amount: 1 },
   ],
   rain: [
     /** Fights give this % less gold. */
@@ -48,6 +55,12 @@ export const LADDERS = {
     { id: 'shopCards', amount: 1 },
     /** In Rain, enemies recover this much HP at the start of each of your turns. */
     { id: 'rainHeal', amount: 2 },
+    /** Shops sell this many fewer relics. */
+    { id: 'shopRelics', amount: 1 },
+    /** Rain lasts this many turns longer. */
+    { id: 'rainTurns', amount: 1 },
+    /** From Act 2, this many of your oldest elements wash away at the end of each of your turns, in any weather. */
+    { id: 'rainWash', amount: 1 },
   ],
   heatwave: [
     /** You have this much less max HP. */
@@ -60,6 +73,12 @@ export const LADDERS = {
     { id: 'startBurn', amount: 1 },
     /** You have this much less energy on the first turn of each fight. */
     { id: 'firstEnergy', amount: 1 },
+    /** A Heatwave lasts this many turns longer. */
+    { id: 'heatTurns', amount: 1 },
+    /** In a Heatwave, Burn of this much or less doesn't wear off you. */
+    { id: 'burnStays', amount: 3 },
+    /** From Act 2, you lose EXHAUSTION HP (core/combat.ts) at the start of each turn from this turn of a fight on. */
+    { id: 'exhaustion', amount: 8 },
   ],
   snow: [
     /** Enemies start each fight with this much Block. */
@@ -72,6 +91,12 @@ export const LADDERS = {
     { id: 'firstDraw', amount: 1 },
     /** Card rewards offer this many fewer cards. */
     { id: 'rewardCards', amount: 1 },
+    /** Snow lasts this many turns longer. */
+    { id: 'snowTurns', amount: 1 },
+    /** Each fight, this many Slush cards (which do nothing) are shuffled into your deck. */
+    { id: 'slush', amount: 2 },
+    /** From Act 2, enemies gain this much Block at the start of each of your turns. */
+    { id: 'enemyGuard', amount: 2 },
   ],
 } as const satisfies Record<LadderId, readonly { id: string; amount: number }[]>;
 
@@ -106,3 +131,9 @@ export function levelRule(levels: Readonly<Levels>, id: LevelRuleId): number | u
 export function validLevels(levels: Readonly<Levels>): boolean {
   return LADDER_IDS.every((id) => Number.isInteger(levels[id]) && levels[id] >= 0 && levels[id] <= maxLevel(id));
 }
+
+/** The rules that work during a fight; the others change the run around it. */
+export const COMBAT_RULES = [
+  'healCap', 'chip', 'rainHeal', 'rainSlots', 'rainTurns', 'rainWash', 'heatBurn', 'heatHeal', 'heatTurns', 'burnStays',
+  'exhaustion', 'startBurn', 'firstEnergy', 'startBlock', 'snowKeep', 'snowTurns', 'enemyGuard', 'slush', 'firstDraw',
+] as const satisfies readonly LevelRuleId[];

@@ -323,7 +323,19 @@ button {
   background: rgb(0 0 0 / 0.25);
 }
 
+/* Before a run: only the rules scroll, so the start button stays on small screens. */
+.level-picker {
+  height: var(--screen-h);
+}
+
+.level-picker .level-rules {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
 .level-rules li {
+  flex-shrink: 0;
   color: var(--text-muted);
 }
 

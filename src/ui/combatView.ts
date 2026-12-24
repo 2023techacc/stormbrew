@@ -7,9 +7,9 @@ import {
   cardNeedsTarget,
   cauldronRoom,
   canTakeCover,
-  HEALING_PER_FIGHT,
   hasRelic,
   healingLeft,
+  healingLimit,
   currentIntent,
   endTurn,
   enemyAttackDamage,
@@ -743,7 +743,7 @@ function renderRecipeBook(state: CombatState, known: (recipeId: string) => boole
     })
     .join(t('list.sep'));
   const rules = t('recipes.rules', { slots: cauldronRoom(state), catches, sludge: recipeText(SLUDGE.id) });
-  const healing = t('recipes.healing', { max: HEALING_PER_FIGHT, left: healingLeft(state) });
+  const healing = t('recipes.healing', { max: healingLimit(state), left: healingLeft(state) });
   return `
     <span class="overlay" data-action="close">
       <span class="recipe-panel" role="dialog" aria-label="${esc(t('recipes.title'))}" data-action="none">
@@ -896,6 +896,10 @@ function describeEvents(state: CombatState, events: CombatEvent[]): string {
       messages.push(`${ICONS.spoiled} ${t('ev.spoiled', { enemy: enemy(event.index) })}`);
     } else if (event.type === 'element' && event.fromWeather) {
       messages.push(t('ev.caught', { weather: weatherName(state.weather.current), ...element(event.element) }));
+    } else if (event.type === 'washAway') {
+      messages.push(t('ev.washAway', element(event.element)));
+    } else if (event.type === 'damage' && event.source === 'exhaustion') {
+      messages.push(t('ev.exhaustion', { n: event.amount }));
     } else if (event.type === 'spill') {
       messages.push(t('ev.spill', element(event.element)));
     } else if (event.type === 'exposure') {
