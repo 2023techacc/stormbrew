@@ -33,6 +33,9 @@ function traitsOf(def: CardDef): Record<Trait, number> {
       case 'damage':
         traits[e.all ? 'damageAll' : 'damage'] += (e.amount / 10) * share;
         break;
+      case 'potionDamage':
+        traits.damage += ((e.amount + e.each) / 10) * share;
+        break;
       case 'block':
         traits.block += (e.amount / 10) * share;
         break;

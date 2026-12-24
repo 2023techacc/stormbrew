@@ -102,13 +102,16 @@ while (Date.now() < end) {
   if (model && !waiting.length) waiting.push(...playedRuns(rng, model));
   const run = (model && rng.next() < 0.8 && waiting.pop()) || randomRun(rng);
   const x = runFeatures(run);
+  const potions = run.potions.length;
   const { state } = startFight(run);
   x[enemiesFeature(state.enemies.map((e) => e.defId))] = 1;
   const stats = smartFight(state, play);
   const left = state.enemies.reduce((sum, e) => sum + Math.max(0, e.hp), 0) / state.enemies.reduce((sum, e) => sum + e.maxHp, 0);
-  // Each line: won, HP lost, potions used, enemy HP left (share), then the features that aren't 0.
+  // Potions made in the fight count for the player, not against them.
+  const potionsLost = potions - state.potions.length;
+  // Each line: won, HP lost, potions lost (negative if gained), enemy HP left (share), then the features that aren't 0.
   const features = [...x].flatMap((v, i) => (v ? [`${i}:${+v.toFixed(4)}`] : []));
-  lines.push([+stats.won, stats.hpLost, stats.potionsUsed, +left.toFixed(3), ...features].join(' '));
+  lines.push([+stats.won, stats.hpLost, potionsLost, +left.toFixed(3), ...features].join(' '));
 }
 writeFileSync(out, lines.join('\n') + '\n');
 console.log(`${lines.length - 1} fights`);

@@ -508,6 +508,66 @@ export const CARDS: Record<string, CardDef> = {
     text: 'Deal {damage} damage 3 times.',
   },
 
+  // For Rain, Clear skies, potions and catching the sky.
+  raincoat: {
+    id: 'raincoat',
+    name: 'Raincoat',
+    cost: 1,
+    kind: 'skill',
+    target: 'self',
+    attuned: { weather: 'rain', effects: [{ type: 'block', amount: 5 }] },
+    effects: [{ type: 'block', amount: 6 }],
+    text: 'Gain 6 Block. In Rain: 5 more.',
+  },
+  tidalWave: {
+    id: 'tidalWave',
+    name: 'Tidal Wave',
+    cost: 2,
+    kind: 'attack',
+    target: 'self',
+    attuned: { weather: 'rain', effects: [{ type: 'damage', amount: 10, element: 'water', all: true }] },
+    effects: [{ type: 'damage', amount: 14, element: 'water', all: true }],
+    text: 'Deal {damage} to ALL. In Rain: also 10 to ALL.',
+  },
+  sunbeam: {
+    id: 'sunbeam',
+    name: 'Sunbeam',
+    cost: 1,
+    kind: 'attack',
+    target: 'enemy',
+    attuned: { weather: 'clear', effects: [{ type: 'damage', amount: 6 }] },
+    effects: [{ type: 'damage', amount: 9 }],
+    text: 'Deal {damage}. In Clear: also 6.',
+  },
+  basking: {
+    id: 'basking',
+    name: 'Basking',
+    cost: 1,
+    kind: 'skill',
+    target: 'self',
+    attuned: { weather: 'clear', effects: [{ type: 'energy', amount: 1 }] },
+    effects: [{ type: 'block', amount: 5 }],
+    text: 'Gain 5 Block. In Clear: gain 1 energy.',
+  },
+  flaskToss: {
+    id: 'flaskToss',
+    name: 'Flask Toss',
+    cost: 1,
+    kind: 'attack',
+    target: 'enemy',
+    effects: [{ type: 'potionDamage', amount: 8, each: 3 }],
+    text: 'Deal 8, and 3 more for each potion you carry.',
+  },
+  skyfall: {
+    id: 'skyfall',
+    name: 'Skyfall',
+    cost: 1,
+    kind: 'attack',
+    target: 'enemy',
+    effects: [{ type: 'damage', amount: 9 }, { type: 'catchWeather' }],
+    text: 'Deal {damage}. Add the weather\'s element.',
+  },
+
   // Rare cards: offered less often, more in later acts (see core/run.ts).
   conductor: {
     id: 'conductor',
@@ -596,6 +656,48 @@ export const CARDS: Record<string, CardDef> = {
     text: 'Deal damage equal to your Block.',
   },
 
+  risingTide: {
+    id: 'risingTide',
+    name: 'Rising Tide',
+    cost: 1,
+    kind: 'power',
+    target: 'self',
+    rarity: 'rare',
+    effects: [{ type: 'lasting', card: 'risingTide' }],
+    text: 'Lasting: each 💧 you add deals 4 to ALL.',
+  },
+  noonSun: {
+    id: 'noonSun',
+    name: 'Noon Sun',
+    cost: 1,
+    kind: 'power',
+    target: 'self',
+    rarity: 'rare',
+    effects: [{ type: 'lasting', card: 'noonSun' }],
+    text: 'Lasting: each turn in Clear, deal 10 to ALL.',
+  },
+  openSky: {
+    id: 'openSky',
+    name: 'Open Sky',
+    cost: 0,
+    kind: 'power',
+    target: 'self',
+    rarity: 'rare',
+    effects: [{ type: 'lasting', card: 'openSky' }],
+    text: 'Lasting: each element you catch: 3 Block, draw 1.',
+  },
+  quickMix: {
+    id: 'quickMix',
+    name: 'Quick Mix',
+    cost: 1,
+    kind: 'skill',
+    target: 'self',
+    rarity: 'rare',
+    once: true,
+    effects: [{ type: 'gainPotion' }],
+    text: 'Get a random potion. Leaves the fight.',
+  },
+
   // Shuffled into fights by a Snow level rule; it is never in a run's deck.
   slush: {
     id: 'slush',
@@ -656,6 +758,12 @@ export const REWARD_POOL: string[] = [
   'snowdrift',
   'heatShimmer',
   'hailstones',
+  'raincoat',
+  'tidalWave',
+  'sunbeam',
+  'basking',
+  'flaskToss',
+  'skyfall',
 ];
 
 /** Rare cards: now and then in card rewards (more often in later acts and after elites), in shops, and after an act's boss. */

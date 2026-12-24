@@ -210,6 +210,7 @@ export const en = {
   'ev.weatherPlayer': 'You summoned {weather}.',
   'ev.potion': 'You drank {name}!',
   'ev.bottled': 'Bottled {name} for later!',
+  'ev.potionGained': 'You got a potion: {name}.',
   'ev.sludge': '{used} made Sludge.',
   'ev.brew': '{used} → {name}!',
   'ev.forecast': 'The clouds shift: next comes {sky}.',

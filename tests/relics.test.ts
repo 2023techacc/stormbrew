@@ -4,6 +4,7 @@ import {
   BASIC_RECIPES,
   DEWCATCHER_BLOCK,
   MAX_POTIONS,
+  SKY_LADLE_DAMAGE,
   UMBRELLA_BLOCK,
   cardNeedsTarget,
   createCombat,
@@ -13,6 +14,7 @@ import {
   playCard,
   setWeather,
   potionCapacity,
+  usePotion,
   toggleExposure,
   type CombatSetup,
 } from '../src/core/combat';
@@ -55,6 +57,24 @@ describe('relics', () => {
   it('every relic in the pool exists and the starter is not in it', () => {
     for (const id of RELIC_POOL) expect(RELICS[id]).toBeDefined();
     expect(RELIC_POOL).not.toContain('copperCauldron');
+  });
+
+  it('Tasting Cup gives a card and an energy for each potion', () => {
+    const s = newCombat(['tastingCup'], { potions: ['stoneskin'], deck: Array<string>(9).fill('defend') });
+    const { energy } = s.player;
+    const hand = s.hand.length;
+    expect(usePotion(s, 0).ok).toBe(true);
+    expect([s.player.energy, s.hand.length, s.player.block]).toEqual([energy + 1, hand + 1, 12]);
+  });
+
+  it('Sky Ladle hits every enemy when the weather drops an element, not when a card adds one', () => {
+    const s = newCombat(['skyLadle'], { deck: ['gatherDew'], enemies: ['trainingDummy', 'trainingDummy'] });
+    const hp = s.enemies.map((e) => e.hp);
+    playCard(s, s.hand[0]?.uid ?? -1);
+    expect(s.enemies.map((e) => e.hp)).toEqual(hp);
+    lockWeather(s, 'rain');
+    endTurn(s);
+    expect(s.enemies.map((e) => e.hp)).toEqual(hp.map((n) => n - SKY_LADLE_DAMAGE));
   });
 
   it('Copper Cauldron starts the fight with a base element', () => {

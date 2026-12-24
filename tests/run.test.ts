@@ -21,7 +21,7 @@ import {
   type RunState,
 } from '../src/core/run';
 import type { CombatState } from '../src/core/types';
-import { REWARD_POOL, STARTER_DECK } from '../src/data/cards';
+import { RARE_POOL, REWARD_POOL, STARTER_DECK } from '../src/data/cards';
 import { ENCOUNTERS } from '../src/data/enemies';
 import { LAST_ACT } from '../src/data/acts';
 import { RELIC_POOL } from '../src/data/relics';
@@ -107,7 +107,7 @@ describe('fight rewards', () => {
     expect(run.hp).toBe(40);
     expect(rewards.cardChoices).toHaveLength(REWARD_CHOICES);
     expect(new Set(rewards.cardChoices).size).toBe(REWARD_CHOICES);
-    for (const id of rewards.cardChoices) expect(REWARD_POOL).toContain(id);
+    for (const id of rewards.cardChoices) expect([...REWARD_POOL, ...RARE_POOL]).toContain(id);
     expect(rewards.relic).toBeUndefined();
   });
 

@@ -60,6 +60,12 @@ export const SNOW_GLOBE_BLOCK = 3;
 /** Lasting cards: the Conductor's damage to every enemy when the weather changes, Steady Hands' Block per brew. */
 export const CONDUCTOR_DAMAGE = 8;
 export const STEADY_HANDS_BLOCK = 4;
+/** Rising Tide's damage per 💧 added, and Noon Sun's each turn in Clear skies; both to every enemy. */
+export const RISING_TIDE_DAMAGE = 4;
+export const NOON_SUN_DAMAGE = 10;
+/** Open Sky's Block for each element the weather drops (it also draws a card). */
+export const OPEN_SKY_BLOCK = 3;
+export const SKY_LADLE_DAMAGE = 4;
 export const UMBRELLA_BLOCK = 4;
 export const DEWCATCHER_BLOCK = 2;
 /** What the Alembic can turn Sludge into: the recipes made of two base elements. */
@@ -453,6 +459,25 @@ function rainSpills(state: CombatState): CombatEvent[] {
   return state.cauldron.splice(0, amount).map((element) => ({ type: 'washAway', element }));
 }
 
+/** Damage to every enemy from a relic or a Lasting card. Weather and Weak don't change it. */
+function damageAll(state: CombatState, amount: number): CombatEvent[] {
+  const events: CombatEvent[] = [];
+  state.enemies.forEach((enemy, index) => {
+    if (!isAlive(enemy)) return;
+    const { blocked, hpLost } = dealDamage(enemy, amount);
+    events.push({ type: 'damage', target: { side: 'enemy', index }, amount: hpLost, blocked });
+  });
+  updateStatus(state);
+  return events;
+}
+
+/** Rising Tide: every 💧 that goes into the cauldron hits all enemies. */
+function elementAdded(state: CombatState, element: ElementId): CombatEvent[] {
+  const tides = element === 'water' ? lastingCount(state, 'risingTide') : 0;
+  if (tides === 0 || state.status !== 'playing') return [];
+  return [{ type: 'lastingEffect', card: 'risingTide' }, ...damageAll(state, RISING_TIDE_DAMAGE * tides)];
+}
+
 /** What reacts to the weather changing: a Snow level rule, Weathervane (Block), Wind Chime (a card) and the Conductor (damage). */
 function weatherChanged(state: CombatState): CombatEvent[] {
   const events: CombatEvent[] = [];
@@ -466,13 +491,7 @@ function weatherChanged(state: CombatState): CombatEvent[] {
   }
   const conductors = lastingCount(state, 'conductor');
   if (conductors > 0 && state.status === 'playing') {
-    events.push({ type: 'lastingEffect', card: 'conductor' });
-    state.enemies.forEach((enemy, index) => {
-      if (!isAlive(enemy)) return;
-      const { blocked, hpLost } = dealDamage(enemy, CONDUCTOR_DAMAGE * conductors);
-      events.push({ type: 'damage', target: { side: 'enemy', index }, amount: hpLost, blocked });
-    });
-    updateStatus(state);
+    events.push({ type: 'lastingEffect', card: 'conductor' }, ...damageAll(state, CONDUCTOR_DAMAGE * conductors));
   }
   if (hasRelic(state, 'weathervane')) {
     gainBlock(state.player, WEATHERVANE_BLOCK);
@@ -539,6 +558,11 @@ function startPlayerTurn(state: CombatState, before?: WeatherId): CombatEvent[] 
 
   const isNew = before !== undefined && before !== weather;
   if (!(rules.lateCatch && isNew)) events.push(...catchWeather(state));
+  const suns = weather === 'clear' ? lastingCount(state, 'noonSun') : 0;
+  if (suns > 0 && state.status === 'playing') {
+    events.push({ type: 'lastingEffect', card: 'noonSun' }, ...damageAll(state, NOON_SUN_DAMAGE * suns));
+  }
+  if (state.status !== 'playing') return events;
 
   const first = state.turn === 1;
   state.player.energy = state.player.maxEnergy - (first ? (rules.firstEnergy ?? 0) : 0);
@@ -605,6 +629,15 @@ function catchWeather(state: CombatState): CombatEvent[] {
       gainBlock(state.player, DEWCATCHER_BLOCK);
       events.push({ type: 'relic', relic: 'dewcatcher' }, { type: 'block', target: { side: 'player' }, amount: DEWCATCHER_BLOCK });
     }
+    events.push(...elementAdded(state, element));
+    if (hasRelic(state, 'skyLadle')) events.push({ type: 'relic', relic: 'skyLadle' }, ...damageAll(state, SKY_LADLE_DAMAGE));
+    const open = lastingCount(state, 'openSky');
+    if (open > 0) {
+      const amount = OPEN_SKY_BLOCK * open;
+      gainBlock(state.player, amount);
+      events.push({ type: 'lastingEffect', card: 'openSky' }, { type: 'block', target: { side: 'player' }, amount }, ...drawCards(state, open));
+    }
+    if (state.status !== 'playing') break;
   }
   return events;
 }
@@ -741,6 +774,22 @@ function applyEffects(state: CombatState, effects: readonly Effect[], target?: n
         updateStatus(state);
         break;
       }
+      case 'potionDamage':
+        for (const index of targets(false)) {
+          const enemy = state.enemies[index] as EnemyState;
+          const amount = playerAttackDamage(state, effect.amount + effect.each * state.potions.length, undefined);
+          const { blocked, hpLost } = dealDamage(enemy, amount);
+          events.push({ type: 'damage', target: { side: 'enemy', index }, amount: hpLost, blocked });
+        }
+        updateStatus(state);
+        break;
+      case 'gainPotion': {
+        if (state.potions.length >= potionCapacity(state.relics, state.rules?.potionSlots)) break;
+        const recipeId = withRng(state, (rng) => rng.pick(BASIC_RECIPES));
+        state.potions.push(recipeId);
+        events.push({ type: 'potionGained', recipeId });
+        break;
+      }
       case 'steal':
         for (const index of targets(false)) {
           const enemy = state.enemies[index] as EnemyState;
@@ -749,6 +798,7 @@ function applyEffects(state: CombatState, effects: readonly Effect[], target?: n
           const kept = state.cauldron.length < state.cauldronSlots;
           if (kept) state.cauldron.push(element);
           events.push({ type: 'pilfer', index, element, kept });
+          if (kept) events.push(...elementAdded(state, element));
         }
         break;
       case 'spoil':
@@ -788,7 +838,7 @@ function addElement(state: CombatState, element: ElementId, target?: number): Co
   if (state.cauldron.length >= state.cauldronSlots) events.push(...brew(state, target));
   if (state.status !== 'playing') return events;
   state.cauldron.push(element);
-  events.push({ type: 'element', element });
+  events.push({ type: 'element', element }, ...elementAdded(state, element));
   return events;
 }
 
@@ -956,6 +1006,10 @@ export function usePotion(state: CombatState, index: number, targetIndex?: numbe
   state.potions.splice(index, 1);
   const events: CombatEvent[] = [{ type: 'potion', recipeId: id }, ...applyEffects(state, getRecipe(id).effects, target)];
   updateStatus(state);
+  if (hasRelic(state, 'tastingCup') && state.status === 'playing') {
+    state.player.energy += 1;
+    events.push({ type: 'relic', relic: 'tastingCup' }, ...drawCards(state, 1));
+  }
   return { ok: true, events };
 }
 

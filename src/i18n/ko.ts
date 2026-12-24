@@ -207,6 +207,7 @@ export const ko: Record<MessageKey, string> = {
   'ev.weatherPlayer': '{weather|을} 불렀습니다.',
   'ev.potion': '{name} 포션을 마셨습니다!',
   'ev.bottled': '{name|을} 병에 담았습니다!',
+  'ev.potionGained': '포션을 얻었습니다: {name}.',
   'ev.sludge': '{used} → 찌꺼기.',
   'ev.brew': '{used} → {name}!',
   'ev.forecast': '구름이 움직입니다. 다음 날씨는 {sky}입니다.',

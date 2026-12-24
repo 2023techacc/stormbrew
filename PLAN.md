@@ -224,8 +224,8 @@ How elements improve your deck between fights:
 
 ### 5.2 Cards
 
-55 cards are made by hand (`src/data/cards.ts`), 8 of them rare (§5.7), and
-every recipe adds two distilled cards (a Flask and an Essence, §11), 109 in all:
+65 cards are made by hand (`src/data/cards.ts`), 12 of them rare (§5.7), and
+every recipe adds two distilled cards (a Flask and an Essence, §11), 119 in all:
 - **Basics**: Strike, Defend, Brace, Ember Bolt, Thunderclap, *Hailstones*
   (3 frost damage 3 times).
 - **Elements**: *Gather Ember / Dew / Stone / Gust*, *Twin Embers*, *Deluge*,
@@ -248,6 +248,15 @@ every recipe adds two distilled cards (a Flask and an Essence, §11), 109 in all
 - **Against enemy cauldrons**: *Pilfer*, *Curdle*.
 - **Rare** (§5.7): *Conductor*, *Steady Hands*, *Sky Harvest* (Lasting),
   *Perfect Brew*, *Lightning Storm*, *Sunbreak*, *Hoarfrost*, *Avalanche*.
+- **To finish four kinds of deck** (§12.13). For Rain: *Raincoat* (6 Block;
+  Rain: 5 more), *Tidal Wave* (14 to ALL; Rain: 10 more) and *Rising Tide*
+  (rare, Lasting: each 💧 you add deals 4 to ALL). For Clear skies: *Sunbeam*
+  (9 damage; Clear: 6 more), *Basking* (5 Block; Clear: +1 energy) and *Noon
+  Sun* (rare, Lasting: each turn in Clear, 10 to ALL). For potions: *Flask
+  Toss* (8 damage, 3 more for each potion you carry) and *Quick Mix* (rare: a
+  random potion, once a fight). For catching the sky: *Skyfall* (9 damage, add
+  the weather's element) and *Open Sky* (rare, Lasting: each element the
+  weather drops gives 3 Block and a card).
 
 ### 5.3 Enemies (Act 1: the Mirelands)
 
@@ -289,7 +298,7 @@ Strength over a fight.
 
 ### 5.4 Relics
 
-23 relics (found at elites, events and shops), plus 6 boss relics (§5.6):
+25 relics (found at elites, events and shops), plus 6 boss relics (§5.6):
 - **Copper Cauldron** (starting relic): start each fight with a random base element.
 - **Barometer**: the forecast shows the next two weathers.
 - **Weathervane**: whenever the weather changes, gain 3 Block.
@@ -311,6 +320,9 @@ Strength over a fight.
   Pouch** (carry 1 more potion; comes with one), **Hearty Stew** (+10 max HP),
   **Master's Notes** (+1 energy for every three-element brew) and **Golden
   Scale** (shops 20% cheaper, starting with the one you buy it in).
+- From §12.13: **Tasting Cup** (each potion you drink draws a card and gives 1
+  energy) and **Sky Ladle** (whenever the weather drops an element into your
+  cauldron, 4 damage to ALL enemies).
 
 ### 5.5 Events
 
@@ -411,7 +423,7 @@ Part 2 of Milestone 10 added rare cards, relics, recipes, potions and events
   20% in Act 3, and 25% / 30% / 35% after elites. After an act's boss all
   three cards are rare. Every shop sells two common cards and one rare
   (70–85 gold), and the Frozen Lake and Sky Merchant offer a choice of three.
-- **Lasting cards.** Three rares are *Lasting*: once played they leave the
+- **Lasting cards.** Some rares are *Lasting* (three at first, now six): once played they leave the
   fight, and their effect stays until it ends. They show as small badges next
   to your name in the fight (tap one to read it), and more copies stack.
   - **Conductor** (1 energy): whenever the weather changes, 8 damage to ALL
@@ -438,9 +450,9 @@ Part 2 of Milestone 10 added rare cards, relics, recipes, potions and events
 
 | | In the game now |
 |---|---|
-| Cards | 55 made by hand (8 rare, 3 of them Lasting), plus 54 distilled |
+| Cards | 65 made by hand (12 rare, 6 of them Lasting), plus 54 distilled |
 | Recipes | 27 |
-| Relics | 23, plus 6 boss relics and the starting relic |
+| Relics | 25, plus 6 boss relics and the starting relic |
 | Events | 11 (6 to 10 in each act) |
 | Enemies | 20 normal enemies, 9 elites and 3 bosses over three acts |
 
@@ -1266,3 +1278,65 @@ cards a turn in Snow was tried and made mixes much harder (all at 8: 31% to
 19%). The model was trained again on 52,000 fights with these rules.
 
 Still open: attacks are a little worse than Block, mostly in Act 1.
+
+### 12.13 Finishing half-built decks, and what is really weak
+
+Four kinds of deck had pieces but no payoff: Rain, Clear skies, potions, and
+catching the sky. Ten cards and two relics fill them (§5.2, §5.4).
+
+**The planned player was unfair to potions.** Its training counted a potion
+made during a fight and then drunk as a potion lost, and one kept as nothing.
+So it never took Bottle It, Quick Mix or the Bottomless Flask, which are among
+the best cards and boss relics when measured. The training now counts how many
+potions a fight costs or gains; it takes them, and wins 64% of runs with
+everything at 7 (59% before; 200 runs, so this may be chance).
+
+**Kinds of deck.** The same 655 fights with decks built from one kind of card
+(5, 9 or 12 of them in Acts 1, 2 and 3) and two of its relics, compared with
+random cards. HP saved per fight, ±1 to 2:
+
+| Deck | HP saved | Fights won |
+|---|---|---|
+| The planned player's own choices | 9.8 | 100% |
+| Changing the weather | 9.4 | 99% |
+| Potions (new cards) | 9.0 | 96% |
+| Rain (new cards) | 6.2 | 99% |
+| Brewing often | 6.1 | 96% |
+| Weak | 5.6 | 99% |
+| Snow and Block | 5.1 | 96% |
+| Clear skies (new cards) | 4.1 | 99% |
+| Catching the sky (new cards) | 3.2 | 95% |
+| Storm | -2.0 | 96% |
+| Heatwave and Burn | -3.5 | 96% |
+| Stealing from cauldrons | -11.3 | 83% |
+
+Taking a kind's cards whenever they are offered (whole runs, everything at 7,
+160 each) changed the runs won by +1 to -6 points, all within chance. But such a
+deck ended with only 1 to 4 of its cards out of 22: there are now 51 common
+cards, so a deck rarely comes together. This is a bigger obstacle than most
+cards being weak.
+
+**Cards nobody takes.** Two copies added to the same deck, HP saved per fight
+(±0.5 in the planned player's decks, ±1 to 2 in the card's own kind of deck;
+two Defends cost 0.9, two Strikes 1.8):
+
+- **Really weak**: Curdle (-2.0, own deck -3.7), Hold the Sky (-1.2, -2.3),
+  Double Boil (-1.6, -1.8), Undertow (-1.5, -1.5), Whisk (-1.3, -1.4), Summon
+  Rain (-1.6, -0.7), Heat Shimmer (-1.9, -0.4), Weather Front (-1.9, -0.3).
+  Of the new cards, Tidal Wave (own deck -2.8, even after it was made stronger),
+  and like it Cloudburst (-1.7).
+- **Fine, but passed over**: Raincoat (+0.1, +1.2), Basking (-0.5, +0.8),
+  Shift Winds (own deck +1.1), Snowdrift (-0.1, -0.4), Hoarfrost (-0.5, -0.2).
+- **Only in its own deck**: Noon Sun (one copy: -1.5, own deck +1.2) and
+  Rising Tide (+0.6, +2.9).
+- The Philosopher's Stone saves 1.4, the least of the boss relics (the others
+  2.4 to 3.8). The Iron Cauldron, Cloud Seed, Alembic, Barometer, Sun Stone,
+  Lightning Rod and Ember Charm save nothing that can be measured (±0.2 to 0.5).
+  Relics that pay outside fights can't be measured this way.
+
+Winning runs stayed about as hard: planned player with everything at 5, 8, 9 and
+10: 82%, 30%, 9% and 1.5%; heuristic player 32.5% with no levels and 4 to 8%
+with one ladder at 10.
+
+Still open: Storm, Heatwave and stealing need stronger cards, and decks need a
+way to find the cards of their kind.

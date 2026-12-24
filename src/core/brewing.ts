@@ -75,6 +75,7 @@ export function effectsNeedTarget(effects: readonly Effect[]): boolean {
       e.type === 'steal' ||
       e.type === 'spoil' ||
       e.type === 'boilOver' ||
-      e.type === 'blockDamage',
+      e.type === 'blockDamage' ||
+      e.type === 'potionDamage',
   );
 }

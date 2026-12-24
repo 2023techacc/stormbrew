@@ -209,6 +209,7 @@ export const ja: Record<MessageKey, string> = {
   'ev.weatherPlayer': '{weather}を呼びました。',
   'ev.potion': '{name}を飲みました！',
   'ev.bottled': '{name}をポーションに詰めました！',
+  'ev.potionGained': 'ポーションを手に入れた：{name}。',
   'ev.sludge': '{used} → ヘドロ。',
   'ev.brew': '{used} → {name}！',
   'ev.forecast': '雲が流れていく。次の天候は{sky}。',

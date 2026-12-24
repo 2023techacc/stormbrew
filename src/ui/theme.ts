@@ -91,6 +91,8 @@ export const RELIC_ICONS: Record<string, string> = {
   beltPouch: '👝',
   heartyStew: '🥘',
   mastersNotes: '📗',
+  tastingCup: '🍵',
+  skyLadle: '🌌',
   goldenScale: '⚖️',
   // Boss relics.
   stormVow: '💓',
@@ -172,6 +174,12 @@ export const CARD_ICONS: Record<string, string> = {
   snowdrift: '☃️',
   heatShimmer: '🏜️',
   hailstones: '☄️',
+  raincoat: '🧥',
+  tidalWave: '🏄',
+  sunbeam: '🌻',
+  basking: '⛱️',
+  flaskToss: '🏹',
+  skyfall: '🌠',
   // Rare cards.
   conductor: '🎼',
   steadyHands: '🧤',
@@ -181,6 +189,10 @@ export const CARD_ICONS: Record<string, string> = {
   sunbreak: '🌅',
   hoarfrost: '💠',
   avalanche: '🏔️',
+  risingTide: '🌊',
+  noonSun: '🌞',
+  openSky: '🪁',
+  quickMix: '🧉',
 };
 
 /** A card's icon: its own, a flask or essence for distilled cards, or its kind's icon. */
