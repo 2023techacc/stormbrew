@@ -148,6 +148,7 @@ export const CARD_ICONS: Record<string, string> = {
   pilfer: '🫳',
   curdle: '🤢',
   scatterClouds: '🌬️',
+  slush: '🧊',
   frostbite: '🥶',
   sunstrike: '🔆',
   staticShock: '🌩️',
@@ -202,6 +203,10 @@ export const CARD_KIND_COLORS: Record<CardKind, string> = {
 export const RARE_COLOR = '#e8c35a';
 
 export const ICONS = {
+  records: '🏆',
+  rules: '📋',
+  won: '🏆',
+  lost: '💀',
   attack: '⚔️',
   block: '🛡️',
   energy: '⚡',

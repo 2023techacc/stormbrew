@@ -143,7 +143,7 @@ describe('weather effects', () => {
     const card = s.hand[0];
     if (!card) throw new Error('empty hand');
     playCard(s, card.uid, 0);
-    expect(imp(s).hp).toBe(enemyHp('cinderImp') - 10);
+    expect(imp(s).hp).toBe(enemyHp('cinderImp') - 15);
   });
 
   it('Heatwave adds Burn each turn, which ticks down at end of turn (Weathered units are immune)', () => {

@@ -2,16 +2,31 @@ import { it } from 'vitest';
 import { MAP_FLOORS } from '../../src/core/map';
 import { ACTS } from '../../src/data/acts';
 import { autoplayRun } from '../helpers/autoplay';
-import { smartRun, type FightStats, type RunStats } from '../helpers/smartplay';
+import { EXPERT_ONE_TURN, expertTurn } from '../helpers/expertplay';
+import { trainedPolicy } from '../helpers/plannedRun';
+import { HEURISTIC_POLICY, smartRun, smartTurn, type FightStats, type RunStats } from '../helpers/smartplay';
 
 /**
  * Balance report: plays many runs with the heuristic player and prints how
  * they went. Run it with `npm run balance` (it is not part of `npm test`).
  * `RUNS=1000 SEED=1001 npm run balance` plays more runs, from another seed:
  * 200 runs can easily be 5 points off, so compare versions with a thousand or
- * more.
+ * more. `STORM=3 SNOW=1` plays with those weather
+ * levels (also RAIN and HEATWAVE). `PLAYER=expert` fights with the stronger
+ * player (expertplay.ts), and `PLAYER=planned` also chooses cards, shops and
+ * paths with the trained model (plannedRun.ts), at a few seconds a run.
  */
 const RUNS = Number(process.env.RUNS ?? 200);
+const level = (name: string) => Number(process.env[name] ?? 0);
+const LEVELS = { storm: level('STORM'), rain: level('RAIN'), heatwave: level('HEATWAVE'), snow: level('SNOW') };
+const PLAYERS = {
+  heuristic: [smartTurn, HEURISTIC_POLICY],
+  expert: [expertTurn(), HEURISTIC_POLICY],
+  planned: [expertTurn(EXPERT_ONE_TURN), trainedPolicy()],
+} as const;
+const PLAYER = (process.env.PLAYER ?? 'heuristic') as keyof typeof PLAYERS;
+if (!(PLAYER in PLAYERS)) throw new Error(`PLAYER can be ${Object.keys(PLAYERS).join(', ')}`);
+const [PLAY_TURN, POLICY] = PLAYERS[PLAYER];
 const FIRST_SEED = Number(process.env.SEED ?? 1);
 
 const avg = (xs: readonly number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
@@ -21,7 +36,7 @@ const fixed = (x: number) => x.toFixed(1);
 function report(runs: RunStats[]): string {
   const lines: string[] = [];
   const won = runs.filter((r) => r.won);
-  lines.push(`Runs: ${runs.length}, won: ${won.length} (${pct(won.length / runs.length)})`);
+  lines.push(`Player: ${PLAYER}`, `Levels: ${JSON.stringify(LEVELS)}`, `Runs: ${runs.length}, won: ${won.length} (${pct(won.length / runs.length)})`);
   const lost = runs.filter((r) => !r.won);
   for (const act of ACTS) {
     const here = lost.filter((r) => r.act === act.number);
@@ -90,7 +105,7 @@ function report(runs: RunStats[]): string {
 }
 
 it('balance report', () => {
-  const runs = Array.from({ length: RUNS }, (_, i) => smartRun(FIRST_SEED + i).stats);
+  const runs = Array.from({ length: RUNS }, (_, i) => smartRun(FIRST_SEED + i, LEVELS, PLAY_TURN, POLICY).stats);
   // For comparison: a player who plays random cards and picks rewards at random.
   const random = Array.from({ length: RUNS }, (_, i) => autoplayRun(FIRST_SEED + i, { distill: true }));
   const randomWins = random.filter((r) => r.status === 'won').length;

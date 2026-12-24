@@ -5,7 +5,9 @@ import { EVENT_IDS, eventInAct } from '../data/events';
 import { RECIPES } from '../data/recipes';
 import { BOSS_RELIC_POOL, RELIC_POOL, STARTING_RELICS, getRelic } from '../data/relics';
 import { SKY_POOL, STARTING_SKY, getSkyCard } from '../data/sky';
+import { COMBAT_RULES, LADDER_IDS, NO_LEVELS, SKY_LOCK_LEVEL, levelRule, validLevels, type Levels } from '../data/levels';
 import { t } from '../i18n';
+import { weatherName } from '../i18n/content';
 import { BASE_ELEMENTS, createCombat, potionCapacity } from './combat';
 import { MAP_FLOORS, generateMap, reachableNodes, type MapNode, type MapState } from './map';
 import { Rng } from './rng';
@@ -108,6 +110,8 @@ export interface ShopState {
  */
 export interface RunState {
   rngState: number;
+  /** How hard the climb is: the level chosen for each weather (see data/levels.ts). */
+  levels: Levels;
   /** The act being played: 1, 2 or 3 (see data/acts.ts). */
   act: number;
   hp: number;
@@ -115,7 +119,7 @@ export interface RunState {
   gold: number;
   deck: DeckCard[];
   relics: string[];
-  /** Bottled brews (recipe ids), up to the belt's capacity (see potionCapacity). */
+  /** Bottled brews (recipe ids), up to the belt's capacity (see beltSize). */
   potions: string[];
   /** The sky deck: weather cards the forecast is drawn from in every fight. */
   sky: string[];
@@ -160,16 +164,19 @@ export type RunScreen =
   | { name: 'event'; step: 'choose' | 'pickCard' | 'pickSky' | 'pickReward' }
   | { name: 'over' };
 
-export function createRun(seed: number): RunState {
+export function createRun(seed: number, levels: Readonly<Levels> = NO_LEVELS): RunState {
+  if (!validLevels(levels)) throw new Error(`Unknown levels: ${JSON.stringify(levels)}`);
+  const maxHp = PLAYER_MAX_HP - (levelRule(levels, 'maxHp') ?? 0);
   const rng = new Rng(seed);
   const map = generateMap(rng);
   return {
     rngState: rng.getState(),
+    levels: { ...levels },
     act: 1,
-    hp: PLAYER_MAX_HP,
-    maxHp: PLAYER_MAX_HP,
-    gold: STARTING_GOLD,
-    deck: STARTER_DECK.map((id) => ({ id })),
+    hp: maxHp,
+    maxHp,
+    gold: STARTING_GOLD - (levelRule(levels, 'startGold') ?? 0),
+    deck: [...STARTER_DECK, ...Array.from({ length: levelRule(levels, 'startStrikes') ?? 0 }, () => 'strike')].map((id) => ({ id })),
     relics: [...STARTING_RELICS],
     potions: [],
     sky: [...STARTING_SKY],
@@ -245,6 +252,14 @@ export function startFight(run: RunState): { state: CombatState; events: CombatE
     seed,
     deck: run.deck,
     enemies,
+    enemyHpBonus: levelRule(run.levels, node.type === 'boss' ? 'bossHp' : isEliteFight(run, node) ? 'eliteHp' : 'enemyHp'),
+    enemyDamageBonus: run.act >= 2 ? levelRule(run.levels, 'enemyDamage') : undefined,
+    rules: {
+      ...Object.fromEntries(COMBAT_RULES.map((id) => [id, levelRule(run.levels, id)])),
+      chip: node.type === 'boss' || isEliteFight(run, node) ? levelRule(run.levels, 'chip') : undefined,
+      enemyGuard: run.act >= 2 ? levelRule(run.levels, 'enemyGuard') : undefined,
+      heatBrew: run.act >= 2 ? levelRule(run.levels, 'heatBrew') : undefined,
+    },
     playerHp: run.hp,
     playerMaxHp: run.maxHp,
     relics: run.relics,
@@ -286,8 +301,9 @@ export function finishFight(
   const healed = run.relics.includes('healingHerb') ? heal(run, HEALING_HERB_HEAL) : 0;
   const [min, max] = boss ? GOLD_REWARD.boss : elite ? GOLD_REWARD.elite : GOLD_REWARD.fight;
   const bonus = boss ? 0 : (run.act - 1) * ACT_GOLD_BONUS * (elite ? 2 : 1);
-  const gold =
+  const fullGold =
     withRng(run, (rng) => rng.int(min, max)) + bonus + (run.relics.includes('luckyCoin') ? LUCKY_COIN_GOLD : 0);
+  const gold = lessPercent(fullGold, levelRule(run.levels, 'fightGold'), Math.round);
   run.gold += gold;
 
   const brewed = options.distill === false ? [] : combat.brewed;
@@ -297,8 +313,9 @@ export function finishFight(
     rewards.bossRelics = bossRelicChoices(run);
     return rewards;
   }
-  const potion = withRng(run, (rng) => (rng.next() < POTION_DROP_CHANCE ? rng.pick(potionPool(run.act)) : undefined));
-  if (potion && run.potions.length < potionCapacity(run.relics)) {
+  const potionChance = lessPercent(POTION_DROP_CHANCE, levelRule(run.levels, 'potionDrops'));
+  const potion = withRng(run, (rng) => (rng.next() < potionChance ? rng.pick(potionPool(run.act)) : undefined));
+  if (potion && run.potions.length < beltSize(run)) {
     run.potions.push(potion);
     rewards.potion = potion;
   }
@@ -321,19 +338,20 @@ export function finishFight(
  * boss, all the cards are rare.
  */
 export function rewardChoices(run: RunState, brewed: readonly string[] = [], tier: RewardTier = 'fight'): string[] {
+  const choices = REWARD_CHOICES - (levelRule(run.levels, 'rewardCards') ?? 0);
   return withRng(run, (rng) => {
-    if (tier === 'boss') return rng.shuffle(RARE_POOL).slice(0, REWARD_CHOICES);
+    if (tier === 'boss') return rng.shuffle(RARE_POOL).slice(0, choices);
     const owned = new Set(run.deck.flatMap((c) => distilledRecipe(c.id) ?? []));
     const eligible = brewed.filter((id) => !owned.has(id) || rng.next() < REPEAT_DISTILL_CHANCE);
     const distilled = rng
       .shuffle(eligible)
-      .slice(0, MAX_DISTILLED)
+      .slice(0, Math.min(MAX_DISTILLED, choices - 1))
       .map((id) => (rng.next() < 0.5 ? flaskId(id) : essenceId(id)));
     const chances = RARE_CHANCE[tier];
-    const chance = chances[Math.min(run.act, chances.length) - 1] ?? 0;
+    const chance = lessPercent(chances[Math.min(run.act, chances.length) - 1] ?? 0, levelRule(run.levels, 'rareCards'));
     const commons = rng.shuffle(REWARD_POOL);
     const rares = rng.shuffle(RARE_POOL);
-    const random = Array.from({ length: REWARD_CHOICES - distilled.length }, () =>
+    const random = Array.from({ length: choices - distilled.length }, () =>
       rng.next() < chance && rares.length ? rares.pop() : commons.pop(),
     ).filter((id): id is string => id !== undefined);
     return [...distilled, ...random];
@@ -356,7 +374,7 @@ export function takeBossRelic(run: RunState, rewards: FightRewards, id: string):
 
 /**
  * After an act's boss: on to the next act's map. You rest before the climb and
- * heal fully. Returns how much was healed.
+ * heal fully (only part of the way on Storm's highest level). Returns how much was healed.
  */
 export function startNextAct(run: RunState): number {
   if (run.act >= LAST_ACT) throw new Error('There is no act after the last one');
@@ -366,7 +384,8 @@ export function startNextAct(run: RunState): number {
   run.visited = [];
   delete run.shop;
   delete run.event;
-  return heal(run, run.maxHp);
+  const missing = run.maxHp - run.hp;
+  return heal(run, Math.ceil((missing * (levelRule(run.levels, 'actHeal') ?? 100)) / 100));
 }
 
 export function addCardToDeck(run: RunState, cardId: string): void {
@@ -374,14 +393,20 @@ export function addCardToDeck(run: RunState, cardId: string): void {
   run.deck.push({ id: cardId });
 }
 
+/** How many potions the run can carry. */
+export function beltSize(run: Pick<RunState, 'relics' | 'levels'>): number {
+  return potionCapacity(run.relics, levelRule(run.levels, 'potionSlots'));
+}
+
 // ---------- Rest sites ----------
 
 export function restHealAmount(run: RunState): number {
-  return Math.min(Math.ceil(run.maxHp * REST_HEAL), run.maxHp - run.hp);
+  const percent = levelRule(run.levels, 'restHeal') ?? REST_HEAL * 100;
+  return Math.min(Math.ceil((run.maxHp * percent) / 100), run.maxHp - run.hp);
 }
 
 export function rest(run: RunState): number {
-  return heal(run, Math.ceil(run.maxHp * REST_HEAL));
+  return heal(run, restHealAmount(run));
 }
 
 /** Infusing permanently adds an element to a card: playing it also adds that element. */
@@ -408,7 +433,7 @@ function createShop(run: RunState): ShopState {
   return withRng(run, (rng) => {
     const cards = rng.shuffle(REWARD_POOL).slice(0, 2);
     const rare = rng.pick(RARE_POOL);
-    const relics = rng.shuffle(RELIC_POOL.filter((id) => !run.relics.includes(id))).slice(0, 2);
+    const relics = rng.shuffle(RELIC_POOL.filter((id) => !run.relics.includes(id))).slice(0, 2 - (levelRule(run.levels, 'shopRelics') ?? 0));
     const potion = rng.pick(potionPool(run.act));
     const sky = rng.pick(SKY_POOL);
     const item = (id: string, range: readonly [number, number]) => ({ id, price: shopPrice(run, rng.int(...range)), sold: false });
@@ -423,10 +448,13 @@ function createShop(run: RunState): ShopState {
   });
 }
 
-/** A shop price, after the Golden Scale's discount. */
+/** A shop price, after the Storm ladder's increase and the Golden Scale's discount. */
 function shopPrice(run: RunState, price: number): number {
-  return run.relics.includes('goldenScale') ? Math.round(price * GOLDEN_SCALE_PRICE) : price;
+  const raised = Math.round((price * (100 + (levelRule(run.levels, 'shopPrices') ?? 0))) / 100);
+  return run.relics.includes('goldenScale') ? discounted(raised) : raised;
 }
+
+const discounted = (price: number) => Math.round(price * GOLDEN_SCALE_PRICE);
 
 export type ShopResult = { ok: true } | { ok: false; reason: string };
 
@@ -460,7 +488,7 @@ export function buyRelic(run: RunState, index: number): ShopResult {
 export function buyPotion(run: RunState, index: number): ShopResult {
   const item = run.shop?.potions[index];
   if (!item || item.sold) return { ok: false, reason: t('err.soldOut') };
-  if (run.potions.length >= potionCapacity(run.relics)) return { ok: false, reason: t('err.beltFull') };
+  if (run.potions.length >= beltSize(run)) return { ok: false, reason: t('err.beltFull') };
   const paid = pay(run, item.price);
   if (!paid.ok) return paid;
   item.sold = true;
@@ -479,10 +507,21 @@ export function buySky(run: RunState, index: number): ShopResult {
   return paid;
 }
 
+/** Why a weather card can't leave the sky deck, or null if it can. */
+export function skyRemovalBlocked(run: RunState, index: number): string | null {
+  const id = run.sky[index];
+  if (run.sky.length <= MIN_SKY) return t('err.minSky', { n: MIN_SKY });
+  if (id === undefined) return t('err.noWeather');
+  const { weather } = getSkyCard(id);
+  const locked = LADDER_IDS.some((ladder) => ladder === weather && run.levels[ladder] >= SKY_LOCK_LEVEL);
+  const last = run.sky.filter((other) => getSkyCard(other).weather === weather).length === 1;
+  return locked && last ? t('err.skyLocked', { weather: weatherName(weather), n: SKY_LOCK_LEVEL }) : null;
+}
+
 /** Rest site option: take a weather card out of the sky deck. */
 export function chartSky(run: RunState, index: number): ShopResult {
-  if (run.sky.length <= MIN_SKY) return { ok: false, reason: t('err.minSky', { n: MIN_SKY }) };
-  if (run.sky[index] === undefined) return { ok: false, reason: t('err.noWeather') };
+  const reason = skyRemovalBlocked(run, index);
+  if (reason) return { ok: false, reason };
   run.sky.splice(index, 1);
   return { ok: true };
 }
@@ -500,6 +539,11 @@ export function removeCard(run: RunState, deckIndex: number): ShopResult {
 }
 
 // ---------- Helpers ----------
+
+/** An amount cut by a level rule's percentage, if the rule applies. */
+function lessPercent(amount: number, percent = 0, round: (n: number) => number = (n) => n): number {
+  return percent ? round((amount * (100 - percent)) / 100) : amount;
+}
 
 /** Heals up to max HP; returns how much was healed. */
 export function heal(run: RunState, amount: number): number {
@@ -519,15 +563,15 @@ export function gainRelic(run: RunState, id: string): void {
     run.maxHp += HEARTY_STEW_MAX_HP;
     run.hp += HEARTY_STEW_MAX_HP;
   }
-  if (id === 'beltPouch' && run.potions.length < potionCapacity(run.relics)) {
+  if (id === 'beltPouch' && run.potions.length < beltSize(run)) {
     run.potions.push(withRng(run, (rng) => rng.pick(potionPool(run.act))));
   }
   if (id === 'goldenScale' && run.shop) {
     const shop = run.shop;
     for (const item of [...shop.cards, ...shop.relics, ...shop.potions, ...shop.sky]) {
-      if (!item.sold) item.price = shopPrice(run, item.price);
+      if (!item.sold) item.price = discounted(item.price);
     }
-    shop.removalPrice = shopPrice(run, shop.removalPrice);
+    shop.removalPrice = discounted(shop.removalPrice);
   }
 }
 

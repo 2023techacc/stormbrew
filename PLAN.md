@@ -135,6 +135,8 @@ so the next change always changes something.
   Water and Water + Fire both make Steam. (A small number of rare, clearly
   marked exceptions could be added much later, but only if the base system
   feels too simple.)
+- Brews and potions heal at most **8 HP in a fight** (the recipe book shows how
+  much is left), so dragging a fight out doesn't pay (§12.10).
 - Contents that match no recipe produce **Sludge**: gain 2 Block. (Friendly for
   now; a harsher version can come with difficulty levels.)
 
@@ -232,7 +234,7 @@ every recipe adds two distilled cards (a Flask and an Essence, §11), 109 in all
   *Catch the Sky* (add the weather's element, draw 1), *Fan the Flames*
   (4 Burn, add 🌬️).
 - **Brewing**: *Stir*, *Double Boil*, *Simmer* (5 Block, brew), *Catalyst*
-  (the next brew works twice), *Boil Over* (empty the cauldron: 4 damage per
+  (the next brew works twice), *Boil Over* (empty the cauldron: 8 damage per
   element), *Bottle It*, *Whisk* (brew, draw 2).
 - **Weather**: *Summon Rain*, *Clear Skies*, *Kindle*, *Call Lightning*,
   *First Frost*, *Cloudburst* (Rain, 7 to ALL), *Shift Winds*, *Hold the Sky*,
@@ -254,30 +256,30 @@ numbers come from the balance passes (§12). Acts 2 and 3 are in §5.6.
 
 | Enemy | HP | What it does |
 |-------|----|--------------|
-| **Cinder Imp** | 46 | Fire attacks; Weathered (Heatwave) |
-| **Storm Caller** | 44 | Calls Storm, shuffles two Storms into your sky; Weathered (Storm) |
-| **Drizzle Slime** | 30 | Spit makes you Weak; Sheltered. Often the second enemy in a fight |
-| **Mire Witch** | 40 | Brews Fireball, then Tonic, in its own cauldron |
-| **Sky Hawk** | 34 | Hunter: its Dive hits 7 harder while you're Out |
-| **Bog Toad** | 44 | Calls Rain, steals your newest element, brews Mud; belly-flops harder in Rain |
-| **Rainmaker** | 40 | Shuffles a Monsoon into your sky; shields itself in Rain |
-| **Frost Golem** | 64 | Heavy Slams; brews Permafrost for itself, then Ice Lance at you |
-| **Snow Wolf** | 50 | Attuned: pounces 6 harder in Snow |
-| **Spark Wisp** | 24 | Comes in pairs; brews Ball Lightning; Weathered (Storm) |
+| **Cinder Imp** | 37 | Fire attacks; Weathered (Heatwave) |
+| **Storm Caller** | 35 | Calls Storm, shuffles two Storms into your sky; Weathered (Storm) |
+| **Drizzle Slime** | 24 | Spit makes you Weak; Sheltered. Often the second enemy in a fight |
+| **Mire Witch** | 32 | Brews Fireball, then Tonic, in its own cauldron |
+| **Sky Hawk** | 27 | Hunter: its Dive hits 7 harder while you're Out |
+| **Bog Toad** | 35 | Calls Rain, steals your newest element, brews Mud; belly-flops harder in Rain |
+| **Rainmaker** | 32 | Shuffles a Monsoon into your sky; shields itself in Rain |
+| **Frost Golem** | 51 | Heavy Slams; brews Permafrost for itself, then Ice Lance at you |
+| **Snow Wolf** | 40 | Attuned: pounces 6 harder in Snow |
+| **Spark Wisp** | 19 | Comes in pairs; brews Ball Lightning; Weathered (Storm) |
 
 The first three floors use one easy enemy (or two slimes); later floors use the
 Golem, the Wolf, or a pair.
 
 **Elites** each test one part of the game, and give a relic:
-- **Storm Roc** (100 HP), *exposure*: calls Storm, dives for 26 at a player out
+- **Storm Roc** (80 HP), *exposure*: calls Storm, dives for 26 at a player out
   in the open (16 under cover), and adds two Squalls to your sky.
-- **Cauldron Crone** (95 HP), *brewing*: a three-slot cauldron that brews Heat
+- **Cauldron Crone** (76 HP), *brewing*: a three-slot cauldron that brews Heat
   Haze (Heatwave, fire at you) and Downpour (Rain, heals itself), and a Snatch
   that steals from your cauldron. *Pilfer* and *Curdle* are made for her.
-- **Cinder Drake** (100 HP), *the sky*: calls a Heatwave, adds a Heat Dome to
+- **Cinder Drake** (80 HP), *the sky*: calls a Heatwave, adds a Heat Dome to
   your sky, and breathes fire that is strongest in a Heatwave.
 
-**Boss: the Eye of the Storm** (150 HP): changes the weather every round in a
+**Boss: the Eye of the Storm** (120 HP): changes the weather every round in a
 fixed cycle (Rain, Storm, Heatwave, Snow). Below half HP its moves hit harder
 and two of them steal your newest element into its own cauldron, which it
 brews against you.
@@ -292,7 +294,7 @@ Strength over a fight.
 - **Barometer**: the forecast shows the next two weathers.
 - **Weathervane**: whenever the weather changes, gain 3 Block.
 - **Wind Chime**: whenever the weather changes, draw a card.
-- **Iron Cauldron**: the cauldron has 4 slots.
+- **Iron Cauldron**: the cauldron has 4 slots, and every brew gives 2 Block.
 - **Rain Barrel**: in Rain, gain 1 extra energy each turn.
 - **Snow Globe**: in Snow, gain 3 Block at the start of your turn.
 - **Lightning Rod**: Storm lightning never hits you.
@@ -360,42 +362,44 @@ yours crack, so changing the weather matters.
 
 | Enemy | HP | What it does |
 |-------|----|--------------|
-| **Ice Bat** | 26 | Comes in pairs; Swoop hits twice, harder while you're Out; Weathered (Snow) |
-| **Frost Mammoth** | 72 | Calls Snow; Trample shatters your Block |
-| **Sleet Sprite** | 44 | Brews Ice Lance at you every other turn |
-| **Thunder Ram** | 72 | Charges harder in Storm; Weathered (Storm) |
-| **Storm Eel** | 58 | Two-hit Jolts, adds a Storm to your sky, discharges harder in Storm |
+| **Ice Bat** | 20 | Comes in pairs; Swoop hits twice, harder while you're Out; Weathered (Snow) |
+| **Frost Mammoth** | 54 | Calls Snow; Trample shatters your Block |
+| **Sleet Sprite** | 33 | Brews Ice Lance at you every other turn |
+| **Thunder Ram** | 54 | Charges harder in Storm; Weathered (Storm) |
+| **Storm Eel** | 44 | Two-hit Jolts, adds a Storm to your sky, discharges harder in Storm |
 
-Elites: **Glacier Titan** (140 HP: walls itself in Snow, shattering Crush),
-**Rime Witch** (120 HP: a three-slot cauldron of Blizzard, Ice Lance and
-Permafrost, steals, shattering Ice Shards), **Thunder Owl** (165 HP: a Storm
-hunter with a three-hit flurry). Boss: the **Frost Wyrm** (210 HP): Snow is its
+Elites: **Glacier Titan** (105 HP: walls itself in Snow, shattering Crush),
+**Rime Witch** (90 HP: a three-slot cauldron of Blizzard, Ice Lance and
+Permafrost, steals, shattering Ice Shards), **Thunder Owl** (124 HP: a Storm
+hunter with a three-hit flurry). Boss: the **Frost Wyrm** (158 HP): Snow is its
 fortress; it shatters, hibernates to heal, and turns savage below half HP.
 
 **Act 3: the Sky Citadel** (heat, lightning, many-hit attacks).
 
 | Enemy | HP | What it does |
 |-------|----|--------------|
-| **Lava Lizard** | 76 | Burns you, basks in a Heatwave; Weathered (Heatwave) |
-| **Storm Elemental** | 90 | Three-hit Whirl, adds two Squalls to your sky, lashes harder in Storm |
-| **Brass Automaton** | 100 | Heavy Pistons and Plating; brews Plasma Bolt at you |
-| **Ember Wraith** | 60 | Weak and Burn; Sheltered (a ghost: the weather passes through it) |
-| **Cloud Shark** | 80 | Hunter: strikes from above while you're Out; three-hit Frenzy |
+| **Lava Lizard** | 53 | Burns you, basks in a Heatwave; Weathered (Heatwave) |
+| **Storm Elemental** | 63 | Three-hit Whirl, adds two Squalls to your sky, lashes harder in Storm |
+| **Brass Automaton** | 70 | Heavy Pistons and Plating; brews Plasma Bolt at you |
+| **Ember Wraith** | 42 | Weak and Burn; Sheltered (a ghost: the weather passes through it) |
+| **Cloud Shark** | 56 | Hunter: strikes from above while you're Out; three-hit Frenzy |
 
-Elites: **Magma Colossus** (215 HP: Heatwave, Heat Domes, lava), **Tempest
-Djinn** (200 HP: Storm and three-hit gusts), **Grand Alchemist** (190 HP:
+Elites: **Magma Colossus** (150 HP: Heatwave, Heat Domes, lava), **Tempest
+Djinn** (140 HP: Storm and three-hit gusts), **Grand Alchemist** (133 HP:
 brews Thunderhead and Heat Haze, steals, heals itself). Final boss: the
-**Heart of the Storm** (280 HP): Weathered to Storm, Heatwave and Snow; a
+**Heart of the Storm** (196 HP): Weathered to Storm, Heatwave and Snow; a
 four-hit lightning barrage, its own cauldron, and a harder second half.
 
 **Boss relics** (one of three after the Act 1 and Act 2 bosses; the energy ones
 have a catch):
 - **Storm Vow**: +1 energy each turn; you can never take cover.
-- **Sky Anchor**: +1 energy each turn; the weather no longer changes on its own.
-- **Philosopher's Stone**: +1 energy each turn; the cauldron has 1 slot less.
-- **Grand Grimoire**: whenever you brew, draw a card.
+- **Sky Anchor**: +1 energy every other turn; the weather no longer changes on
+  its own.
+- **Philosopher's Stone**: +1 energy each turn; draw 1 card less each turn.
+- **Grand Grimoire**: whenever you brew, draw a card and gain 1 Block.
 - **Bottomless Flask**: carry 2 more potions; start each fight with a random potion.
-- **Thunder Drum**: Storm lightning never hits you, and strikes twice each round.
+- **Thunder Drum**: fights start in a Storm; in a Storm, +1 energy each turn and
+  lightning only hits enemies.
 
 Part 2 of Milestone 10 added rare cards, relics, recipes, potions and events
 (§5.7).
@@ -410,7 +414,7 @@ Part 2 of Milestone 10 added rare cards, relics, recipes, potions and events
 - **Lasting cards.** Three rares are *Lasting*: once played they leave the
   fight, and their effect stays until it ends. They show as small badges next
   to your name in the fight (tap one to read it), and more copies stack.
-  - **Conductor** (1 energy): whenever the weather changes, 5 damage to ALL
+  - **Conductor** (1 energy): whenever the weather changes, 8 damage to ALL
     enemies.
   - **Steady Hands** (1): every brew also gives 4 Block.
   - **Sky Harvest** (1): out in the open, you catch the weather's element
@@ -439,6 +443,54 @@ Part 2 of Milestone 10 added rare cards, relics, recipes, potions and events
 | Relics | 23, plus 6 boss relics and the starting relic |
 | Events | 11 (6 to 10 in each act) |
 | Enemies | 20 normal enemies, 9 elites and 3 bosses over three acts |
+
+### 5.8 Weather levels and records (Milestone 10, part 3)
+
+A reason to climb again after winning: four **ladders** of harder rules, one
+for each weather. Each has its own level, and a run can use **any mix** (Storm
+3 with Snow 1). A level keeps the rules below it on its ladder and adds one.
+The rules are in `src/data/levels.ts`:
+
+| Level | ⛈️ Storm: enemies, recovery | 🌧️ Rain: supplies | ☀️ Heatwave: your body | 🌨️ Snow: your cards |
+|---|---|---|---|---|
+| 1 | Elites +15% HP | Fights give 25% less gold | 5 less max HP | Enemies start with 5 Block |
+| 2 | Start with 30 less gold | Potions drop 50% less often | A Heatwave gives you 1 more Burn each turn | Rare cards 50% less often in rewards |
+| 3 | Normal enemies +10% HP | When the sky or an enemy brings Rain, lose your 2 oldest elements | In the open in a Heatwave, cards and brews give 2 less Block | In Snow, play at most 4 cards a turn |
+| 4 | Resting heals 25%, not 30% | Rain puts out all Burn on enemies | Start fights with 1 Burn | Draw 1 card fewer on turn 1 |
+| 5 | Shops charge 20% more | In Rain, enemies recover 2 HP each turn | 1 less energy on turn 1 | 1 card fewer in card rewards |
+| 6 | Bosses +10% HP | Shops sell 1 relic fewer | Heatwaves don't burn enemies | When Snow starts, enemies gain 6 Block |
+| 7 | From Act 2, enemy hits deal 1 more | No potions in Rain | In the open in a Heatwave, your Burn doesn't wear off | 1 Slush card (which does nothing) joins every fight |
+| 8 | Recover only 70% of your missing HP between acts | End a turn in the open in Rain and your oldest element washes away | From Act 2, each brew in a Heatwave gives you 1 Burn | From Act 2, enemies gain 1 Block each turn |
+| 9 | Heal at most 5 HP in a fight, not 8 | Carry 1 potion fewer | Your Burn costs 1 more HP each turn | Start with 1 more Strike |
+| 10 | Each elite or boss attack costs at least 1 HP, even when blocked | On a turn that starts with new weather, catch no element | Each turn in the open in a Heatwave gives you 1 Weak | Each turn in the open in Snow, draw 1 card fewer |
+
+- **No clashes**: every rule changes its own number, so no rule replaces or
+  multiplies another, whatever the mix.
+- **The top levels** (6–10) are for strong play. The ones that wear you down
+  the most wait for Act 2 (Heatwave 8, Snow 8) or for elites and bosses
+  (Storm 10), so a mix isn't lost in the first act.
+- **Always an answer**: a rule about a weather can be avoided by taking cover
+  (Rain 8, Heatwave 3, 7 and 10, Snow 10) or by planning around it, not only
+  endured.
+- **Slush** costs 1 and does nothing, but playing it takes it out of the fight. It is only in the fight, never in the
+  run's deck.
+- **No dodging**: from level 3 of a weather, the last card of that weather
+  can't leave your sky deck, at rest sites or in events. Below that, clearing
+  it from your sky is a fair answer.
+- **Rain you bring yourself** doesn't wash out the cauldron (Rain 3), and the
+  forecast shows the sky's rain coming, so you can brew first.
+- **In fights** the weather's text includes the rules that change it ("At most
+  4 cards a turn"), and 📋 next to your name lists every rule.
+- **Unlocking**: the first win opens level 1 on every ladder. After that,
+  winning on a ladder's highest open level opens its next; one win can open
+  levels on several ladders.
+- **New run** starts right away until the first win; after that it asks for
+  levels and suggests the last run's. On the map, tapping the levels lists the
+  rules in force.
+- **Records** (from the title screen): runs, wins, the highest level won on
+  each ladder, the highest floor, fights won and the latest 8 runs. Abandoned
+  runs aren't counted. Records start with this version, so earlier wins don't
+  open a level.
 
 ### MVP content targets (reached in Milestone 8)
 
@@ -647,7 +699,7 @@ Important choices:
 | 7 | **Identity** (A–D done, see §11) | The features that make Stormbrew play differently from *Slay the Spire*: Exposure, enemy cauldrons, the Sky Deck, Distilling |
 | 8 | **MVP content & balance** ✅ | MVP content targets reached (§5), events, a balance pass with a computer player and `WEATHER_INTERVAL` tested (§12). Playtesting on real phones is still to do |
 | 9 | **Polish** (in progress) | Languages (English, Korean, Japanese, Simplified Chinese and Spanish) ✅. Round 1 ✅: animations, sound, vibration feedback, weather particles, app icon and splash screen (§6.5). Round 2 ✅: every screen fits the phone without scrolling (§6.2), fewer vibrations. Round 3 ✅: more motion (health bars, turns, defeated enemies, results, run screens; §6.5). Later: new enemy and card art (§6.3). Next rounds follow feedback from playing on a phone |
-| 10 | **Expansion** (in progress) | Acts 2–3 with their own enemies, elites and bosses, and boss relics ✅ (§5.6). Rare and Lasting cards, relics, recipes, potions by act and events ✅ (§5.7). Later: Fog/Gale/Eclipse, a second character, ascension levels, iOS/desktop builds |
+| 10 | **Expansion** (in progress) | Acts 2–3 with their own enemies, elites and bosses, and boss relics ✅ (§5.6). Rare and Lasting cards, relics, recipes, potions by act and events ✅ (§5.7). Weather levels and records ✅ (§5.8). Later: Fog/Gale/Eclipse, a second character, iOS/desktop builds |
 
 Milestones 1–3 prove the game's core idea. If combat with weather and brewing
 is fun in a single fight on a phone, the rest is adding content.
@@ -668,7 +720,7 @@ is fun in a single fight on a phone, the rest is adding content.
 | Identity | Built A (Exposure), B (enemy cauldrons), C (Sky Deck), D (Distilling: up to 2 of 3 rewards, repeats at 25%) |
 | Sludge | Friendly: a failed brew gives 2 Block |
 | Act 1 structure | 10-floor branching map (4 lanes, paths never cross): fights, elites, events, rest sites, shops, then the boss. HP carries over (no free heal); rest sites heal 30%, Infuse or chart the sky |
-| Difficulty | A strong computer player wins about 60% of runs and random play never wins (§12). Healing brews are small (Tonic heals 2, Thaw 3, Downpour 3) so fights can't be dragged out to heal |
+| Difficulty | A strong computer player wins about 60% of runs and random play never wins (§12). Healing brews are small (Tonic heals 2, Thaw 3, Downpour 3) and capped at 8 HP a fight, so fights can't be dragged out to heal |
 | Rewards | Fights: 12–18 gold + pick 1 of 3 cards; elites: 28–35 gold + a relic + a card. Now and then a card is rare, more often after elites and in later acts; after an act's boss all three are (§5.7). Start with 50 gold |
 | Shops | 2 common cards (40–55 gold) and 1 rare (70–85), 2 relics (110–140), a potion, a weather card and one card removal (60) per visit |
 | Crowded hands | Cards keep their size and overlap instead of shrinking |
@@ -968,3 +1020,249 @@ the Storm) of the time. The Conductor and Sunbreak are the rares the
 heuristic player takes most; Hoarfrost and Avalanche the least, since it
 doesn't plan around Snow and Block. How strong the Lasting cards feel is a
 question for playtesting.
+
+### 12.7 Weather levels (Milestone 10, part 3)
+
+The heuristic player's wins with one ladder raised (Storm: 600 runs each,
+about ±4 points; the others 300 runs, about ±5; Rain 5 600 runs). Heatwave 4
+was measured before its level 3 rule changed:
+
+| Level | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|---|
+| Storm | 33% | – | 28% | 24% | 18% | 16% | 14% | 8% | 4% |
+| Rain | 33% | – | – | 26% | – | 21% | | | |
+| Heatwave | 33% | – | – | 25% | 21% | 12% | | | |
+| Snow | 33% | – | – | 27% | 21% | 15% | | | |
+
+All four at level 1: 25%. All four at their highest: 1 of 300, a challenge for people who plan better than the heuristic
+player does.
+
+What the tuning changed:
+- Storm 7 first added its damage in every act. That dropped it from 14% to 5%
+  in one step, so it starts in Act 2.
+- Heatwave 4 started fights with 2 Burn, which dropped it from 26% to 8%; 1
+  Burn is enough.
+- Rain 3 let enemies recover 2 HP a turn, which dropped it from 33% to 17%;
+  that is now Rain 5. Rain 5 gave enemies Block each turn, which felt like the
+  same rule twice; the small cauldron replaced it, as the milder Rain 3.
+- Heatwave 3 took away a boss relic choice, which had nothing to do with heat;
+  now it halves healing.
+
+`STORM=3 SNOW=1 npm run balance` plays any mix (also `RAIN`, `HEATWAVE`).
+
+### 12.8 A stronger computer player
+
+The heuristic player picks one card at a time and looks to the end of the
+round. The **expert** (`tests/helpers/expertplay.ts`) is for finding out what
+skill can overcome:
+- It only uses what a person can see. It imagines four versions of what is
+  hidden (the order of the draw pile, the sky after the forecast, where
+  lightning strikes) and picks what is best on average. A test shows that the
+  real hidden order can't change its choices.
+- It searches whole turns for combinations of cards, then plays its best three
+  first moves one more turn ahead.
+- Its idea of a good position was tuned on 400–600 fights that every version
+  played: an enemy's HP is worth half as much as the heuristic player thought,
+  and a win is worth no more than the HP left after it. HP lost per fight went
+  from 12.9 to 6.5.
+- Outside fights (cards, shops, paths) it still decides like the heuristic
+  player.
+
+| Runs won | Heuristic | Expert |
+|---|---|---|
+| No levels | 33% | 82% (200 runs, ±5) |
+| Storm 8 | 4% | 55% |
+| Rain 5 | 21% | 73% |
+| Heatwave 5 | 12% | 80% |
+| Snow 5 | 15% | 78% |
+| All at their highest | 1 of 300 | 16% |
+
+(The expert's level rows are 96 runs each, about ±9 points, on seeds where it
+won 77% without levels.)
+
+What it says about the levels: every one can be beaten by playing well, even
+all together. Rain, Heatwave and Snow alone hardly slow the expert down, so
+they are hard for average play but not for strong play; only Storm 8 is hard
+for both.
+
+`PLAYER=expert npm run balance` plays with it, at about 4 seconds a run (the
+heuristic player takes 0.04, now that copying a fight is much faster).
+
+### 12.9 Choosing cards, shops and paths
+
+The **planned** player (`tests/helpers/plannedRun.ts`) also decides everything
+outside fights well. Whether a run was won says little about one card, so it
+learned from single fights instead:
+- A small neural network guesses what a fight will cost (HP lost, and the
+  chance of losing) from the deck, relics, potions, sky, weather levels,
+  enemies and HP. It was trained on 57,000 fights: about 60% with made-up decks,
+  the rest with decks an earlier version of it had built, changed a little at
+  random. On
+  fights it hadn't seen, it explains 74% of the differences in cost.
+- A card, relic, infusion, removal or weather card is worth what it saves in
+  the fights still to come. Skipping a card is a choice like any other.
+- Paths are searched to the act's boss, weighing what each place gives against
+  the danger of dying on the way.
+
+| Runs won | Heuristic | Expert in fights | Planned |
+|---|---|---|---|
+| No levels | 33% | 79% | 97% |
+| Storm 8 | 4% | 55% | 95% |
+| Rain 5 | 21% | 73% | 95% |
+| Heatwave 5 | 12% | 80% | 96% |
+| Snow 5 | 15% | 78% | 98% |
+| All at their highest | 1 of 300 | 18% | 70% |
+
+(Planned: 200 runs a row, about ±3 points, ±6 in the last row, on seeds not
+used for tuning. The expert's no-level and all-highest rows are on the same
+seeds; its other rows are from 12.8.)
+
+What it says about the game:
+- Choosing the deck matters as much as playing it: the heuristic player with
+  these choices wins 81% without levels.
+- Smaller decks win: it skips about 38% of card rewards and ends with 23 cards,
+  not 30.
+- One ladder at its highest is easy for this player. Harder levels have room.
+- It almost always takes Philosopher's Stone (97% of offers) and hardly ever
+  Thunder Drum (2%) or Bottomless Flask (10%).
+- It likes the flasks and essences of Thaw, Downpour and Tonic most, and never
+  took many ordinary cards (Pilfer, Whisk, Forked Lightning, Hoarfrost, ...).
+  Part of that can be the fight player not using a card well, so check before
+  changing one.
+
+`PLAYER=planned npm run balance` plays with it, at about 2 seconds a run. The
+model has to be trained again when content or balance changes
+(`tests/training/README.md`, about half an hour).
+
+### 12.10 A balance pass with the planned player
+
+`tests/training/measureContent.ts` plays the same fights with and without a
+card (two copies) or boss relic, and compares the HP lost. That doesn't depend
+on what the fight model believes. What it found, over 2,496 fights:
+- **Healing had no limit in a fight.** The planned player came out of fights
+  with 4 HP *more* on average, so ending a fight sooner was bad: most attacks
+  were worse than a card that does nothing. Two copies of Deluge (💧💧, a Tonic)
+  saved 6.3 HP a fight.
+- **The Philosopher's Stone had no real price.** A bigger cauldron collects
+  elements you don't want, so one slot less hardly hurt.
+
+What changed:
+- Brews and potions heal at most 8 HP a fight.
+- Enemies have less HP: Act 1 ×0.8, Act 2 ×0.75, Act 3 ×0.7. Fights are shorter
+  and attacks count for more.
+- Most attack cards deal more (Ember Bolt 8 → 12, Lightning Storm 10 → 18, ...).
+  Kindle also deals 5; Double Boil and Scatter Clouds also draw a card; Catalyst
+  costs 0; Boil Over deals 8 per element; Conductor deals 8.
+- Boss relics: see §5.6. The Iron Cauldron also gives 2 Block a brew.
+
+| HP saved per fight | Before | After |
+|---|---|---|
+| Cards, best and worst (without Bottle It) | +6.3 to −5.8 | +1.9 to −1.9 |
+| Philosopher's Stone | 8.8 | 1.5 |
+| Sky Anchor | 9.4 | 3.0 |
+| Storm Vow | 5.1 | 2.6 |
+| Grand Grimoire | 1.8 | 2.6 |
+| Thunder Drum | −1.3 | 2.8 |
+| Bottomless Flask | (not comparable) | 3.8 |
+
+(About ±0.5. Potions made in a fight counted as a cost before and count for
+4 HP if kept now, so Bottle It and the Bottomless Flask can't be compared.)
+
+| Runs won | Heuristic (1,000 runs) | Planned (200 runs) |
+|---|---|---|
+| No levels | 31% (was 33%) | 99% (was 97%) |
+| Storm 8 | 2% | 98% |
+| Rain 5 | 23% | 98% |
+| Heatwave 5 | 10% | 99% |
+| Snow 5 | 17% | 98% |
+| All at their highest | – | 70% (was 70%) |
+
+The model was trained again for these rules. With every level at its highest it
+won 70%, and the old model 76% on the same seeds: too close to tell apart.
+
+Still open: attacks are a little worse than Block, mostly in Act 1; and strong
+play wins nearly always unless the ladders are combined, so they need harder
+levels.
+
+### 12.11 Ten levels for every weather, and fairer rules
+
+Every ladder now goes to 10. Some of these rules changed again in 12.12; §5.8
+has the current ones.
+
+| Runs won | Heuristic (1,000 runs) | Planned (200 runs) |
+|---|---|---|
+| No levels | 30% | 100% |
+| Storm 10 | 2% | 96% |
+| Rain 10 | 14% | 99% |
+| Heatwave 10 | 5% | 96% |
+| Snow 10 | 5% | 96% |
+| All at 5 | – | 90% |
+| All at 8 | – | 37% |
+| All at 9 | – | 9% |
+| All at 10 | – | 1.5% (3 of 200) |
+
+(Planned: ±3 points for one ladder, ±7 for the mixes, on seeds not used for
+tuning.)
+
+**What was unfair.** The first version of levels 6–10 was measured rule by rule:
+the same 1,993 fights with and without each fight rule, and 1,000 runs of the
+heuristic player with only that rule. Changed since:
+
+| Rule | What was wrong | Now |
+|---|---|---|
+| Storm 10, damage through Block | The worst by far: 4.1 HP a fight, 7.3 against bosses, since each hit of a multi-hit attack counted | Once per attack |
+| Rain 8, elements wash away | In every weather, so nothing to do about it; average play fell from 30% to 17% with this rule alone | Only in the open in Rain |
+| Snow 7, Slush | 2 dead cards that kept coming back: 30% to 20%, and 1 fight in 9 cost 10 HP more | 1 card, gone once played |
+| Heatwave 7, Burn that stays | Burn stuck to you even under cover (it cost little) | Only in the open |
+| Heatwave 8, exhaustion | 5 HP a boss fight | 1 HP a turn, not 2 |
+
+- Starting fights in Rain was tried for Rain 10 and *helped* the player (28% to
+  36% for the heuristic one, from Act 1): the free 💧 is worth more than what
+  the rain costs. Catching nothing as the weather changes took its place.
+- Longer Rain, Heatwaves and Snow cost nothing on their own (under 0.1 HP a
+  fight). They only matter with the other rules of their ladder.
+- Alone, a ladder is still easy for strong play: the top levels are for mixes.
+- The model was trained again on 61,000 fights with these rules.
+
+### 12.12 Rules that did nothing
+
+Eight rules cost nobody anything, alone or with the rest of their ladder, and
+Heatwave 8 had little to do with heat. New ones took their places:
+
+| Level | Was | Now | Heuristic player, only this rule (30% with none) |
+|---|---|---|---|
+| Rain 3 | Cauldron 1 smaller in Rain | Rain you didn't bring washes out 2 elements | 29% |
+| Rain 4 | 1 card fewer in shops | Rain puts out Burn on enemies | 28% |
+| Rain 7 | Rain 1 turn longer | No potions in Rain | 31% |
+| Heatwave 3 | Healing halved in a Heatwave | 2 less Block in the open | 27% |
+| Heatwave 6 | Heatwaves 1 turn longer | Heatwaves don't burn enemies | 29% |
+| Heatwave 7 | Burn of 3 or less stays | All Burn stays (in the open) | 29% |
+| Heatwave 8 | 1 HP a turn from turn 8 | Each brew in a Heatwave gives 1 Burn | 26% |
+| Snow 3 | Keep at most 15 Block | At most 4 cards a turn in Snow | 30% |
+| Snow 6 | Snow 1 turn longer | Enemies gain 6 Block when Snow starts | 28% |
+
+(±2 points, so single rows can't be told apart from 30%; whole ladders can.)
+They change how a weather is played, and most can be planned around, so some
+still cost little: Rain 7, Snow 3 and Heatwave 6 most of all.
+
+To keep mixes from getting harder, some harsh rules are milder: Storm 4 (rest
+heals 25%, was 20%), Storm 8 (70% of missing HP between acts, was 50%), Storm 9
+(5 HP of healing, was 4) and Snow 8 (1 Block a turn, was 2).
+
+| Runs won | Heuristic (1,000 runs) | Planned (200 runs) |
+|---|---|---|
+| No levels | 30% | 100% |
+| Storm 10 | 4% (was 2%) | 99% (was 96%) |
+| Rain 10 | 10% (was 14%) | 94% (was 99%) |
+| Heatwave 10 | 5% | 92% (was 96%) |
+| Snow 10 | 4% (was 5%) | 95% (was 96%) |
+| All at 5 | – | 88% (was 90%) |
+| All at 8 | – | 26% (was 37%) |
+| All at 9 | – | 15% (was 9%) |
+| All at 10 | – | 2.5% (was 1.5%) |
+
+(Planned: ±4 points for one ladder, ±6 for the mixes; new seeds.) At most 3
+cards a turn in Snow was tried and made mixes much harder (all at 8: 31% to
+19%). The model was trained again on 52,000 fights with these rules.
+
+Still open: attacks are a little worse than Block, mostly in Act 1.

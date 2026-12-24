@@ -4,10 +4,8 @@ import { RECIPES } from '../data/recipes';
 import { SKY_POOL } from '../data/sky';
 import { listOf, t } from '../i18n';
 import { cardName, elementName, recipeName, relicName, skyName } from '../i18n/content';
-import { potionCapacity } from './combat';
 import { isKnown, type Grimoire } from './grimoire';
 import {
-  MIN_SKY,
   addCardToDeck,
   canInfuse,
   gainRelic,
@@ -16,8 +14,10 @@ import {
   potionPool,
   randomRelic,
   relicsLeft,
+  skyRemovalBlocked,
   withRng,
   type RunState,
+  beltSize,
 } from './run';
 
 /**
@@ -58,12 +58,15 @@ export function eventOptionBlocked(run: RunState, option: EventOption, grimoire:
     if (o.type === 'gold' && o.amount < 0 && run.gold < -o.amount) return t('err.noGold');
     if (o.type === 'loseHp' && run.hp <= o.amount) return t('err.tooDangerous');
     if (o.type === 'maxHp' && run.maxHp <= -o.amount) return t('err.tooDangerous');
-    if (o.type === 'potion' && run.potions.length >= potionCapacity(run.relics)) return t('err.beltFull');
+    if (o.type === 'potion' && run.potions.length >= beltSize(run)) return t('err.beltFull');
     if (o.type === 'relic' && relicsLeft(run).length === 0) return t('err.allRelics');
     if (o.type === 'learn' && unknownRecipes(grimoire).length === 0) return t('err.allRecipes');
     if (o.type === 'infuse' && !run.deck.some(canInfuse)) return t('err.allInfused');
     if ((o.type === 'swapCard' || o.type === 'removeCard') && run.deck.length <= 1) return t('err.deckSmall');
-    if (o.type === 'removeSky' && run.sky.length <= MIN_SKY) return t('err.minSky', { n: MIN_SKY });
+    if (o.type === 'removeSky') {
+      const reasons = run.sky.map((_, i) => skyRemovalBlocked(run, i));
+      if (reasons.every((reason) => reason !== null)) return reasons[0] ?? t('err.noWeather');
+    }
   }
   return null;
 }
@@ -192,6 +195,8 @@ export function pickEventSky(run: RunState, index: number, grimoire: Grimoire): 
   const pick = pendingPick(run);
   const id = eventSkyOptions(run)[index];
   if (!pick || id === undefined) return { ok: false, reason: t('err.nothingToPick') };
+  const blocked = pick.type === 'removeSky' ? skyRemovalBlocked(run, index) : null;
+  if (blocked) return { ok: false, reason: blocked };
   const paid = payForPending(run, grimoire);
   const name = skyName(id);
   if (pick.type === 'removeSky') run.sky.splice(index, 1);
@@ -241,7 +246,7 @@ function applyOutcomes(run: RunState, outcomes: readonly EventOutcome[], grimoir
         break;
       }
       case 'potion': {
-        if (run.potions.length >= potionCapacity(run.relics)) break;
+        if (run.potions.length >= beltSize(run)) break;
         const potion = withRng(run, (rng) => rng.pick(potionPool(run.act)));
         run.potions.push(potion);
         messages.push(t('event.bottled', { name: recipeName(potion) }));

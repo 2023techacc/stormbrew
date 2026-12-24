@@ -70,6 +70,8 @@ export interface CardDef {
   rarity?: 'rare';
   /** Rules text. `{damage}` is replaced with the card's current damage. */
   text: string;
+  /** Leaves the fight when played, instead of going to the discard pile. */
+  once?: true;
 }
 
 export interface RecipeDef {
@@ -168,6 +170,8 @@ export interface EnemyState extends Combatant {
   gatherIndex: number;
   /** Its next brew fails. */
   spoiled: boolean;
+  /** Extra damage on every hit (weather levels). */
+  damageBonus?: number;
 }
 
 export type CombatStatus = 'playing' | 'won' | 'lost';
@@ -186,7 +190,41 @@ export interface WeatherState {
   skyDeck: string[];
 }
 
+/** Weather level rules that work during a fight, with their amounts (see data/levels.ts). */
+export type CombatRules = Partial<
+  Record<
+    | 'healCap'
+    | 'chip'
+    | 'rainSpill'
+    | 'rainDouse'
+    | 'rainHeal'
+    | 'rainPotions'
+    | 'rainWash'
+    | 'potionSlots'
+    | 'lateCatch'
+    | 'heatBurn'
+    | 'heatBlock'
+    | 'startBurn'
+    | 'firstEnergy'
+    | 'heatEnemies'
+    | 'burnStays'
+    | 'heatBrew'
+    | 'burnDamage'
+    | 'heatWeak'
+    | 'startBlock'
+    | 'snowPlays'
+    | 'firstDraw'
+    | 'snowfall'
+    | 'slush'
+    | 'enemyGuard'
+    | 'snowDraw',
+    number | undefined
+  >
+>;
+
 export interface CombatState {
+  /** Missing in fights saved before weather levels. */
+  rules?: CombatRules;
   player: PlayerState;
   enemies: EnemyState[];
   drawPile: CardInstance[];
@@ -206,6 +244,10 @@ export interface CombatState {
   doubleNext: number;
   /** Recipes brewed this fight, by the player or enemies (no Sludge); they can be distilled afterwards. */
   brewed: string[];
+  /** How much more HP can be healed this fight; not set until something heals. */
+  healingLeft?: number;
+  /** Cards played this turn; a Snow level rule limits them. */
+  played?: number;
   /** Lasting cards played this fight, and how many copies of each. */
   lasting: Partial<Record<LastingId, number>>;
   status: CombatStatus;
@@ -223,6 +265,10 @@ export type CombatEvent =
   | { type: 'weather'; from: WeatherId; to: WeatherId; cause: 'schedule' | 'player' | 'enemy' }
   /** An element went into the cauldron (from a card, or caught from the weather). */
   | { type: 'element'; element: ElementId; fromWeather?: boolean }
+  /** Rain put out an enemy's Burn (a weather level rule). */
+  | { type: 'doused'; index: number }
+  /** An element washed out of the cauldron at the end of the turn (a weather level rule). */
+  | { type: 'washAway'; element: ElementId }
   /** A weather element was lost because the cauldron was full. */
   | { type: 'spill'; element: ElementId }
   | { type: 'exposure'; exposed: boolean }

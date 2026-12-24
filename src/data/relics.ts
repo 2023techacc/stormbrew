@@ -15,7 +15,7 @@ export const RELICS: Record<string, RelicDef> = {
   },
   barometer: { id: 'barometer', name: 'Barometer', text: 'The forecast shows the next two weathers.' },
   weathervane: { id: 'weathervane', name: 'Weathervane', text: 'Whenever the weather changes, gain 3 Block.' },
-  ironCauldron: { id: 'ironCauldron', name: 'Iron Cauldron', text: 'Your cauldron has 4 slots.' },
+  ironCauldron: { id: 'ironCauldron', name: 'Iron Cauldron', text: 'Your cauldron has 4 slots. Whenever you brew, gain 2 Block.' },
   rainBarrel: { id: 'rainBarrel', name: 'Rain Barrel', text: 'In Rain, gain 1 extra energy each turn.' },
   snowGlobe: { id: 'snowGlobe', name: 'Snow Globe', text: 'In Snow, gain 3 Block at the start of your turn.' },
   lightningRod: { id: 'lightningRod', name: 'Lightning Rod', text: 'Storm lightning never hits you.' },
@@ -54,16 +54,16 @@ export const RELICS: Record<string, RelicDef> = {
   skyAnchor: {
     id: 'skyAnchor',
     name: 'Sky Anchor',
-    text: 'Gain 1 extra energy each turn. The weather no longer changes on its own.',
+    text: 'Every other turn, gain 1 extra energy. The weather no longer changes on its own.',
     boss: true,
   },
   philosophersStone: {
     id: 'philosophersStone',
     name: "Philosopher's Stone",
-    text: 'Gain 1 extra energy each turn. Your cauldron has 1 slot less.',
+    text: 'Gain 1 extra energy each turn. Draw 1 card less each turn.',
     boss: true,
   },
-  grandGrimoire: { id: 'grandGrimoire', name: 'Grand Grimoire', text: 'Whenever you brew, draw a card.', boss: true },
+  grandGrimoire: { id: 'grandGrimoire', name: 'Grand Grimoire', text: 'Whenever you brew, draw a card and gain 1 Block.', boss: true },
   bottomlessFlask: {
     id: 'bottomlessFlask',
     name: 'Bottomless Flask',
@@ -73,7 +73,7 @@ export const RELICS: Record<string, RelicDef> = {
   thunderDrum: {
     id: 'thunderDrum',
     name: 'Thunder Drum',
-    text: 'Storm lightning never hits you, and strikes twice each round.',
+    text: 'Fights start in a Storm. In a Storm, gain 1 extra energy each turn, and lightning only hits enemies.',
     boss: true,
   },
 };

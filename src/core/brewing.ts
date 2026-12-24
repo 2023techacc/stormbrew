@@ -29,8 +29,11 @@ export function findRecipe(elements: readonly ElementId[]): RecipeDef | undefine
 export interface BrewResult {
   recipe: RecipeDef;
   /** Indices into the cauldron of the elements used up. */
-  usedSlots: number[];
+  usedSlots: readonly number[];
 }
+
+/** Results by the cauldron's contents: there are few, and the computer players ask thousands of times a fight. */
+const BREWS = new Map<string, Readonly<BrewResult>>();
 
 /**
  * Works out what brewing the cauldron makes right now:
@@ -38,7 +41,14 @@ export interface BrewResult {
  * - Elements the recipe doesn't use stay in the cauldron.
  * - If nothing matches, everything in the cauldron becomes Sludge.
  */
-export function findBrew(cauldron: readonly ElementId[]): BrewResult {
+export function findBrew(cauldron: readonly ElementId[]): Readonly<BrewResult> {
+  const key = cauldron.join();
+  let result = BREWS.get(key);
+  if (!result) BREWS.set(key, (result = workOutBrew(cauldron)));
+  return result;
+}
+
+function workOutBrew(cauldron: readonly ElementId[]): BrewResult {
   for (let size = Math.min(cauldron.length, MAX_RECIPE_SIZE); size >= 2; size--) {
     for (const usedSlots of combinations(cauldron.length, size)) {
       const recipe = findRecipe(usedSlots.map((i) => cauldron[i] as ElementId));

@@ -29,7 +29,7 @@ describe('attuned cards', () => {
     const s = newCombat(['frostbite', 'frostbite']);
     expect(isAttuned('frostbite', 'clear')).toBe(false);
     play(s, 'frostbite', 0);
-    expect(dummy(s).hp).toBe(DUMMY_HP - 6);
+    expect(dummy(s).hp).toBe(DUMMY_HP - 9);
     expect(dummy(s).statuses.weak).toBeUndefined();
     s.weather.current = 'snow';
     expect(isAttuned('frostbite', 'snow')).toBe(true);
@@ -95,11 +95,11 @@ describe('brewing cards', () => {
     expect(s.doubleNext).toBe(0);
   });
 
-  it('Boil Over empties the cauldron for 4 damage per element', () => {
+  it('Boil Over empties the cauldron for 8 damage per element', () => {
     const s = newCombat(['boilOver', 'boilOver']);
     s.cauldron = ['fire', 'water', 'earth'];
     play(s, 'boilOver', 0);
-    expect(dummy(s).hp).toBe(DUMMY_HP - 12);
+    expect(dummy(s).hp).toBe(DUMMY_HP - 24);
     expect(s.cauldron).toEqual([]);
     const second = s.hand.find((c) => c.defId === 'boilOver');
     if (!second) throw new Error('no second Boil Over');
@@ -130,7 +130,7 @@ describe('weather cards', () => {
     const s = newCombat(['cloudburst'], { enemies: ['trainingDummy', 'trainingDummy'] });
     play(s, 'cloudburst');
     expect(s.weather.current).toBe('rain');
-    expect(dummy(s, 0).hp).toBe(DUMMY_HP - 7);
-    expect(dummy(s, 1).hp).toBe(DUMMY_HP - 7);
+    expect(dummy(s, 0).hp).toBe(DUMMY_HP - 12);
+    expect(dummy(s, 1).hp).toBe(DUMMY_HP - 12);
   });
 });

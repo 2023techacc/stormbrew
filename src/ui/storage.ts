@@ -1,4 +1,5 @@
 import { createGrimoire, type Grimoire } from '../core/grimoire';
+import { parseRecords, type Records } from '../core/records';
 import { parseGrimoire, parseRunSave, type RunSave } from '../core/save';
 import { parseSettings, type Settings } from './settings';
 
@@ -9,6 +10,7 @@ import { parseSettings, type Settings } from './settings';
  */
 const RUN_KEY = 'stormbrew.run';
 const GRIMOIRE_KEY = 'stormbrew.grimoire';
+const RECORDS_KEY = 'stormbrew.records';
 const SETTINGS_KEY = 'stormbrew.settings';
 
 function read(key: string): string | null {
@@ -46,6 +48,14 @@ export function loadGrimoire(): Grimoire {
 
 export function saveGrimoire(grimoire: Grimoire): void {
   write(GRIMOIRE_KEY, JSON.stringify(grimoire));
+}
+
+export function loadRecords(): Records {
+  return parseRecords(read(RECORDS_KEY));
+}
+
+export function saveRecords(records: Records): void {
+  write(RECORDS_KEY, JSON.stringify(records));
 }
 
 export function loadSettings(): Settings {

@@ -129,7 +129,7 @@ describe('new common cards', () => {
     const s = newCombat(['hailstones', ...filler()]);
     const events = play(s, 'hailstones', 0);
     expect(events.filter((e) => e.type === 'damage')).toHaveLength(3);
-    expect(enemy(s).hp).toBe(DUMMY_HP - 9);
+    expect(enemy(s).hp).toBe(DUMMY_HP - 12);
   });
 });
 
@@ -213,7 +213,7 @@ describe('rare cards', () => {
     const s = newCombat(['lightningStorm', ...filler()], { enemies: ['trainingDummy', 'trainingDummy'] });
     play(s, 'lightningStorm');
     expect(s.weather.current).toBe('storm');
-    expect([enemy(s, 0).hp, enemy(s, 1).hp]).toEqual([DUMMY_HP - 10, DUMMY_HP - 10]);
+    expect([enemy(s, 0).hp, enemy(s, 1).hp]).toEqual([DUMMY_HP - 18, DUMMY_HP - 18]);
   });
 
   it('Sunbreak clears the sky and gives energy', () => {

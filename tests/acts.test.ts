@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { CAULDRON_SLOTS } from '../src/core/brewing';
 import {
   MAX_POTIONS,
+  GRIMOIRE_BLOCK,
+  HAND_SIZE,
   PLAYER_MAX_ENERGY,
-  THUNDER_DRUM_BOLTS,
   createCombat,
   endTurn,
   playCard,
@@ -159,20 +160,25 @@ describe('boss relics in fights', () => {
     expect(s.player.exposed).toBe(true);
   });
 
-  it('the Sky Anchor gives energy, and the weather never changes on its own', () => {
+  it('the Sky Anchor gives energy every other turn, and the weather never changes on its own', () => {
     const s = newCombat({ relics: ['skyAnchor'], startWeather: 'rain' });
-    expect(s.player.maxEnergy).toBe(PLAYER_MAX_ENERGY + 1);
-    for (let turn = 0; turn < 8; turn++) endTurn(s);
+    expect(s.player.energy).toBe(PLAYER_MAX_ENERGY + 1);
+    endTurn(s);
+    expect(s.player.energy).toBe(PLAYER_MAX_ENERGY);
+    endTurn(s);
+    expect(s.player.energy).toBe(PLAYER_MAX_ENERGY + 1);
+    for (let turn = 0; turn < 6; turn++) endTurn(s);
     expect(s.weather.current).toBe('rain');
   });
 
-  it("the Philosopher's Stone gives energy but shrinks the cauldron", () => {
+  it("the Philosopher's Stone gives energy but you draw a card less", () => {
     const s = newCombat({ relics: ['philosophersStone'] });
     expect(s.player.maxEnergy).toBe(PLAYER_MAX_ENERGY + 1);
-    expect(s.cauldronSlots).toBe(CAULDRON_SLOTS - 1);
+    expect(s.cauldronSlots).toBe(CAULDRON_SLOTS);
+    expect(s.hand).toHaveLength(HAND_SIZE - 1);
   });
 
-  it('the Grand Grimoire draws a card whenever you brew', () => {
+  it('the Grand Grimoire draws a card and gives Block whenever you brew', () => {
     const deck = ['stir', 'strike', 'strike', 'strike', 'strike', 'defend', 'defend', 'defend'];
     const s = newCombat({ deck, relics: ['grandGrimoire'] });
     s.cauldron = ['fire', 'water'];
@@ -183,6 +189,7 @@ describe('boss relics in fights', () => {
     expect(result.ok).toBe(true);
     // Stir left the hand, and the brew drew one: the same number of cards.
     expect(s.hand.length).toBe(before);
+    expect(s.player.block).toBe(GRIMOIRE_BLOCK);
   });
 
   it('the Bottomless Flask carries more potions and brings one to each fight', () => {
@@ -191,11 +198,13 @@ describe('boss relics in fights', () => {
     expect(s.potions).toHaveLength(1);
   });
 
-  it('the Thunder Drum: lightning spares you and strikes the enemies twice', () => {
-    const s = newCombat({ relics: ['thunderDrum'], startWeather: 'storm', enemies: ['trainingDummy'] });
+  it('the Thunder Drum: fights start in a Storm that gives energy and spares you', () => {
+    const s = newCombat({ relics: ['thunderDrum'], enemies: ['trainingDummy'] });
+    expect(s.weather.current).toBe('storm');
+    expect(s.player.energy).toBe(PLAYER_MAX_ENERGY + 1);
     const events = endTurn(s);
     const bolts = events.filter((e) => e.type === 'damage' && e.source === 'lightning');
-    expect(bolts).toHaveLength(THUNDER_DRUM_BOLTS);
+    expect(bolts).toHaveLength(1);
     expect(bolts.every((e) => e.type === 'damage' && e.target.side === 'enemy')).toBe(true);
   });
 });

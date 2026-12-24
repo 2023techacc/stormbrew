@@ -1,13 +1,16 @@
 import './style.css';
+import { suggestedLevels, unlockedLevels } from './core/records';
 import { SANDBOX_ENEMIES, createSandbox } from './core/sandbox';
+import type { RunSave } from './core/save';
+import type { Levels } from './data/levels';
 import { langTag, setLanguage, type Lang } from './i18n';
 import { showCombat } from './ui/combatView';
 import { setVibrationEnabled } from './ui/haptics';
 import { showRun } from './ui/runView';
 import type { Settings } from './ui/settings';
 import { setSoundEnabled, unlockAudio } from './ui/sound';
-import { loadGrimoire, loadRun, loadSettings, saveSettings } from './ui/storage';
-import { showGrimoire, showSettings, showTitle } from './ui/titleView';
+import { loadGrimoire, loadRecords, loadRun, loadSettings, saveSettings } from './ui/storage';
+import { showGrimoire, showRecords, showSettings, showLevelPicker, showTitle } from './ui/titleView';
 import { setEffectsEnabled } from './ui/weatherFx';
 
 const app = document.querySelector<HTMLDivElement>('#app');
@@ -16,6 +19,9 @@ const root: HTMLElement = app;
 
 /** Discovered recipes, kept across runs. Loaded once and updated in place. */
 const grimoire = loadGrimoire();
+
+/** Finished runs and the weather levels they unlocked. Loaded once and updated in place. */
+const records = loadRecords();
 
 const settings = loadSettings();
 applySettings(settings);
@@ -40,10 +46,11 @@ function goToTitle(): void {
   window.scrollTo(0, 0);
   const saved = loadRun();
   showTitle(root, {
-    onContinue: saved ? () => showRun(root, { onExit: goToTitle, grimoire, resume: saved }) : undefined,
-    onNewRun: () => showRun(root, { onExit: goToTitle, grimoire }),
+    onContinue: saved ? () => startRun({ resume: saved }) : undefined,
+    onNewRun: newRun,
     onSandbox: () => startSandbox(0),
     onGrimoire: () => showGrimoire(root, grimoire, goToTitle),
+    onRecords: () => showRecords(root, records, goToTitle),
     onSettings: () =>
       showSettings(root, {
         settings,
@@ -59,6 +66,22 @@ function goToTitle(): void {
         },
         onBack: goToTitle,
       }),
+  });
+}
+
+function startRun(start: { resume?: RunSave; levels?: Levels }): void {
+  showRun(root, { onExit: goToTitle, onNewRun: newRun, grimoire, records, ...start });
+}
+
+/** Starts a new run; after the first win, the player chooses weather levels first. */
+function newRun(): void {
+  window.scrollTo(0, 0);
+  if (!records.best) return startRun({});
+  showLevelPicker(root, {
+    unlocked: unlockedLevels(records),
+    selected: suggestedLevels(records),
+    onStart: (levels) => startRun({ levels }),
+    onBack: goToTitle,
   });
 }
 

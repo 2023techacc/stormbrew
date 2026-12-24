@@ -133,8 +133,8 @@ describe('brewing in combat', () => {
     play(s, 'stir'); // Heat Haze hits ALL enemies, so no target needed
     expect(s.cauldron).toEqual([]);
     expect(s.weather.current).toBe('heatwave');
-    // 4 + 4 from the Gathers, then Heat Haze's 6 fire damage boosted by its own Heatwave to 7.
-    expect(imp(s).hp).toBe(IMP_HP - 4 - 4 - 7);
+    // 5 + 5 from the Gathers, then Heat Haze's 6 fire damage boosted by its own Heatwave to 7.
+    expect(imp(s).hp).toBe(IMP_HP - 5 - 5 - 7);
   });
 
   it('adding to a full cauldron brews it first, then adds the new element', () => {
@@ -184,10 +184,10 @@ describe('brewing in combat', () => {
     play(s, 'gatherEmber', 0);
     play(s, 'gatherStone');
     play(s, 'stir', 0);
-    expect(imp(s).hp).toBe(IMP_HP - 4 - 7);
+    expect(imp(s).hp).toBe(IMP_HP - 5 - 7);
     expect(imp(s).statuses.burn).toBe(3);
     endTurn(s);
-    expect(imp(s).hp).toBe(IMP_HP - 4 - 7 - 3);
+    expect(imp(s).hp).toBe(IMP_HP - 5 - 7 - 3);
     expect(imp(s).statuses.burn).toBe(2);
   });
 

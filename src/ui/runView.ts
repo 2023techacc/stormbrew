@@ -41,10 +41,12 @@ import {
   type EventResult,
 } from '../core/events';
 import type { Grimoire } from '../core/grimoire';
+import { recordRun, type Records } from '../core/records';
 import { makeRunSave, type RunSave } from '../core/save';
 import type { CombatState, ElementId } from '../core/types';
 import { getCard } from '../data/cards';
 import { distilledRecipe } from '../data/distilled';
+import type { Levels } from '../data/levels';
 import { getRecipe } from '../data/recipes';
 import { getSkyCard } from '../data/sky';
 import { t } from '../i18n';
@@ -65,9 +67,10 @@ import {
 } from '../i18n/content';
 import { cardFace, showCombat } from './combatView';
 import { esc, fitCards } from './dom';
+import { levelIcons, renderLevelRules } from './levels';
 import { capture, countTo, flash, fly, type Ghost } from './motion';
 import { playSfx, type Sfx } from './sound';
-import { clearRun, saveGrimoire, saveRun } from './storage';
+import { clearRun, saveGrimoire, saveRecords, saveRun } from './storage';
 import { baseText } from './text';
 import { ELEMENTS, EVENT_ICONS, ICONS, NODE_ICONS, RELIC_ICONS, WEATHERS, nodeIcon } from './theme';
 import { setWeatherFx } from './weatherFx';
@@ -76,6 +79,12 @@ export interface RunViewOptions {
   onExit: () => void;
   /** Recipes known so far; updated (and saved) as new ones are brewed. */
   grimoire: Grimoire;
+  /** Finished runs are added to these (and saved). */
+  records: Records;
+  /** "New run" on the last screen of a finished run. */
+  onNewRun: () => void;
+  /** The weather levels of a new run. */
+  levels?: Levels;
   /** A saved run to continue instead of starting a new one. */
   resume?: RunSave | null;
 }
@@ -85,12 +94,15 @@ export interface RunViewOptions {
  * boss. The run is saved after every action, so it can be continued later.
  */
 export function showRun(root: HTMLElement, options: RunViewOptions): void {
-  const { onExit, grimoire } = options;
-  let run: RunState = options.resume?.run ?? createRun(randomSeed());
+  const { onExit, grimoire, records } = options;
+  const run: RunState = options.resume?.run ?? createRun(randomSeed(), options.levels);
   let screen: RunScreen = options.resume?.screen ?? { name: 'map' };
   let showDeck = false;
   let showSky = false;
+  let showLevels = false;
   let message = '';
+  /** The weather levels this run unlocked by being won. */
+  let unlocked: Partial<Levels> = {};
   /**
    * What the next render does with the scroll position: arriving at the map
    * scrolls to the reachable spots, other new screens start at the top, and
@@ -122,7 +134,7 @@ export function showRun(root: HTMLElement, options: RunViewOptions): void {
     // A new screen fades in; redrawing the same one doesn't.
     const entering = scroll !== 'keep';
     if (screen.name === 'over') {
-      root.innerHTML = renderOver(run);
+      root.innerHTML = renderOver(run, unlocked);
       return;
     }
     const body =
@@ -151,6 +163,7 @@ export function showRun(root: HTMLElement, options: RunViewOptions): void {
         ${body}
         ${showDeck ? renderDeck(run) : ''}
         ${showSky ? renderSky(run) : ''}
+        ${showLevels ? renderLevelRules(run.levels) : ''}
       </main>
     `;
     fitCards(root);
@@ -164,7 +177,7 @@ export function showRun(root: HTMLElement, options: RunViewOptions): void {
   const showFight = (state: CombatState, label: string) => {
     screen = { name: 'combat', label };
     persist(state);
-    showCombat(root, { state, label, grimoire, onFinished: afterFight, onExit, onChange: persist });
+    showCombat(root, { state, label, levels: run.levels, grimoire, onFinished: afterFight, onExit, onChange: persist });
   };
 
   const startNodeFight = (node: MapNode) => {
@@ -199,8 +212,11 @@ export function showRun(root: HTMLElement, options: RunViewOptions): void {
 
   const afterFight = (combat: CombatState) => {
     const rewards = finishFight(run, combat);
-    if (run.status !== 'playing') go({ name: 'over' });
-    else if (rewards.bossRelics?.length) go({ name: 'bossRelic', rewards });
+    if (run.status !== 'playing') {
+      unlocked = recordRun(records, run, Date.now());
+      saveRecords(records);
+      go({ name: 'over' });
+    } else if (rewards.bossRelics?.length) go({ name: 'bossRelic', rewards });
     else go({ name: 'reward', rewards });
   };
 
@@ -220,10 +236,11 @@ export function showRun(root: HTMLElement, options: RunViewOptions): void {
     if (!el) return;
     const d = el.dataset;
 
-    if (d.action === 'deck' || d.action === 'sky' || d.action === 'close' || d.relic || d.potionInfo) playSfx('tap');
+    if (d.action === 'deck' || d.action === 'sky' || d.action === 'levels' || d.action === 'close' || d.relic || d.potionInfo) playSfx('tap');
     if (d.action === 'deck') return ((showDeck = true), render());
     if (d.action === 'sky') return ((showSky = true), render());
-    if (d.action === 'close') return ((showDeck = false), (showSky = false), render());
+    if (d.action === 'levels') return ((showLevels = true), render());
+    if (d.action === 'close') return ((showDeck = false), (showSky = false), (showLevels = false), render());
     if (d.relic) {
       return go(screen, `${RELIC_ICONS[d.relic] ?? ''} ${relicName(d.relic)}${t('common.colon')}${relicText(d.relic)}`);
     }
@@ -231,7 +248,7 @@ export function showRun(root: HTMLElement, options: RunViewOptions): void {
       const text = potionText(d.potionInfo);
       return go(screen, `${ICONS.potion} ${t('run.potionInfo', { name: recipeName(d.potionInfo), text })}`);
     }
-    if (d.action === 'none' || showDeck || showSky) return;
+    if (d.action === 'none' || showDeck || showSky || showLevels) return;
 
     if (screen.name === 'map' && d.node) {
       playSfx('tap');
@@ -364,10 +381,8 @@ export function showRun(root: HTMLElement, options: RunViewOptions): void {
     if (screen.name === 'over') {
       if (d.action) playSfx('tap');
       if (d.action === 'new-run') {
-        run = createRun(randomSeed());
-        showDeck = false;
-        showSky = false;
-        go({ name: 'map' });
+        root.onclick = null;
+        options.onNewRun();
       } else if (d.action === 'title') {
         root.onclick = null;
         onExit();
@@ -439,6 +454,7 @@ function renderHeader(run: RunState): string {
 }
 
 function renderMap(run: RunState): string {
+  const levels = levelIcons(run.levels);
   const nodes = Object.values(run.map.nodes);
   const reachable = new Set(availableNodes(run).map((n) => n.id));
   const visited = new Set(run.visited);
@@ -468,8 +484,10 @@ function renderMap(run: RunState): string {
 
   return `
     <p class="map-title muted small"><strong>${esc(t('map.act', { n: run.act }))} · ${esc(actName(run.act))}</strong>${
-      // How to move, until the first move of the run.
-      run.act === 1 && run.nodeId === null ? ` · ${esc(t('map.hint'))}` : ''
+      levels ? `<button class="levels-button" data-action="levels" aria-label="${esc(t('level.title'))}">${levels}</button>` : ''
+    }${
+      // How to move, until the first move of the run (whoever plays with levels has won before).
+      !levels && run.act === 1 && run.nodeId === null ? ` · ${esc(t('map.hint'))}` : ''
     }</p>
     <section class="map" style="--rows: ${rows}">
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lines.join('')}</svg>
@@ -780,7 +798,8 @@ function renderSky(run: RunState): string {
   `;
 }
 
-function renderOver(run: RunState): string {
+function renderOver(run: RunState, unlocked: Partial<Levels>): string {
+  const opened = levelIcons(unlocked);
   const won = run.status === 'won';
   const floor = runFloor(run);
   return `
@@ -793,6 +812,8 @@ function renderOver(run: RunState): string {
             ? t('over.lostText1', { floor })
             : t('over.lostText', { floor, n: run.fightsWon }),
       )}</p>
+      <p>${levelIcons(run.levels)}</p>
+      ${opened ? `<p class="unlocked">${esc(t('over.unlocked', { levels: opened }))}</p>` : ''}
       <p class="muted small">
         ${esc(t('over.summary', { n: run.deck.length, relics: run.relics.map((id) => RELIC_ICONS[id] ?? '').join(' ') }))}
       </p>
