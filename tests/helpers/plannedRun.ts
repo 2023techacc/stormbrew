@@ -1,4 +1,3 @@
-import { potionCapacity } from '../../src/core/combat';
 import { pendingPick } from '../../src/core/events';
 import type { MapNode } from '../../src/core/map';
 import type { Rng } from '../../src/core/rng';
@@ -22,6 +21,7 @@ import {
   restHealAmount,
   skyRemovalBlocked,
   type RunState,
+  beltSize,
 } from '../../src/core/run';
 import type { ElementId } from '../../src/core/types';
 import { ACTS, LAST_ACT, getAct } from '../../src/data/acts';
@@ -229,7 +229,7 @@ export function plannedPolicy(model: FightModel, options: PlanOptions = PLAN): R
         shop.sky.forEach((item, i) => item.sold || offer(item.price, () => changed(run, { sky: [...run.sky, item.id] }), () => buySky(run, i)));
         shop.potions.forEach((item, i) => {
           // A potion helps once, not in every fight.
-          if (item.sold || run.potions.length >= potionCapacity(run.relics) || item.price > run.gold) return;
+          if (item.sold || run.potions.length >= beltSize(run) || item.price > run.gold) return;
           offers.push({ gain: 5 - item.price * rate, buy: () => buyPotion(run, i) });
         });
         if (!shop.removalUsed && run.deck.length > 5) {

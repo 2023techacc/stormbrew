@@ -604,7 +604,8 @@ export const CARDS: Record<string, CardDef> = {
     kind: 'skill',
     target: 'self',
     effects: [],
-    text: 'Does nothing.',
+    once: true,
+    text: 'Does nothing. Leaves the fight when played.',
   },
 };
 

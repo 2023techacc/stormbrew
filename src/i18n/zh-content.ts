@@ -64,7 +64,7 @@ export const ZH_CONTENT: ContentTable = {
     sunbreak: { name: '破云之光', text: '天气：晴天。获得1点能量。' },
     hoarfrost: { name: '白霜', text: '你的格挡翻倍。' },
     avalanche: { name: '雪崩', text: '造成等同于你格挡值的伤害。' },
-    slush: { name: '雪泥', text: '没有任何效果。' },
+    slush: { name: '雪泥', text: '没有效果。打出后离开本场战斗。' },
   },
 
   // 配方。同样的文字也用于烧瓶牌和药水。

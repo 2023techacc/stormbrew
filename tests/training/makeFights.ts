@@ -1,7 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { BOSS_ID } from '../../src/core/map';
-import { createRun, startFight, type RunState } from '../../src/core/run';
-import { potionCapacity } from '../../src/core/combat';
+import { beltSize, createRun, startFight, type RunState } from '../../src/core/run';
 import { Rng } from '../../src/core/rng';
 import { RARE_POOL, REWARD_POOL } from '../../src/data/cards';
 import { DISTILLED_CARDS } from '../../src/data/distilled';
@@ -56,7 +55,7 @@ function randomRun(rng: Rng): RunState {
   run.relics.push(...rng.shuffle(BOSS_RELIC_POOL).slice(0, act - 1));
   for (let i = rng.int(0, 2); i > 0; i--) run.sky.splice(rng.int(0, run.sky.length - 1), 1);
   for (let i = rng.int(0, 3); i > 0; i--) run.sky.push(rng.pick(SKY_POOL));
-  run.potions = Array.from({ length: rng.int(0, potionCapacity(run.relics)) }, () => rng.pick(POTION_POOL));
+  run.potions = Array.from({ length: rng.int(0, beltSize(run)) }, () => rng.pick(POTION_POOL));
   run.maxHp += rng.int(-1, 3) * 5 + (run.relics.includes('heartyStew') ? 10 : 0);
   run.hp = Math.round(run.maxHp * (0.5 + 0.5 * rng.next()));
   const kind = rng.next();

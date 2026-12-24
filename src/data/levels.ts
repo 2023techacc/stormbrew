@@ -7,6 +7,9 @@
  * The rules that wear you down the most wait for Act 2 (see startFight in
  * core/run.ts) or for elites and bosses, so that ladders can be combined.
  *
+ * A rule about a weather should leave you an answer: taking cover, or waiting
+ * for another weather.
+ *
  * No two rules change the same number, on any ladder, so every mix works: Storm
  * is about the enemies' strength and your recovery, Rain about supplies, the
  * Heatwave about your body, Snow about your cards. A rule's numbers live here
@@ -41,7 +44,7 @@ export const LADDERS = {
     { id: 'actHeal', amount: 50 },
     /** Brews and potions heal at most this much HP in a fight. */
     { id: 'healCap', amount: 4 },
-    /** A hit from an elite or boss costs you at least this much HP, however much Block you have. */
+    /** Each attack from an elite or boss (however many hits) costs you at least this much HP, whatever your Block. */
     { id: 'chip', amount: 1 },
   ],
   rain: [
@@ -59,8 +62,12 @@ export const LADDERS = {
     { id: 'shopRelics', amount: 1 },
     /** Rain lasts this many turns longer. */
     { id: 'rainTurns', amount: 1 },
-    /** From Act 2, this many of your oldest elements wash away at the end of each of your turns, in any weather. */
+    /** Ending a turn in the open in Rain washes away this many of your oldest elements. */
     { id: 'rainWash', amount: 1 },
+    /** You carry this many fewer potions. */
+    { id: 'potionSlots', amount: 1 },
+    /** You catch no element from the sky on a turn that starts with new weather. */
+    { id: 'lateCatch', amount: 1 },
   ],
   heatwave: [
     /** You have this much less max HP. */
@@ -75,10 +82,14 @@ export const LADDERS = {
     { id: 'firstEnergy', amount: 1 },
     /** A Heatwave lasts this many turns longer. */
     { id: 'heatTurns', amount: 1 },
-    /** In a Heatwave, Burn of this much or less doesn't wear off you. */
+    /** In the open in a Heatwave, Burn of this much or less doesn't wear off you. */
     { id: 'burnStays', amount: 3 },
     /** From Act 2, you lose EXHAUSTION HP (core/combat.ts) at the start of each turn from this turn of a fight on. */
     { id: 'exhaustion', amount: 8 },
+    /** Burn costs you this much more HP each turn. */
+    { id: 'burnDamage', amount: 1 },
+    /** Each turn you start in the open in a Heatwave gives you this much Weak. */
+    { id: 'heatWeak', amount: 1 },
   ],
   snow: [
     /** Enemies start each fight with this much Block. */
@@ -93,10 +104,14 @@ export const LADDERS = {
     { id: 'rewardCards', amount: 1 },
     /** Snow lasts this many turns longer. */
     { id: 'snowTurns', amount: 1 },
-    /** Each fight, this many Slush cards (which do nothing) are shuffled into your deck. */
-    { id: 'slush', amount: 2 },
+    /** Each fight, this many Slush cards (which do nothing, and leave the fight when played) are shuffled into your deck. */
+    { id: 'slush', amount: 1 },
     /** From Act 2, enemies gain this much Block at the start of each of your turns. */
     { id: 'enemyGuard', amount: 2 },
+    /** Your starting deck has this many more Strikes. */
+    { id: 'startStrikes', amount: 1 },
+    /** Each turn you start in the open in Snow, you draw this many fewer cards. */
+    { id: 'snowDraw', amount: 1 },
   ],
 } as const satisfies Record<LadderId, readonly { id: string; amount: number }[]>;
 
@@ -134,6 +149,6 @@ export function validLevels(levels: Readonly<Levels>): boolean {
 
 /** The rules that work during a fight; the others change the run around it. */
 export const COMBAT_RULES = [
-  'healCap', 'chip', 'rainHeal', 'rainSlots', 'rainTurns', 'rainWash', 'heatBurn', 'heatHeal', 'heatTurns', 'burnStays',
-  'exhaustion', 'startBurn', 'firstEnergy', 'startBlock', 'snowKeep', 'snowTurns', 'enemyGuard', 'slush', 'firstDraw',
+  'healCap', 'chip', 'rainHeal', 'rainSlots', 'rainTurns', 'rainWash', 'lateCatch', 'potionSlots', 'heatBurn', 'heatHeal', 'heatTurns', 'burnStays',
+  'exhaustion', 'burnDamage', 'heatWeak', 'startBurn', 'firstEnergy', 'startBlock', 'snowKeep', 'snowTurns', 'enemyGuard', 'slush', 'firstDraw', 'snowDraw',
 ] as const satisfies readonly LevelRuleId[];

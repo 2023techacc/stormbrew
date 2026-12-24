@@ -66,7 +66,7 @@ export const KO_CONTENT: ContentTable = {
     sunbreak: { name: '햇살', text: '날씨: 맑음. 에너지 1.' },
     hoarfrost: { name: '흰서리', text: '방어도를 두 배로 만듭니다.' },
     avalanche: { name: '눈사태', text: '방어도만큼 피해를 줍니다.' },
-    slush: { name: '진창', text: '아무 효과도 없습니다.' },
+    slush: { name: '진창', text: '효과 없음. 내면 이번 전투에서 사라집니다.' },
   },
 
   // 레시피. 같은 설명이 플라스크 카드와 포션에도 쓰입니다.

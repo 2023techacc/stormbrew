@@ -70,6 +70,8 @@ export interface CardDef {
   rarity?: 'rare';
   /** Rules text. `{damage}` is replaced with the card's current damage. */
   text: string;
+  /** Leaves the fight when played, instead of going to the discard pile. */
+  once?: true;
 }
 
 export interface RecipeDef {
@@ -197,11 +199,15 @@ export type CombatRules = Partial<
     | 'rainSlots'
     | 'rainTurns'
     | 'rainWash'
+    | 'lateCatch'
+    | 'potionSlots'
     | 'heatBurn'
     | 'heatHeal'
     | 'heatTurns'
     | 'burnStays'
     | 'exhaustion'
+    | 'burnDamage'
+    | 'heatWeak'
     | 'startBurn'
     | 'firstEnergy'
     | 'startBlock'
@@ -209,6 +215,7 @@ export type CombatRules = Partial<
     | 'snowTurns'
     | 'enemyGuard'
     | 'slush'
+    | 'snowDraw'
     | 'firstDraw',
     number | undefined
   >

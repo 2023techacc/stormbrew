@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CAULDRON_SLOTS, findBrew } from '../src/core/brewing';
-import { EXHAUSTION, HAND_SIZE, HEALING_PER_FIGHT, healingLimit, cauldronRoom, endTurn, previewCardBrew, setWeather, usePotion } from '../src/core/combat';
+import { EXHAUSTION, HAND_SIZE, MAX_POTIONS, playCard, HEALING_PER_FIGHT, healingLimit, cauldronRoom, endTurn, previewCardBrew, setWeather, usePotion } from '../src/core/combat';
 import { BOSS_ID, type MapNode } from '../src/core/map';
 import { MAX_RECENT, createRecords, parseRecords, recordRun, suggestedLevels, unlockedLevels } from '../src/core/records';
 import {
@@ -8,6 +8,7 @@ import {
   PLAYER_MAX_HP,
   STARTING_GOLD,
   availableNodes,
+  beltSize,
   chartSky,
   createRun,
   enterNode,
@@ -24,6 +25,7 @@ import { SAVE_VERSION, makeRunSave, parseRunSave } from '../src/core/save';
 import type { CombatState, WeatherId } from '../src/core/types';
 import { WEATHER_INTERVAL } from '../src/core/weather';
 import { RARE_POOL, REWARD_POOL } from '../src/data/cards';
+import { ENEMIES } from '../src/data/enemies';
 import { distilledRecipe } from '../src/data/distilled';
 import { LADDERS, LADDER_IDS, NO_LEVELS, activeRules, levelRule, maxLevel, type Levels } from '../src/data/levels';
 import { weatherEffect } from '../src/i18n/content';
@@ -289,6 +291,19 @@ describe('weather levels', () => {
     expect(hpAfterBlockedHit(10, 'fight')).toBe(PLAYER_MAX_HP);
   });
 
+  it('Storm: several blocked hits of one attack cost 1 HP, not 1 each', () => {
+    const id = Object.keys(ENEMIES).find((e) => ENEMIES[e]?.moves.some((m) => m.damage && (m.hits ?? 1) > 1)) ?? '';
+    const run = createRun(5, at({ storm: 10 }));
+    placeAt(run, 'boss');
+    const { state } = startFight(run);
+    const moveIndex = ENEMIES[id]?.moves.findIndex((m) => m.damage && (m.hits ?? 1) > 1) ?? 0;
+    state.enemies = state.enemies.slice(0, 1).map((e) => ({ ...e, defId: id, moveIndex, cauldron: [] }));
+    state.player.block = 500;
+    const events = endTurn(state);
+    expect(events.filter((e) => e.type === 'damage' && e.target.side === 'player').length).toBeGreaterThan(1);
+    expect(state.player.hp).toBe(PLAYER_MAX_HP - 1);
+  });
+
   it.each([
     ['rain', 'rain', 7],
     ['heatwave', 'heatwave', 6],
@@ -311,30 +326,66 @@ describe('weather levels', () => {
       return run.shop?.relics.length;
     };
     expect([relics(5), relics(6)]).toEqual([2, 1]);
-    const run = createRun(5, at({ rain: 8 }));
-    placeAt(run, 'fight');
-    expect(startFight(run).state.rules?.rainWash).toBeUndefined();
-    run.act = 2;
-    placeAt(run, 'fight');
-    const { state } = startFight(run);
-    state.cauldron = ['fire', 'earth'];
-    const events = nextTurnIn(state, 'clear');
-    expect(events).toContainEqual({ type: 'washAway', element: 'fire' });
-    expect(state.cauldron).toEqual(['earth']);
+    const cauldronAfter = (rain: number, weather: WeatherId, exposed: boolean) => {
+      const state = fightAt({ rain });
+      setWeather(state, weather, 'player');
+      state.player.exposed = exposed;
+      state.cauldron = ['fire', 'earth'];
+      const washed = endTurn(state).filter((e) => e.type === 'washAway');
+      return [washed.length, state.cauldron[0]];
+    };
+    expect(cauldronAfter(8, 'rain', true)).toEqual([1, 'earth']);
+    expect(cauldronAfter(8, 'rain', false)).toEqual([0, 'fire']);
+    expect(cauldronAfter(8, 'clear', true)).toEqual([0, 'fire']);
+    expect(cauldronAfter(7, 'rain', true)).toEqual([0, 'fire']);
   });
 
-  it('Heatwave: a little Burn stays on you, only in a Heatwave', () => {
-    const burnAfter = (heatwave: number, weather: WeatherId, burn: number) => {
+  it('Rain: a smaller potion belt, and nothing to catch as the weather changes', () => {
+    expect([beltSize(createRun(1, at({ rain: 8 }))), beltSize(createRun(1, at({ rain: 9 })))]).toEqual([MAX_POTIONS, MAX_POTIONS - 1]);
+    const caught = (rain: number, changes: boolean) => {
+      const state = fightAt({ rain });
+      state.enemies.forEach((e) => Object.assign(e, { defId: 'cinderImp', cauldron: [] }));
+      setWeather(state, 'snow', 'player');
+      if (changes) Object.assign(state.weather, { nextChangeTurn: state.turn + 1, forecast: ['rain', 'clear'] });
+      state.player.exposed = true;
+      state.cauldron = [];
+      endTurn(state);
+      expect(state.weather.current).toBe(changes ? 'rain' : 'snow');
+      return state.cauldron.length;
+    };
+    expect([caught(9, true), caught(10, true), caught(10, false)]).toEqual([1, 0, 1]);
+  });
+
+  it('Heatwave: a little Burn stays on you, only in the open in a Heatwave', () => {
+    const burnAfter = (heatwave: number, weather: WeatherId, burn: number, exposed = true) => {
       const state = fightAt({ heatwave });
-      state.player.exposed = false;
+      setWeather(state, weather, 'player');
+      state.player.exposed = exposed;
       state.player.statuses.burn = burn;
-      nextTurnIn(state, weather);
-      return state.player.statuses.burn;
+      const caught = endTurn(state).filter((e) => e.type === 'status' && e.target.side === 'player' && e.status === 'burn');
+      return (state.player.statuses.burn ?? 0) - caught.reduce((sum, e) => sum + ('amount' in e ? e.amount : 0), 0);
     };
     expect(burnAfter(6, 'heatwave', 3)).toBe(2);
     expect(burnAfter(7, 'heatwave', 3)).toBe(3);
+    expect(burnAfter(7, 'heatwave', 3, false)).toBe(2);
     expect(burnAfter(7, 'heatwave', 5)).toBe(4);
     expect(burnAfter(7, 'clear', 3)).toBe(2);
+  });
+
+  it('Heatwave: Burn hurts more, and the open makes you Weak', () => {
+    const after = (heatwave: number, exposed: boolean) => {
+      const state = fightAt({ heatwave });
+      state.enemies.forEach((e) => Object.assign(e, { defId: 'cinderImp', cauldron: [] }));
+      setWeather(state, 'heatwave', 'player');
+      Object.assign(state.player, { exposed, block: 500, statuses: { burn: 2 } });
+      const events = endTurn(state);
+      const burned = events.find((e) => e.type === 'damage' && e.source === 'burn' && e.target.side === 'player');
+      return [burned && 'amount' in burned ? burned.amount : 0, state.player.statuses.weak ?? 0];
+    };
+    expect(after(8, true)).toEqual([2, 0]);
+    expect(after(9, true)).toEqual([3, 0]);
+    expect(after(10, true)).toEqual([3, 1]);
+    expect(after(10, false)).toEqual([3, 0]);
   });
 
   it('from Act 2, long fights are exhausting and enemies keep their guard up', () => {
@@ -363,10 +414,32 @@ describe('weather levels', () => {
     placeAt(run, 'fight');
     const { state } = startFight(run);
     const cards = [...state.hand, ...state.drawPile];
-    expect(cards.filter((c) => c.defId === 'slush')).toHaveLength(2);
-    expect(cards).toHaveLength(size + 2);
+    expect(cards.filter((c) => c.defId === 'slush')).toHaveLength(1);
+    expect(cards).toHaveLength(size + 1);
     expect(run.deck).toHaveLength(size);
     expect([...REWARD_POOL, ...RARE_POOL]).not.toContain('slush');
+    // Playing it clears it out of the fight.
+    state.hand = [{ uid: 999, defId: 'slush' }];
+    expect(playCard(state, 999).ok).toBe(true);
+    expect([...state.hand, ...state.discardPile].some((c) => c.uid === 999)).toBe(false);
+  });
+
+  it('Snow: one more Strike to start with, and a card fewer in the open', () => {
+    const strikes = (snow: number) => createRun(1, at({ snow })).deck.filter((c) => c.id === 'strike').length;
+    expect(strikes(9)).toBe(strikes(8) + 1);
+    const drawn = (snow: number, weather: WeatherId, exposed: boolean) => {
+      const state = fightAt({ snow });
+      // An enemy that doesn't change the weather.
+      state.enemies.forEach((e) => Object.assign(e, { defId: 'cinderImp', cauldron: [] }));
+      setWeather(state, weather, 'player');
+      state.player.exposed = exposed;
+      endTurn(state);
+      return state.hand.length;
+    };
+    expect(drawn(10, 'snow', true)).toBe(HAND_SIZE - 1);
+    expect(drawn(10, 'snow', false)).toBe(HAND_SIZE);
+    expect(drawn(10, 'clear', true)).toBe(HAND_SIZE);
+    expect(drawn(9, 'snow', true)).toBe(HAND_SIZE);
   });
 
   it('leave fights at level 0 as they were', () => {

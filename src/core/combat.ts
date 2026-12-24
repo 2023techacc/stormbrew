@@ -43,7 +43,7 @@ export const PLAYER_MAX_ENERGY = 3;
 export const WEAK_MULTIPLIER = 0.75;
 
 /** HP lost each turn once a fight has gone on too long (a Heatwave level rule). */
-export const EXHAUSTION = 2;
+export const EXHAUSTION = 1;
 export const IRON_CAULDRON_BLOCK = 2;
 export const GRIMOIRE_BLOCK = 1;
 
@@ -95,9 +95,10 @@ export function hasRelic(state: CombatState, relic: string): boolean {
 }
 
 /** How many potions fit in the belt with these relics. */
-export function potionCapacity(relics: readonly string[]): number {
+export function potionCapacity(relics: readonly string[], fewer = 0): number {
   return (
-    MAX_POTIONS +
+    MAX_POTIONS -
+    fewer +
     (relics.includes('bottomlessFlask') ? BOTTOMLESS_FLASK_POTIONS : 0) +
     (relics.includes('beltPouch') ? BELT_POUCH_POTIONS : 0)
   );
@@ -154,7 +155,7 @@ export function createCombat(setup: CombatSetup): { state: CombatState; events: 
   const cauldron: ElementId[] = relics.includes('copperCauldron') ? [rng.pick(BASE_ELEMENTS)] : [];
   // The Bottomless Flask brings a random potion to every fight, if there's room.
   const potions = [...(setup.potions ?? [])];
-  const flask = relics.includes('bottomlessFlask') && potions.length < potionCapacity(relics);
+  const flask = relics.includes('bottomlessFlask') && potions.length < potionCapacity(relics, rules.potionSlots);
   if (flask) potions.push(rng.pick(BASIC_RECIPES));
   // Cloud Seed: the fight starts in a weather from the sky instead of Clear.
   const start = setup.startWeather ?? (relics.includes('thunderDrum') ? 'storm' : relics.includes('cloudSeed') ? 'sky' : 'clear');
@@ -203,6 +204,7 @@ export function createCombat(setup: CombatSetup): { state: CombatState; events: 
     status: 'playing',
     rngState: rng.getState(),
   };
+  stretchWeather(state);
   const events: CombatEvent[] = flask ? [{ type: 'relic', relic: 'bottomlessFlask' }] : [];
   return { state, events: [...events, ...startPlayerTurn(state)] };
 }
@@ -310,7 +312,7 @@ export function playCard(state: CombatState, uid: number, targetIndex?: number):
   state.hand = state.hand.filter((c) => c.uid !== uid);
   const events = applyEffects(state, effects, target);
   // Discard after resolving, so a card that draws can't draw itself. A Lasting card leaves the fight instead.
-  if (def.kind !== 'power') state.discardPile.push(card);
+  if (def.kind !== 'power' && !def.once) state.discardPile.push(card);
   updateStatus(state);
   return { ok: true, events };
 }
@@ -322,6 +324,7 @@ export function playCard(state: CombatState, uid: number, targetIndex?: number):
 export function endTurn(state: CombatState): CombatEvent[] {
   if (state.status !== 'playing') return [];
   const events: CombatEvent[] = [];
+  const before = state.weather.current;
 
   state.discardPile.push(...state.hand);
   state.hand = [];
@@ -329,7 +332,7 @@ export function endTurn(state: CombatState): CombatEvent[] {
   events.push(...tickBurn(state, { side: 'player' }));
   if (state.player.statuses.weak) state.player.statuses.weak -= 1;
   updateStatus(state);
-  if (state.status === 'playing') {
+  if (state.status === 'playing' && state.weather.current === 'rain' && state.player.exposed) {
     for (const element of state.cauldron.splice(0, state.rules?.rainWash ?? 0)) events.push({ type: 'washAway', element });
   }
 
@@ -363,10 +366,13 @@ export function endTurn(state: CombatState): CombatEvent[] {
     }
     if (move.damage) {
       const amount = enemyAttackDamage(enemy, move, state.weather.current, state.player.exposed);
-      for (let hit = 0; hit < (move.hits ?? 1) && isAlive(state.player); hit++) {
+      const hits = move.hits ?? 1;
+      let lost = 0;
+      for (let hit = 1; hit <= hits && isAlive(state.player); hit++) {
         const { blocked, hpLost } = dealDamage(state.player, amount);
-        // The Storm ladder's chip damage: Block never stops a hit completely.
-        const chip = amount > 0 ? Math.min(state.player.hp, Math.max(0, (state.rules?.chip ?? 0) - hpLost)) : 0;
+        lost += hpLost;
+        // The Storm ladder's chip damage: Block never stops an attack completely.
+        const chip = amount > 0 && hit === hits ? Math.min(state.player.hp, Math.max(0, (state.rules?.chip ?? 0) - lost)) : 0;
         state.player.hp -= chip;
         events.push({ type: 'damage', target: { side: 'player' }, amount: hpLost + chip, blocked });
       }
@@ -396,7 +402,7 @@ export function endTurn(state: CombatState): CombatEvent[] {
     updateStatus(state);
   }
 
-  if (state.status === 'playing') events.push(...startPlayerTurn(state));
+  if (state.status === 'playing') events.push(...startPlayerTurn(state, before));
   return events;
 }
 
@@ -472,7 +478,8 @@ function weatherChanged(state: CombatState): CombatEvent[] {
   return events;
 }
 
-function startPlayerTurn(state: CombatState): CombatEvent[] {
+/** `before` is the weather your last turn ended in. */
+function startPlayerTurn(state: CombatState, before?: WeatherId): CombatEvent[] {
   const events: CombatEvent[] = [];
   const rules = state.rules ?? {};
   state.turn += 1;
@@ -512,6 +519,10 @@ function startPlayerTurn(state: CombatState): CombatEvent[] {
       const amount = HEATWAVE_BURN + (ref.side === 'player' ? (rules.heatBurn ?? 0) : 0);
       unit.statuses.burn = (unit.statuses.burn ?? 0) + amount;
       events.push({ type: 'status', target: ref, status: 'burn', amount });
+      if (ref.side === 'player' && rules.heatWeak) {
+        unit.statuses.weak = (unit.statuses.weak ?? 0) + rules.heatWeak;
+        events.push({ type: 'status', target: ref, status: 'weak', amount: rules.heatWeak });
+      }
     }
   }
   if (weather === 'rain') events.push(...rainHelpsEnemies(state, rules));
@@ -524,7 +535,8 @@ function startPlayerTurn(state: CombatState): CombatEvent[] {
     });
   }
 
-  events.push(...catchWeather(state));
+  const isNew = before !== undefined && before !== weather;
+  if (!(rules.lateCatch && isNew)) events.push(...catchWeather(state));
 
   const first = state.turn === 1;
   state.player.energy = state.player.maxEnergy - (first ? (rules.firstEnergy ?? 0) : 0);
@@ -551,7 +563,8 @@ function startPlayerTurn(state: CombatState): CombatEvent[] {
   }
   const lantern = weather === 'clear' && hasRelic(state, 'sunlitLantern');
   if (lantern) events.push({ type: 'relic', relic: 'sunlitLantern' });
-  events.push(...drawCards(state, HAND_SIZE + (lantern ? 1 : 0) - (hasRelic(state, 'philosophersStone') ? 1 : 0) - (first ? (rules.firstDraw ?? 0) : 0)));
+  const cold = (first ? (rules.firstDraw ?? 0) : 0) + (weather === 'snow' && state.player.exposed ? (rules.snowDraw ?? 0) : 0);
+  events.push(...drawCards(state, HAND_SIZE + (lantern ? 1 : 0) - (hasRelic(state, 'philosophersStone') ? 1 : 0) - cold));
   return events;
 }
 
@@ -801,7 +814,7 @@ function brew(state: CombatState, target?: number): CombatEvent[] {
   events.unshift(event);
   recordBrewed(state, recipe.id);
   // Bottling keeps a real recipe for later; Sludge and full potion belts are used as normal.
-  if (state.bottleNext > 0 && recipe.id !== SLUDGE.id && state.potions.length < potionCapacity(state.relics)) {
+  if (state.bottleNext > 0 && recipe.id !== SLUDGE.id && state.potions.length < potionCapacity(state.relics, state.rules?.potionSlots)) {
     state.bottleNext -= 1;
     state.potions.push(recipe.id);
     event.bottled = true;
@@ -950,9 +963,11 @@ function tickBurn(state: CombatState, ref: UnitRef): CombatEvent[] {
   const unit = getUnit(state, ref);
   const burn = unit.statuses.burn ?? 0;
   if (burn <= 0 || !isAlive(unit)) return [];
-  const hpLost = Math.min(unit.hp, burn);
+  const more = ref.side === 'player' ? (state.rules?.burnDamage ?? 0) : 0;
+  const hpLost = Math.min(unit.hp, burn + more);
   unit.hp -= hpLost;
-  const stays = ref.side === 'player' && state.weather.current === 'heatwave' && burn <= (state.rules?.burnStays ?? 0);
+  const outInHeat = ref.side === 'player' && state.player.exposed && state.weather.current === 'heatwave';
+  const stays = outInHeat && burn <= (state.rules?.burnStays ?? 0);
   if (!stays) unit.statuses.burn = burn - 1;
   return [{ type: 'damage', target: ref, amount: hpLost, blocked: 0, source: 'burn' }];
 }

@@ -119,7 +119,7 @@ export interface RunState {
   gold: number;
   deck: DeckCard[];
   relics: string[];
-  /** Bottled brews (recipe ids), up to the belt's capacity (see potionCapacity). */
+  /** Bottled brews (recipe ids), up to the belt's capacity (see beltSize). */
   potions: string[];
   /** The sky deck: weather cards the forecast is drawn from in every fight. */
   sky: string[];
@@ -176,7 +176,7 @@ export function createRun(seed: number, levels: Readonly<Levels> = NO_LEVELS): R
     hp: maxHp,
     maxHp,
     gold: STARTING_GOLD - (levelRule(levels, 'startGold') ?? 0),
-    deck: STARTER_DECK.map((id) => ({ id })),
+    deck: [...STARTER_DECK, ...Array.from({ length: levelRule(levels, 'startStrikes') ?? 0 }, () => 'strike')].map((id) => ({ id })),
     relics: [...STARTING_RELICS],
     potions: [],
     sky: [...STARTING_SKY],
@@ -259,7 +259,6 @@ export function startFight(run: RunState): { state: CombatState; events: CombatE
       chip: node.type === 'boss' || isEliteFight(run, node) ? levelRule(run.levels, 'chip') : undefined,
       enemyGuard: run.act >= 2 ? levelRule(run.levels, 'enemyGuard') : undefined,
       exhaustion: run.act >= 2 ? levelRule(run.levels, 'exhaustion') : undefined,
-      rainWash: run.act >= 2 ? levelRule(run.levels, 'rainWash') : undefined,
     },
     playerHp: run.hp,
     playerMaxHp: run.maxHp,
@@ -316,7 +315,7 @@ export function finishFight(
   }
   const potionChance = lessPercent(POTION_DROP_CHANCE, levelRule(run.levels, 'potionDrops'));
   const potion = withRng(run, (rng) => (rng.next() < potionChance ? rng.pick(potionPool(run.act)) : undefined));
-  if (potion && run.potions.length < potionCapacity(run.relics)) {
+  if (potion && run.potions.length < beltSize(run)) {
     run.potions.push(potion);
     rewards.potion = potion;
   }
@@ -392,6 +391,11 @@ export function startNextAct(run: RunState): number {
 export function addCardToDeck(run: RunState, cardId: string): void {
   getCard(cardId); // throws on unknown ids
   run.deck.push({ id: cardId });
+}
+
+/** How many potions the run can carry. */
+export function beltSize(run: Pick<RunState, 'relics' | 'levels'>): number {
+  return potionCapacity(run.relics, levelRule(run.levels, 'potionSlots'));
 }
 
 // ---------- Rest sites ----------
@@ -484,7 +488,7 @@ export function buyRelic(run: RunState, index: number): ShopResult {
 export function buyPotion(run: RunState, index: number): ShopResult {
   const item = run.shop?.potions[index];
   if (!item || item.sold) return { ok: false, reason: t('err.soldOut') };
-  if (run.potions.length >= potionCapacity(run.relics)) return { ok: false, reason: t('err.beltFull') };
+  if (run.potions.length >= beltSize(run)) return { ok: false, reason: t('err.beltFull') };
   const paid = pay(run, item.price);
   if (!paid.ok) return paid;
   item.sold = true;
@@ -559,7 +563,7 @@ export function gainRelic(run: RunState, id: string): void {
     run.maxHp += HEARTY_STEW_MAX_HP;
     run.hp += HEARTY_STEW_MAX_HP;
   }
-  if (id === 'beltPouch' && run.potions.length < potionCapacity(run.relics)) {
+  if (id === 'beltPouch' && run.potions.length < beltSize(run)) {
     run.potions.push(withRng(run, (rng) => rng.pick(potionPool(run.act))));
   }
   if (id === 'goldenScale' && run.shop) {
