@@ -99,6 +99,9 @@ export function effectsValue(effects: readonly Effect[], enemies = 1): number {
       case 'spoil':
         value += 1.5;
         break;
+      case 'againstCauldron':
+        value += effectsValue(e.effects) * 0.4; // about the share of fights with a brewing enemy
+        break;
       case 'lasting':
         value += LASTING_VALUE[e.card] * 0.6;
         break;

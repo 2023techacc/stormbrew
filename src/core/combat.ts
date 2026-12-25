@@ -808,6 +808,12 @@ function applyEffects(state: CombatState, effects: readonly Effect[], target?: n
           events.push({ type: 'spoiled', index });
         }
         break;
+      case 'againstCauldron': {
+        // Nothing carries over to another enemy if the card already killed its target.
+        const enemy = target === undefined ? undefined : state.enemies[target];
+        if (enemy && isAlive(enemy) && getEnemy(enemy.defId).cauldron) events.push(...applyEffects(state, effect.effects, target));
+        break;
+      }
       case 'lasting':
         state.lasting[effect.card] = lastingCount(state, effect.card) + 1;
         events.push({ type: 'lasting', card: effect.card });

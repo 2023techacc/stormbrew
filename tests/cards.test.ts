@@ -95,11 +95,11 @@ describe('brewing cards', () => {
     expect(s.doubleNext).toBe(0);
   });
 
-  it('Boil Over empties the cauldron for 8 damage per element', () => {
+  it('Boil Over empties the cauldron for 10 damage per element', () => {
     const s = newCombat(['boilOver', 'boilOver']);
     s.cauldron = ['fire', 'water', 'earth'];
     play(s, 'boilOver', 0);
-    expect(dummy(s).hp).toBe(DUMMY_HP - 24);
+    expect(dummy(s).hp).toBe(DUMMY_HP - 30);
     expect(s.cauldron).toEqual([]);
     const second = s.hand.find((c) => c.defId === 'boilOver');
     if (!second) throw new Error('no second Boil Over');

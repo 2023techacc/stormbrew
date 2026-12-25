@@ -270,7 +270,7 @@ describe('more relics', () => {
     play(s, 'fanTheFlames', 0);
     play(s, 'thunderclap', 0);
     const burn = CARDS.fanTheFlames?.effects.find((e) => e.type === 'applyStatus');
-    expect(s.enemies[0]?.statuses).toEqual({ burn: (burn?.type === 'applyStatus' ? burn.amount : 0) + 1, weak: 2 });
+    expect(s.enemies[0]?.statuses).toEqual({ burn: (burn?.type === 'applyStatus' ? burn.amount : 0) + 1, weak: 3 });
   });
 
   it('the Kiln gives 1 extra energy in a Heatwave', () => {

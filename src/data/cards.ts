@@ -74,10 +74,11 @@ export const CARDS: Record<string, CardDef> = {
     kind: 'skill',
     target: 'self',
     effects: [
+      { type: 'block', amount: 2 },
       { type: 'draw', amount: 1 },
       { type: 'addElement', element: 'air' },
     ],
-    text: 'Draw 1 card. Add 🌬️.',
+    text: 'Gain 2 Block. Draw 1. Add 🌬️.',
   },
   stir: {
     id: 'stir',
@@ -207,10 +208,10 @@ export const CARDS: Record<string, CardDef> = {
     kind: 'attack',
     target: 'enemy',
     effects: [
-      { type: 'damage', amount: 18 },
-      { type: 'applyStatus', status: 'weak', amount: 1 },
+      { type: 'damage', amount: 20 },
+      { type: 'applyStatus', status: 'weak', amount: 2 },
     ],
-    text: 'Deal {damage} damage. Apply 1 Weak.',
+    text: 'Deal {damage}. Apply 2 Weak.',
   },
   bottleIt: {
     id: 'bottleIt',
@@ -236,8 +237,12 @@ export const CARDS: Record<string, CardDef> = {
     cost: 1,
     kind: 'attack',
     target: 'enemy',
-    effects: [{ type: 'damage', amount: 6 }, { type: 'steal' }],
-    text: 'Deal {damage}. Steal an element from its cauldron.',
+    effects: [
+      { type: 'damage', amount: 6 },
+      { type: 'steal' },
+      { type: 'againstCauldron', effects: [{ type: 'block', amount: 6 }] },
+    ],
+    text: 'Deal {damage}. Steal an element. If it brews: 6 Block.',
   },
   curdle: {
     id: 'curdle',
@@ -245,8 +250,12 @@ export const CARDS: Record<string, CardDef> = {
     cost: 0,
     kind: 'skill',
     target: 'enemy',
-    effects: [{ type: 'spoil' }, { type: 'draw', amount: 1 }],
-    text: 'Its next brew fails. Draw 1.',
+    effects: [
+      { type: 'spoil' },
+      { type: 'againstCauldron', effects: [{ type: 'block', amount: 5 }] },
+      { type: 'draw', amount: 1 },
+    ],
+    text: 'Its next brew fails. If it brews: 5 Block. Draw 1.',
   },
   brace: {
     id: 'brace',
@@ -254,8 +263,8 @@ export const CARDS: Record<string, CardDef> = {
     cost: 1,
     kind: 'skill',
     target: 'self',
-    effects: [{ type: 'block', amount: 8 }],
-    text: 'Gain 8 Block.',
+    effects: [{ type: 'block', amount: 9 }],
+    text: 'Gain 9 Block.',
   },
 
   // Attuned cards: a bonus in one weather.
@@ -330,10 +339,11 @@ export const CARDS: Record<string, CardDef> = {
     kind: 'attack',
     target: 'self',
     effects: [
-      { type: 'damage', amount: 6, all: true },
+      { type: 'damage', amount: 7, all: true },
       { type: 'addElement', element: 'air' },
+      { type: 'draw', amount: 1 },
     ],
-    text: 'Deal {damage} to ALL. Add 🌬️.',
+    text: 'Deal {damage} to ALL. Add 🌬️. Draw 1.',
   },
   earthenWall: {
     id: 'earthenWall',
@@ -342,10 +352,10 @@ export const CARDS: Record<string, CardDef> = {
     kind: 'skill',
     target: 'self',
     effects: [
-      { type: 'block', amount: 12 },
+      { type: 'block', amount: 14 },
       { type: 'addElement', element: 'earth' },
     ],
-    text: 'Gain 12 Block. Add 🪨.',
+    text: 'Gain 14 Block. Add 🪨.',
   },
   staticCharge: {
     id: 'staticCharge',
@@ -403,11 +413,11 @@ export const CARDS: Record<string, CardDef> = {
   boilOver: {
     id: 'boilOver',
     name: 'Boil Over',
-    cost: 1,
+    cost: 0,
     kind: 'attack',
     target: 'enemy',
-    effects: [{ type: 'boilOver', amount: 8 }],
-    text: 'Empty the cauldron: deal 8 per element.',
+    effects: [{ type: 'boilOver', amount: 10 }],
+    text: 'Empty the cauldron: deal 10 per element.',
   },
 
   // Weather.
@@ -775,7 +785,7 @@ export const RARE_POOL: string[] = Object.values(CARDS)
 export const STARTER_DECK: string[] = [
   'strike',
   'strike',
-  'pilfer',
+  'strike',
   'defend',
   'defend',
   'defend',

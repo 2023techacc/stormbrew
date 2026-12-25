@@ -213,7 +213,7 @@ How elements improve your deck between fights:
 ## 5. Content Plan
 
 ### 5.1 Starting character: the Stormbrewer
-- 80 HP (75 while the game was one act long). Starter deck (12 cards): 2× Strike, *Pilfer*, 3× Defend, *Gather
+- 80 HP (75 while the game was one act long). Starter deck (12 cards): 3× Strike, 3× Defend, *Gather
   Ember*, *Gather Dew*, *Gather Stone*, *Gather Gust*, *Stir* (Brew) and
   *Summon Rain*.
 - Starting relic: **Copper Cauldron**: start each fight with a random base
@@ -229,12 +229,12 @@ every recipe adds two distilled cards (a Flask and an Essence, §11), 119 in all
 - **Basics**: Strike, Defend, Brace, Ember Bolt, Thunderclap, *Hailstones*
   (3 frost damage 3 times).
 - **Elements**: *Gather Ember / Dew / Stone / Gust*, *Twin Embers*, *Deluge*,
-  *Riptide* (deal 5, add 💧), *Gale Force* (3 to ALL, add 🌬️), *Earthen Wall*
-  (12 Block, add 🪨), *Static Charge* (add ⚡, draw 1), *Rime* (4 Block, add ❄️),
+  *Riptide* (deal 5, add 💧), *Gale Force* (7 to ALL, add 🌬️, draw 1), *Earthen Wall*
+  (14 Block, add 🪨), *Static Charge* (add ⚡, draw 1), *Rime* (4 Block, add ❄️),
   *Catch the Sky* (add the weather's element, draw 1), *Fan the Flames*
   (4 Burn, add 🌬️).
 - **Brewing**: *Stir*, *Double Boil*, *Simmer* (5 Block, brew), *Catalyst*
-  (the next brew works twice), *Boil Over* (empty the cauldron: 8 damage per
+  (the next brew works twice), *Boil Over* (costs 0: empty the cauldron, 10 damage per
   element), *Bottle It*, *Whisk* (brew, 2 Block, draw 2).
 - **Weather**: *Summon Rain*, *Clear Skies*, *Kindle*, *Call Lightning*,
   *First Frost*, *Cloudburst* (Rain, 12 to ALL, 4 Block), *Shift Winds*, *Hold the Sky*,
@@ -245,7 +245,8 @@ every recipe adds two distilled cards (a Flask and an Essence, §11), 119 in all
   *Clarity* (Clear: draw 2 more), *Forked Lightning* (Storm: 6 to ALL too),
   *Snowdrift* (6 Block; Snow: draw 2), *Heat Shimmer* (8 fire to ALL;
   Heatwave: 6 Block).
-- **Against enemy cauldrons**: *Pilfer*, *Curdle*.
+- **Against enemy cauldrons**: *Pilfer* (6 Block if the enemy has a cauldron),
+  *Curdle* (5 Block likewise). Weak against everyone else.
 - **Rare** (§5.7): *Conductor*, *Steady Hands*, *Sky Harvest* (Lasting),
   *Perfect Brew*, *Lightning Storm*, *Sunbreak*, *Hoarfrost*, *Avalanche*.
 - **To finish four kinds of deck** (§12.13). For Rain: *Raincoat* (6 Block;
@@ -842,7 +843,7 @@ it is (cost).
 - **B. Enemy cauldrons**: the Mire Witch (Fireball, then Tonic), the Frost Golem
   (Permafrost) and the boss (brews what it steals from you) fill their own
   cauldrons; intents show an incoming brew's damage. *Pilfer* steals an element
-  from an enemy's cauldron (it's in the starter deck), *Curdle* spoils their next
+  from an enemy's cauldron, *Curdle* spoils their next
   brew. Watching an enemy brew teaches you the recipe.
 - **C. The Sky Deck**: the forecast is drawn from your weather cards. You start
   with one of each basic weather; shops sell more (Monsoon, Squall, Heat Dome,
@@ -1392,3 +1393,48 @@ takes a choice away), 12 taken, 23 at the end.
 Worth watching: Weather Front, Curdle and Double Boil now cost nothing and
 draw a card, so a very small deck might play them over and over. No measured
 run was won with fewer than 16 cards.
+
+### 12.15 Thief cards as counters, and cards without a concept
+
+**Stealing is no longer a kind of deck.** Pilfer and Curdle are now good against
+enemies with a cauldron (nine of them, with the bosses of Acts 1 and 3) and weak
+against the rest. A new effect, `againstCauldron`, works only on those enemies.
+An empty cauldron counts, because the Eye of the Storm fills its own only by
+stealing. Block was tried against extra damage: 5 or 8 more damage helped little.
+
+HP saved a fight by two copies (1,643 fights, 164 of them against brewing bosses):
+
+| | Brewing boss | Brewing enemy | No cauldron |
+|---|---|---|---|
+| Curdle: 5 Block | 1.2 -> 7.4 | 1.3 -> 4.2 | 0.0 -> 0.0 |
+| Pilfer: 6 Block | -2.2 -> 4.2 | -0.9 -> 1.9 | -1.4 -> -1.4 |
+
+**Cards that belong to no concept** have to be worth taking alone (±0.4; Defend is
+worth -0.7, Strike -1.8):
+
+| Card | Change | Before | After |
+|---|---|---|---|
+| Brace | 9 Block, not 8 | 1.1 | 1.5 |
+| Earthen Wall | 14 Block, not 12 | 1.1 | 1.3 |
+| Gale Force | 7 to ALL, not 6; draws 1 | -0.3 | 0.7 |
+| Boil Over | Costs 0, not 1; 10 per element, not 8 | -1.5 | 0.5 |
+| Gather Gust | Also 2 Block | -1.0 | 0.1 |
+| Thunderclap | 20 damage and 2 Weak, not 18 and 1 | -0.9 | -0.2 |
+
+Stir (0.0) stays: it costs nothing, is in the starting deck and every brewing deck
+needs it.
+
+**Pilfer left the starting deck** for a third Strike. With it there the same
+changes took the heuristic player from 45% to about 60%; without, to 51.5%.
+
+| Runs won | Before | After |
+|---|---|---|
+| Heuristic, no levels | 45% | 51.5% |
+| Heuristic, one ladder at 10 | 6-12% | 11-18% |
+| Planned, all at 5 | 94% | 90% |
+| Planned, all at 7 | 71% | 65% |
+| Planned, all at 8 | 40% | 33% |
+| Planned, all at 9 | 12.5% | 18.5% |
+| Planned, all at 10 | 1% | 1.5% |
+
+(±2 to 7 points: the planned player's numbers are the same within the error.)

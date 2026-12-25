@@ -48,6 +48,8 @@ export type Effect =
   | { type: 'steal' }
   /** The target enemy's next brew fails (becomes Sludge). */
   | { type: 'spoil' }
+  /** More effects, only if the target enemy has a cauldron. */
+  | { type: 'againstCauldron'; effects: Effect[] }
   /** Stays for the rest of the fight (the card is a Lasting card). */
   | { type: 'lasting'; card: LastingId }
   /** Doubles the player's Block. */
