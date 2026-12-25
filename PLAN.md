@@ -235,21 +235,21 @@ every recipe adds two distilled cards (a Flask and an Essence, §11), 119 in all
   (4 Burn, add 🌬️).
 - **Brewing**: *Stir*, *Double Boil*, *Simmer* (5 Block, brew), *Catalyst*
   (the next brew works twice), *Boil Over* (empty the cauldron: 8 damage per
-  element), *Bottle It*, *Whisk* (brew, draw 2).
+  element), *Bottle It*, *Whisk* (brew, 2 Block, draw 2).
 - **Weather**: *Summon Rain*, *Clear Skies*, *Kindle*, *Call Lightning*,
-  *First Frost*, *Cloudburst* (Rain, 7 to ALL), *Shift Winds*, *Hold the Sky*,
+  *First Frost*, *Cloudburst* (Rain, 12 to ALL, 4 Block), *Shift Winds*, *Hold the Sky*,
   *Scatter Clouds*, *Weather Front* (the next weather comes now), *Fog Bank*
   (7 Block, change the next weather).
 - **Attuned** (§3.3): *Frostbite* (Snow: 2 Weak), *Sunstrike* (Heatwave:
-  3 Burn), *Static Shock* (Storm: +1 energy), *Undertow* (Rain: draw 2),
-  *Clarity* (Clear: draw 2 more), *Forked Lightning* (Storm: 4 to ALL too),
-  *Snowdrift* (6 Block; Snow: draw 2), *Heat Shimmer* (5 fire to ALL;
-  Heatwave: 2 Burn to ALL).
+  4 Burn), *Static Shock* (Storm: +1 energy), *Undertow* (2 Block; Rain: draw 2),
+  *Clarity* (Clear: draw 2 more), *Forked Lightning* (Storm: 6 to ALL too),
+  *Snowdrift* (6 Block; Snow: draw 2), *Heat Shimmer* (8 fire to ALL;
+  Heatwave: 6 Block).
 - **Against enemy cauldrons**: *Pilfer*, *Curdle*.
 - **Rare** (§5.7): *Conductor*, *Steady Hands*, *Sky Harvest* (Lasting),
   *Perfect Brew*, *Lightning Storm*, *Sunbreak*, *Hoarfrost*, *Avalanche*.
 - **To finish four kinds of deck** (§12.13). For Rain: *Raincoat* (6 Block;
-  Rain: 5 more), *Tidal Wave* (14 to ALL; Rain: 10 more) and *Rising Tide*
+  Rain: 5 more), *Tidal Wave* (6 to ALL, add 💧; Rain: 5 more) and *Rising Tide*
   (rare, Lasting: each 💧 you add deals 4 to ALL). For Clear skies: *Sunbeam*
   (9 damage; Clear: 6 more), *Basking* (5 Block; Clear: +1 energy) and *Noon
   Sun* (rare, Lasting: each turn in Clear, 10 to ALL). For potions: *Flask
@@ -432,7 +432,7 @@ Part 2 of Milestone 10 added rare cards, relics, recipes, potions and events
   - **Sky Harvest** (1): out in the open, you catch the weather's element
     twice each turn.
 - **The other rares**: *Perfect Brew* (1: brew, and it works twice),
-  *Lightning Storm* (2: Storm, 10 to ALL), *Sunbreak* (0: Clear, +1 energy),
+  *Lightning Storm* (2: Storm, 20 to ALL), *Sunbreak* (0: Clear, +1 energy),
   *Hoarfrost* (1: double your Block) and *Avalanche* (1: damage equal to your
   Block), which reward piling up Block in Snow.
 - **Recipes**: *Overcharge* (⚡⚡: +2 energy), *Ice Storm* (❄️❄️: 2 Weak to
@@ -1340,3 +1340,55 @@ with one ladder at 10.
 
 Still open: Storm, Heatwave and stealing need stronger cards, and decks need a
 way to find the cards of their kind.
+
+### 12.14 Fixing the weak cards
+
+The cards 12.13 found weak, and the Storm and Heatwave attacks. HP saved by two
+copies in the card's own kind of deck (two Defends cost 0.4 there in Rain, 1.6
+when brewing):
+
+| Card | Change | Before | After |
+|---|---|---|---|
+| Curdle | Costs 0, not 1 | -3.7 | 0.0 |
+| Tidal Wave | Costs 1: 6 to ALL and 💧; Rain: 5 more | -2.8 | +0.8 |
+| Hold the Sky | 7 Block, not 4 | -2.3 | 0.0 |
+| Double Boil | Costs 0, not 1 | -1.8 | +1.1 |
+| Cloudburst | Also 4 Block | -1.7 | -0.4 |
+| Undertow | Also 2 Block | -1.5 | -0.4 |
+| Whisk | Also 2 Block | -1.4 | -1.1 |
+| Heat Shimmer | Heatwave: 6 Block, not 2 Burn | -0.4 | +1.2 |
+| Weather Front | Costs 0, not 1 | -0.3 | +1.0 |
+| Sunstrike | Heatwave: 4 Burn, not 3 | -0.1 | -0.1 |
+| Forked Lightning | Storm: 6 to ALL, not 4 | +0.9 | +0.7 |
+| Kindle, Call Lightning, Lightning Storm | 2, 1 and 2 more damage | - | +2.7, +0.1, -0.3 |
+
+(±0.4 to 1.7.) Summon Rain is weak too but stays as it was: it is in the starting
+deck, and 4 Block on it alone won the heuristic player 10 more runs in 100.
+
+**The first try was too strong.** Bigger numbers on all of them took the
+heuristic player from 32.5% to 68% with no levels, though each card looked
+only a little better on its own. The ones above are about half that.
+
+| Runs won | Before | After |
+|---|---|---|
+| Heuristic, no levels | 32.5% | 45% |
+| Heuristic, one ladder at 10 | 4-8% | 6-12% |
+| Planned, all at 5 | 82% | 94% |
+| Planned, all at 8 | 30% | 40% |
+| Planned, all at 9 | 9% | 12.5% |
+| Planned, all at 10 | 1.5% | 1% |
+
+(1,000 heuristic and 200 to 240 planned runs, ±3 to 6 points.) So low and
+middle levels are easier than before, and the top is about the same.
+
+Kinds of deck didn't move much: Storm -1.1, Heatwave -3.6 and stealing -9.3
+against random cards. Better single cards aren't enough for them.
+
+**Cards in a run.** A won run without levels shows 59 cards on 20 reward
+screens, 33 of them distilled; the planned player takes 16 (10 distilled), buys
+1 and ends with 27. With everything at 8 it is 31 cards on 15 screens (Snow 5
+takes a choice away), 12 taken, 23 at the end.
+
+Worth watching: Weather Front, Curdle and Double Boil now cost nothing and
+draw a card, so a very small deck might play them over and over. No measured
+run was won with fewer than 16 cards.

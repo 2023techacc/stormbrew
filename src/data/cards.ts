@@ -120,7 +120,7 @@ export const CARDS: Record<string, CardDef> = {
     target: 'enemy',
     effects: [
       { type: 'setWeather', weather: 'heatwave' },
-      { type: 'damage', amount: 5, element: 'fire' },
+      { type: 'damage', amount: 7, element: 'fire' },
       { type: 'addElement', element: 'fire' },
     ],
     text: 'Weather: Heatwave. Deal {damage}. Add 🔥.',
@@ -133,7 +133,7 @@ export const CARDS: Record<string, CardDef> = {
     target: 'enemy',
     effects: [
       { type: 'setWeather', weather: 'storm' },
-      { type: 'damage', amount: 11, element: 'spark' },
+      { type: 'damage', amount: 12, element: 'spark' },
     ],
     text: 'Weather: Storm. Deal {damage}.',
   },
@@ -164,13 +164,13 @@ export const CARDS: Record<string, CardDef> = {
     cost: 1,
     kind: 'skill',
     target: 'self',
-    effects: [{ type: 'holdWeather' }, { type: 'block', amount: 4 }],
-    text: 'Reset weather timer. Gain 4 Block.',
+    effects: [{ type: 'holdWeather' }, { type: 'block', amount: 7 }],
+    text: 'Reset weather timer. Gain 7 Block.',
   },
   doubleBoil: {
     id: 'doubleBoil',
     name: 'Double Boil',
-    cost: 1,
+    cost: 0,
     kind: 'skill',
     target: 'self',
     effects: [{ type: 'brew' }, { type: 'brew' }, { type: 'draw', amount: 1 }],
@@ -242,11 +242,11 @@ export const CARDS: Record<string, CardDef> = {
   curdle: {
     id: 'curdle',
     name: 'Curdle',
-    cost: 1,
+    cost: 0,
     kind: 'skill',
     target: 'enemy',
     effects: [{ type: 'spoil' }, { type: 'draw', amount: 1 }],
-    text: "Its next brew fails. Draw 1.",
+    text: 'Its next brew fails. Draw 1.',
   },
   brace: {
     id: 'brace',
@@ -276,8 +276,8 @@ export const CARDS: Record<string, CardDef> = {
     kind: 'attack',
     target: 'enemy',
     effects: [{ type: 'damage', amount: 10, element: 'fire' }],
-    attuned: { weather: 'heatwave', effects: [{ type: 'applyStatus', status: 'burn', amount: 3 }] },
-    text: 'Deal {damage}. In Heatwave: apply 3 Burn.',
+    attuned: { weather: 'heatwave', effects: [{ type: 'applyStatus', status: 'burn', amount: 4 }] },
+    text: 'Deal {damage}. In Heatwave: apply 4 Burn.',
   },
   staticShock: {
     id: 'staticShock',
@@ -295,9 +295,9 @@ export const CARDS: Record<string, CardDef> = {
     cost: 1,
     kind: 'attack',
     target: 'enemy',
-    effects: [{ type: 'damage', amount: 9, element: 'water' }],
+    effects: [{ type: 'damage', amount: 9, element: 'water' }, { type: 'block', amount: 2 }],
     attuned: { weather: 'rain', effects: [{ type: 'draw', amount: 2 }] },
-    text: 'Deal {damage}. In Rain: draw 2.',
+    text: 'Deal {damage}. Gain 2 Block. In Rain: draw 2.',
   },
   clarity: {
     id: 'clarity',
@@ -414,7 +414,7 @@ export const CARDS: Record<string, CardDef> = {
   weatherFront: {
     id: 'weatherFront',
     name: 'Weather Front',
-    cost: 1,
+    cost: 0,
     kind: 'skill',
     target: 'self',
     effects: [{ type: 'advanceWeather' }, { type: 'draw', amount: 1 }],
@@ -429,8 +429,9 @@ export const CARDS: Record<string, CardDef> = {
     effects: [
       { type: 'setWeather', weather: 'rain' },
       { type: 'damage', amount: 12, element: 'water', all: true },
+      { type: 'block', amount: 4 },
     ],
-    text: 'Weather: Rain. Deal {damage} to ALL.',
+    text: 'Weather: Rain. Deal {damage} to ALL. Gain 4 Block.',
   },
 
   // More commons (Milestone 10).
@@ -453,8 +454,8 @@ export const CARDS: Record<string, CardDef> = {
     kind: 'attack',
     target: 'enemy',
     effects: [{ type: 'damage', amount: 10, element: 'spark' }],
-    attuned: { weather: 'storm', effects: [{ type: 'damage', amount: 4, element: 'spark', all: true }] },
-    text: 'Deal {damage}. In Storm: also 4 to ALL.',
+    attuned: { weather: 'storm', effects: [{ type: 'damage', amount: 6, element: 'spark', all: true }] },
+    text: 'Deal {damage}. In Storm: also 6 to ALL.',
   },
   whisk: {
     id: 'whisk',
@@ -462,8 +463,8 @@ export const CARDS: Record<string, CardDef> = {
     cost: 1,
     kind: 'skill',
     target: 'self',
-    effects: [{ type: 'brew' }, { type: 'draw', amount: 2 }],
-    text: 'Brew. Draw 2.',
+    effects: [{ type: 'brew' }, { type: 'block', amount: 2 }, { type: 'draw', amount: 2 }],
+    text: 'Brew. Gain 2 Block. Draw 2.',
   },
   fogBank: {
     id: 'fogBank',
@@ -491,8 +492,8 @@ export const CARDS: Record<string, CardDef> = {
     kind: 'attack',
     target: 'self',
     effects: [{ type: 'damage', amount: 8, element: 'fire', all: true }],
-    attuned: { weather: 'heatwave', effects: [{ type: 'applyStatus', status: 'burn', amount: 2, all: true }] },
-    text: 'Deal {damage} to ALL. In Heatwave: also 2 Burn.',
+    attuned: { weather: 'heatwave', effects: [{ type: 'block', amount: 6 }] },
+    text: 'Deal {damage} to ALL. In Heatwave: gain 6 Block.',
   },
   hailstones: {
     id: 'hailstones',
@@ -522,12 +523,12 @@ export const CARDS: Record<string, CardDef> = {
   tidalWave: {
     id: 'tidalWave',
     name: 'Tidal Wave',
-    cost: 2,
+    cost: 1,
     kind: 'attack',
     target: 'self',
-    attuned: { weather: 'rain', effects: [{ type: 'damage', amount: 10, element: 'water', all: true }] },
-    effects: [{ type: 'damage', amount: 14, element: 'water', all: true }],
-    text: 'Deal {damage} to ALL. In Rain: also 10 to ALL.',
+    attuned: { weather: 'rain', effects: [{ type: 'damage', amount: 5, element: 'water', all: true }] },
+    effects: [{ type: 'damage', amount: 6, element: 'water', all: true }, { type: 'addElement', element: 'water' }],
+    text: 'Deal {damage} to ALL. Add 💧. In Rain: also 5 to ALL.',
   },
   sunbeam: {
     id: 'sunbeam',
@@ -618,7 +619,7 @@ export const CARDS: Record<string, CardDef> = {
     rarity: 'rare',
     effects: [
       { type: 'setWeather', weather: 'storm' },
-      { type: 'damage', amount: 18, element: 'spark', all: true },
+      { type: 'damage', amount: 20, element: 'spark', all: true },
     ],
     text: 'Weather: Storm. Deal {damage} to ALL.',
   },

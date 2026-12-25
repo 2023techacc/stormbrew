@@ -129,6 +129,7 @@ describe('weather cards', () => {
   it('Cloudburst calls Rain and hits every enemy', () => {
     const s = newCombat(['cloudburst'], { enemies: ['trainingDummy', 'trainingDummy'] });
     play(s, 'cloudburst');
+    expect(s.player.block).toBe(4);
     expect(s.weather.current).toBe('rain');
     expect(dummy(s, 0).hp).toBe(DUMMY_HP - 12);
     expect(dummy(s, 1).hp).toBe(DUMMY_HP - 12);

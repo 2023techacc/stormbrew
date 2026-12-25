@@ -94,7 +94,7 @@ describe('new common cards', () => {
     toHand(s, 'whisk');
     const hand = s.hand.length;
     play(s, 'whisk');
-    expect(s.player.block).toBe(12); // Stoneskin
+    expect(s.player.block).toBe(12 + 2); // Stoneskin, and its own
     expect(s.hand.length).toBe(hand - 1 + 2);
     expect(s.cauldron).toEqual([]);
   });
@@ -120,14 +120,14 @@ describe('new common cards', () => {
     expect(s.player.block).toBe(12);
   });
 
-  it('Heat Shimmer hits every enemy, and Burns them all in a Heatwave', () => {
+  it('Heat Shimmer hits every enemy, and gives Block in a Heatwave', () => {
     const s = newCombat(['heatShimmer', ...filler()], { enemies: ['trainingDummy', 'trainingDummy'] });
     s.weather.current = 'heatwave';
     play(s, 'heatShimmer');
     for (const e of s.enemies) {
       expect(e.hp).toBe(DUMMY_HP - Math.floor(amount('heatShimmer', 'damage') * 1.25)); // fire, +25% in a Heatwave
-      expect(e.statuses.burn).toBe(amount('heatShimmer', 'applyStatus', true));
     }
+    expect(s.player.block).toBe(6);
   });
 
   it('Hailstones hits three times', () => {
@@ -225,8 +225,8 @@ describe('cards for Rain, Clear skies, potions and catching the sky', () => {
     };
     expect(inWeather('raincoat', 'clear')).toEqual([6, 0, 0, 2]);
     expect(inWeather('raincoat', 'rain')).toEqual([11, 0, 0, 2]);
-    expect(inWeather('tidalWave', 'clear')).toEqual([0, 14, 14, 1]);
-    expect(inWeather('tidalWave', 'rain')).toEqual([0, 24, 24, 1]);
+    expect(inWeather('tidalWave', 'clear')).toEqual([0, 6, 6, 2]);
+    expect(inWeather('tidalWave', 'rain')).toEqual([0, 11, 11, 2]);
     expect(inWeather('sunbeam', 'rain')).toEqual([0, 9, 0, 2]);
     expect(inWeather('sunbeam', 'clear')).toEqual([0, 15, 0, 2]);
     expect(inWeather('basking', 'rain')).toEqual([5, 0, 0, 2]);
@@ -327,7 +327,7 @@ describe('rare cards', () => {
     const s = newCombat(['lightningStorm', ...filler()], { enemies: ['trainingDummy', 'trainingDummy'] });
     play(s, 'lightningStorm');
     expect(s.weather.current).toBe('storm');
-    expect([enemy(s, 0).hp, enemy(s, 1).hp]).toEqual([DUMMY_HP - 18, DUMMY_HP - 18]);
+    expect([enemy(s, 0).hp, enemy(s, 1).hp]).toEqual([DUMMY_HP - 20, DUMMY_HP - 20]);
   });
 
   it('Sunbreak clears the sky and gives energy', () => {
