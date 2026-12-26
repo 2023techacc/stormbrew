@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
+  BASIC_RECIPES,
   CONDUCTOR_DAMAGE,
+  MAX_POTIONS,
+  NOON_SUN_DAMAGE,
+  OPEN_SKY_BLOCK,
+  HEARTH_BLOCK,
+  RISING_TIDE_DAMAGE,
   STEADY_HANDS_BLOCK,
+  THUNDERHEAD_BLOCK,
   createCombat,
   endTurn,
   playCard,
@@ -89,7 +96,7 @@ describe('new common cards', () => {
     toHand(s, 'whisk');
     const hand = s.hand.length;
     play(s, 'whisk');
-    expect(s.player.block).toBe(12); // Stoneskin
+    expect(s.player.block).toBe(12 + 2); // Stoneskin, and its own
     expect(s.hand.length).toBe(hand - 1 + 2);
     expect(s.cauldron).toEqual([]);
   });
@@ -115,14 +122,14 @@ describe('new common cards', () => {
     expect(s.player.block).toBe(12);
   });
 
-  it('Heat Shimmer hits every enemy, and Burns them all in a Heatwave', () => {
+  it('Heat Shimmer hits every enemy, and gives Block in a Heatwave', () => {
     const s = newCombat(['heatShimmer', ...filler()], { enemies: ['trainingDummy', 'trainingDummy'] });
     s.weather.current = 'heatwave';
     play(s, 'heatShimmer');
     for (const e of s.enemies) {
       expect(e.hp).toBe(DUMMY_HP - Math.floor(amount('heatShimmer', 'damage') * 1.25)); // fire, +25% in a Heatwave
-      expect(e.statuses.burn).toBe(amount('heatShimmer', 'applyStatus', true));
     }
+    expect(s.player.block).toBe(6);
   });
 
   it('Hailstones hits three times', () => {
@@ -200,6 +207,141 @@ describe('Lasting cards', () => {
   });
 });
 
+describe('cards for Rain, Clear skies, potions and catching the sky', () => {
+  const two = { enemies: ['trainingDummy', 'trainingDummy'] };
+  const lost = (s: CombatState) => s.enemies.map((e) => DUMMY_HP - e.hp);
+  /** The next turn starts in this weather. */
+  const nextTurn = (s: CombatState) => {
+    s.weather.nextChangeTurn = 99;
+    return endTurn(s);
+  };
+
+  it('Raincoat, Tidal Wave, Sunbeam and Basking do more in their weather', () => {
+    const inWeather = (id: string, weather: CombatState['weather']['current']) => {
+      const s = newCombat([id, ...filler()], two);
+      s.weather.current = weather;
+      toHand(s, id);
+      s.player.energy = 3;
+      play(s, id, 0);
+      return [s.player.block, ...lost(s), s.player.energy];
+    };
+    expect(inWeather('raincoat', 'clear')).toEqual([6, 0, 0, 2]);
+    expect(inWeather('raincoat', 'rain')).toEqual([11, 0, 0, 2]);
+    expect(inWeather('tidalWave', 'clear')).toEqual([0, 6, 6, 2]);
+    expect(inWeather('tidalWave', 'rain')).toEqual([0, 11, 11, 2]);
+    expect(inWeather('sunbeam', 'rain')).toEqual([0, 9, 0, 2]);
+    expect(inWeather('sunbeam', 'clear')).toEqual([0, 15, 0, 2]);
+    expect(inWeather('basking', 'rain')).toEqual([5, 0, 0, 2]);
+    expect(inWeather('basking', 'clear')).toEqual([5, 0, 0, 3]);
+  });
+
+  it('Rising Tide hits every enemy for each Water, added or caught', () => {
+    const s = newCombat(['risingTide', 'deluge', 'gatherStone', ...filler()], two);
+    play(s, 'risingTide');
+    s.cauldron = [];
+    play(s, 'deluge');
+    play(s, 'gatherStone');
+    expect(lost(s)).toEqual([RISING_TIDE_DAMAGE * 2, RISING_TIDE_DAMAGE * 2]);
+    s.cauldron = [];
+    s.weather.current = 'rain';
+    nextTurn(s);
+    expect(lost(s)).toEqual([RISING_TIDE_DAMAGE * 3, RISING_TIDE_DAMAGE * 3]);
+    // A full cauldron spills the Rain's Water, so it does nothing.
+    s.cauldron = ['fire', 'fire', 'fire'];
+    nextTurn(s);
+    expect(lost(s)).toEqual([RISING_TIDE_DAMAGE * 3, RISING_TIDE_DAMAGE * 3]);
+  });
+
+  it('Hearth gives Block for each Fire, added or caught', () => {
+    const s = newCombat(['hearth', 'twinEmbers', 'gatherStone', ...filler()], two);
+    play(s, 'hearth');
+    s.cauldron = [];
+    play(s, 'twinEmbers');
+    play(s, 'gatherStone'); // Earth: only the card's own 4 Block
+    expect(s.player.block).toBe(HEARTH_BLOCK * 2 + 4);
+    s.cauldron = [];
+    s.weather.current = 'heatwave';
+    nextTurn(s);
+    expect(s.player.block).toBe(HEARTH_BLOCK);
+  });
+
+  it('Thunderhead gives Block for each attack in a Storm, also one that brings it', () => {
+    const s = newCombat(['thunderhead', 'thunderhead', 'strike', 'callLightning', 'summonRain'], two);
+    play(s, 'thunderhead');
+    s.player.energy = 9;
+    play(s, 'strike', 0);
+    expect(s.player.block).toBe(0); // Clear
+    play(s, 'callLightning', 0);
+    expect(s.player.block).toBe(THUNDERHEAD_BLOCK);
+    play(s, 'thunderhead'); // not an attack; two of them stack
+    play(s, 'strike', 0);
+    expect(s.player.block).toBe(THUNDERHEAD_BLOCK * 3);
+  });
+
+  it('Noon Sun hits every enemy each turn, only in Clear skies, and can win the fight', () => {
+    const s = newCombat(['noonSun', ...filler()], two);
+    play(s, 'noonSun');
+    nextTurn(s);
+    expect(lost(s)).toEqual([NOON_SUN_DAMAGE, NOON_SUN_DAMAGE]);
+    s.weather.current = 'rain';
+    nextTurn(s);
+    expect(lost(s)).toEqual([NOON_SUN_DAMAGE, NOON_SUN_DAMAGE]);
+    s.weather.current = 'clear';
+    for (const e of s.enemies) e.hp = NOON_SUN_DAMAGE;
+    nextTurn(s);
+    expect(s.status).toBe('won');
+  });
+
+  it('Open Sky gives Block and draws a card for each element the weather drops', () => {
+    const handAfter = (exposed: boolean, cards: string[]) => {
+      const s = newCombat([...cards, ...filler(14)]);
+      for (const id of cards) play(s, id);
+      s.weather.current = 'snow';
+      s.cauldron = [];
+      s.player.exposed = exposed;
+      nextTurn(s);
+      return [s.hand.length, s.player.block];
+    };
+    expect(handAfter(true, ['openSky'])).toEqual([5 + 1, OPEN_SKY_BLOCK]);
+    expect(handAfter(false, ['openSky'])).toEqual([5, 0]);
+    expect(handAfter(true, ['openSky', 'skyHarvest'])).toEqual([5 + 2, OPEN_SKY_BLOCK * 2]);
+  });
+
+  it("Skyfall adds the weather's element, and nothing in Clear", () => {
+    const s = newCombat(['skyfall', 'skyfall', ...filler()]);
+    s.cauldron = [];
+    play(s, 'skyfall', 0);
+    expect(s.cauldron).toEqual([]);
+    s.weather.current = 'snow';
+    play(s, 'skyfall', 0);
+    expect(s.cauldron).toEqual(['frost']);
+    expect(lost(s)).toEqual([amount('skyfall', 'damage') * 2]);
+  });
+
+  it('Flask Toss hits harder for each potion carried, and needs a target', () => {
+    const s = newCombat(['flaskToss', 'flaskToss', ...filler()], two);
+    play(s, 'flaskToss', 1);
+    expect(lost(s)).toEqual([0, 8]);
+    s.potions = ['tonic', 'mud'];
+    play(s, 'flaskToss', 0);
+    expect(lost(s)).toEqual([8 + 6, 8]);
+    expect(s.potions).toHaveLength(2);
+    expect(playCard(s, toHand(s, 'flaskToss').uid).ok).toBe(false);
+  });
+
+  it('Quick Mix gives a basic potion if there is room, once a fight', () => {
+    const s = newCombat(['quickMix', ...filler()]);
+    const events = play(s, 'quickMix');
+    expect(s.potions).toHaveLength(1);
+    expect(BASIC_RECIPES).toContain(s.potions[0]);
+    expect(events).toContainEqual({ type: 'potionGained', recipeId: s.potions[0] });
+    expect([...s.hand, ...s.drawPile, ...s.discardPile].some((c) => c.defId === 'quickMix')).toBe(false);
+    const full = newCombat(['quickMix', ...filler()], { potions: Array<string>(MAX_POTIONS).fill('mud') });
+    play(full, 'quickMix');
+    expect(full.potions).toHaveLength(MAX_POTIONS);
+  });
+});
+
 describe('rare cards', () => {
   it('Perfect Brew brews once, working twice', () => {
     const s = newCombat(['perfectBrew', ...filler()]);
@@ -213,7 +355,7 @@ describe('rare cards', () => {
     const s = newCombat(['lightningStorm', ...filler()], { enemies: ['trainingDummy', 'trainingDummy'] });
     play(s, 'lightningStorm');
     expect(s.weather.current).toBe('storm');
-    expect([enemy(s, 0).hp, enemy(s, 1).hp]).toEqual([DUMMY_HP - 18, DUMMY_HP - 18]);
+    expect([enemy(s, 0).hp, enemy(s, 1).hp]).toEqual([DUMMY_HP - 20, DUMMY_HP - 20]);
   });
 
   it('Sunbreak clears the sky and gives energy', () => {

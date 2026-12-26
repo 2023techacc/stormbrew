@@ -213,7 +213,7 @@ How elements improve your deck between fights:
 ## 5. Content Plan
 
 ### 5.1 Starting character: the Stormbrewer
-- 80 HP (75 while the game was one act long). Starter deck (12 cards): 2× Strike, *Pilfer*, 3× Defend, *Gather
+- 80 HP (75 while the game was one act long). Starter deck (12 cards): 3× Strike, 3× Defend, *Gather
   Ember*, *Gather Dew*, *Gather Stone*, *Gather Gust*, *Stir* (Brew) and
   *Summon Rain*.
 - Starting relic: **Copper Cauldron**: start each fight with a random base
@@ -224,30 +224,40 @@ How elements improve your deck between fights:
 
 ### 5.2 Cards
 
-55 cards are made by hand (`src/data/cards.ts`), 8 of them rare (§5.7), and
-every recipe adds two distilled cards (a Flask and an Essence, §11), 109 in all:
+67 cards are made by hand (`src/data/cards.ts`), 14 of them rare (§5.7), and
+every recipe adds two distilled cards (a Flask and an Essence, §11), 121 in all:
 - **Basics**: Strike, Defend, Brace, Ember Bolt, Thunderclap, *Hailstones*
   (3 frost damage 3 times).
 - **Elements**: *Gather Ember / Dew / Stone / Gust*, *Twin Embers*, *Deluge*,
-  *Riptide* (deal 5, add 💧), *Gale Force* (3 to ALL, add 🌬️), *Earthen Wall*
-  (12 Block, add 🪨), *Static Charge* (add ⚡, draw 1), *Rime* (4 Block, add ❄️),
+  *Riptide* (deal 5, add 💧), *Gale Force* (7 to ALL, add 🌬️, draw 1), *Earthen Wall*
+  (14 Block, add 🪨), *Static Charge* (add ⚡, draw 1; Storm: 5 Block), *Rime* (4 Block, add ❄️),
   *Catch the Sky* (add the weather's element, draw 1), *Fan the Flames*
-  (4 Burn, add 🌬️).
+  (4 Burn, 4 Block, add 🌬️).
 - **Brewing**: *Stir*, *Double Boil*, *Simmer* (5 Block, brew), *Catalyst*
-  (the next brew works twice), *Boil Over* (empty the cauldron: 8 damage per
-  element), *Bottle It*, *Whisk* (brew, draw 2).
+  (the next brew works twice), *Boil Over* (costs 0: empty the cauldron, 10 damage per
+  element), *Bottle It*, *Whisk* (brew, 2 Block, draw 2).
 - **Weather**: *Summon Rain*, *Clear Skies*, *Kindle*, *Call Lightning*,
-  *First Frost*, *Cloudburst* (Rain, 7 to ALL), *Shift Winds*, *Hold the Sky*,
+  *First Frost*, *Cloudburst* (Rain, 12 to ALL, 4 Block), *Shift Winds*, *Hold the Sky*,
   *Scatter Clouds*, *Weather Front* (the next weather comes now), *Fog Bank*
   (7 Block, change the next weather).
-- **Attuned** (§3.3): *Frostbite* (Snow: 2 Weak), *Sunstrike* (Heatwave:
-  3 Burn), *Static Shock* (Storm: +1 energy), *Undertow* (Rain: draw 2),
-  *Clarity* (Clear: draw 2 more), *Forked Lightning* (Storm: 4 to ALL too),
-  *Snowdrift* (6 Block; Snow: draw 2), *Heat Shimmer* (5 fire to ALL;
-  Heatwave: 2 Burn to ALL).
-- **Against enemy cauldrons**: *Pilfer*, *Curdle*.
+- **Attuned** (§3.3): *Frostbite* (Snow: 2 Weak), *Sunstrike* (add 🔥; Heatwave:
+  4 Burn), *Static Shock* (Storm: +1 energy), *Undertow* (2 Block; Rain: draw 2),
+  *Clarity* (Clear: draw 3), *Forked Lightning* (Storm: 6 to ALL too),
+  *Snowdrift* (6 Block; Snow: draw 2), *Heat Shimmer* (8 fire to ALL, add 🔥;
+  Heatwave: 6 Block).
+- **Against enemy cauldrons**: *Pilfer* (6 Block if the enemy has a cauldron),
+  *Curdle* (5 Block likewise). Weak against everyone else.
 - **Rare** (§5.7): *Conductor*, *Steady Hands*, *Sky Harvest* (Lasting),
   *Perfect Brew*, *Lightning Storm*, *Sunbreak*, *Hoarfrost*, *Avalanche*.
+- **To finish four kinds of deck** (§12.13). For Rain: *Raincoat* (6 Block;
+  Rain: 5 more), *Tidal Wave* (6 to ALL, add 💧; Rain: 5 more) and *Rising Tide*
+  (rare, Lasting: each 💧 you add deals 4 to ALL). For Clear skies: *Sunbeam*
+  (9 damage; Clear: 6 more), *Basking* (5 Block; Clear: +1 energy) and *Noon
+  Sun* (rare, Lasting: each turn in Clear, 10 to ALL). For potions: *Flask
+  Toss* (8 damage, 3 more for each potion you carry) and *Quick Mix* (rare: a
+  random potion, once a fight). For catching the sky: *Skyfall* (9 damage, add
+  the weather's element) and *Open Sky* (rare, Lasting: each element the
+  weather drops gives 3 Block and a card).
 
 ### 5.3 Enemies (Act 1: the Mirelands)
 
@@ -289,7 +299,7 @@ Strength over a fight.
 
 ### 5.4 Relics
 
-23 relics (found at elites, events and shops), plus 6 boss relics (§5.6):
+25 relics (found at elites, events and shops), plus 6 boss relics (§5.6):
 - **Copper Cauldron** (starting relic): start each fight with a random base element.
 - **Barometer**: the forecast shows the next two weathers.
 - **Weathervane**: whenever the weather changes, gain 3 Block.
@@ -311,6 +321,9 @@ Strength over a fight.
   Pouch** (carry 1 more potion; comes with one), **Hearty Stew** (+10 max HP),
   **Master's Notes** (+1 energy for every three-element brew) and **Golden
   Scale** (shops 20% cheaper, starting with the one you buy it in).
+- From §12.13: **Tasting Cup** (each potion you drink draws a card and gives 1
+  energy) and **Sky Ladle** (whenever the weather drops an element into your
+  cauldron, 4 damage to ALL enemies).
 
 ### 5.5 Events
 
@@ -411,7 +424,7 @@ Part 2 of Milestone 10 added rare cards, relics, recipes, potions and events
   20% in Act 3, and 25% / 30% / 35% after elites. After an act's boss all
   three cards are rare. Every shop sells two common cards and one rare
   (70–85 gold), and the Frozen Lake and Sky Merchant offer a choice of three.
-- **Lasting cards.** Three rares are *Lasting*: once played they leave the
+- **Lasting cards.** Some rares are *Lasting* (three at first, now eight): once played they leave the
   fight, and their effect stays until it ends. They show as small badges next
   to your name in the fight (tap one to read it), and more copies stack.
   - **Conductor** (1 energy): whenever the weather changes, 8 damage to ALL
@@ -419,8 +432,10 @@ Part 2 of Milestone 10 added rare cards, relics, recipes, potions and events
   - **Steady Hands** (1): every brew also gives 4 Block.
   - **Sky Harvest** (1): out in the open, you catch the weather's element
     twice each turn.
+  - **Thunderhead** (1): in Storm, every attack you play gives 4 Block.
+  - **Hearth** (1): every 🔥 that goes into your cauldron gives 3 Block.
 - **The other rares**: *Perfect Brew* (1: brew, and it works twice),
-  *Lightning Storm* (2: Storm, 10 to ALL), *Sunbreak* (0: Clear, +1 energy),
+  *Lightning Storm* (2: Storm, 20 to ALL), *Sunbreak* (0: Clear, +1 energy),
   *Hoarfrost* (1: double your Block) and *Avalanche* (1: damage equal to your
   Block), which reward piling up Block in Snow.
 - **Recipes**: *Overcharge* (⚡⚡: +2 energy), *Ice Storm* (❄️❄️: 2 Weak to
@@ -438,9 +453,9 @@ Part 2 of Milestone 10 added rare cards, relics, recipes, potions and events
 
 | | In the game now |
 |---|---|
-| Cards | 55 made by hand (8 rare, 3 of them Lasting), plus 54 distilled |
+| Cards | 67 made by hand (14 rare, 8 of them Lasting), plus 54 distilled |
 | Recipes | 27 |
-| Relics | 23, plus 6 boss relics and the starting relic |
+| Relics | 25, plus 6 boss relics and the starting relic |
 | Events | 11 (6 to 10 in each act) |
 | Enemies | 20 normal enemies, 9 elites and 3 bosses over three acts |
 
@@ -830,7 +845,7 @@ it is (cost).
 - **B. Enemy cauldrons**: the Mire Witch (Fireball, then Tonic), the Frost Golem
   (Permafrost) and the boss (brews what it steals from you) fill their own
   cauldrons; intents show an incoming brew's damage. *Pilfer* steals an element
-  from an enemy's cauldron (it's in the starter deck), *Curdle* spoils their next
+  from an enemy's cauldron, *Curdle* spoils their next
   brew. Watching an enemy brew teaches you the recipe.
 - **C. The Sky Deck**: the forecast is drawn from your weather cards. You start
   with one of each basic weather; shops sell more (Monsoon, Squall, Heat Dome,
@@ -1266,3 +1281,214 @@ cards a turn in Snow was tried and made mixes much harder (all at 8: 31% to
 19%). The model was trained again on 52,000 fights with these rules.
 
 Still open: attacks are a little worse than Block, mostly in Act 1.
+
+### 12.13 Finishing half-built decks, and what is really weak
+
+Four kinds of deck had pieces but no payoff: Rain, Clear skies, potions, and
+catching the sky. Ten cards and two relics fill them (§5.2, §5.4).
+
+**The planned player was unfair to potions.** Its training counted a potion
+made during a fight and then drunk as a potion lost, and one kept as nothing.
+So it never took Bottle It, Quick Mix or the Bottomless Flask, which are among
+the best cards and boss relics when measured. The training now counts how many
+potions a fight costs or gains; it takes them, and wins 64% of runs with
+everything at 7 (59% before; 200 runs, so this may be chance).
+
+**Kinds of deck.** The same 655 fights with decks built from one kind of card
+(5, 9 or 12 of them in Acts 1, 2 and 3) and two of its relics, compared with
+random cards. HP saved per fight, ±1 to 2:
+
+| Deck | HP saved | Fights won |
+|---|---|---|
+| The planned player's own choices | 9.8 | 100% |
+| Changing the weather | 9.4 | 99% |
+| Potions (new cards) | 9.0 | 96% |
+| Rain (new cards) | 6.2 | 99% |
+| Brewing often | 6.1 | 96% |
+| Weak | 5.6 | 99% |
+| Snow and Block | 5.1 | 96% |
+| Clear skies (new cards) | 4.1 | 99% |
+| Catching the sky (new cards) | 3.2 | 95% |
+| Storm | -2.0 | 96% |
+| Heatwave and Burn | -3.5 | 96% |
+| Stealing from cauldrons | -11.3 | 83% |
+
+Taking a kind's cards whenever they are offered (whole runs, everything at 7,
+160 each) changed the runs won by +1 to -6 points, all within chance. But such a
+deck ended with only 1 to 4 of its cards out of 22: there are now 51 common
+cards, so a deck rarely comes together. This is a bigger obstacle than most
+cards being weak.
+
+**Cards nobody takes.** Two copies added to the same deck, HP saved per fight
+(±0.5 in the planned player's decks, ±1 to 2 in the card's own kind of deck;
+two Defends cost 0.9, two Strikes 1.8):
+
+- **Really weak**: Curdle (-2.0, own deck -3.7), Hold the Sky (-1.2, -2.3),
+  Double Boil (-1.6, -1.8), Undertow (-1.5, -1.5), Whisk (-1.3, -1.4), Summon
+  Rain (-1.6, -0.7), Heat Shimmer (-1.9, -0.4), Weather Front (-1.9, -0.3).
+  Of the new cards, Tidal Wave (own deck -2.8, even after it was made stronger),
+  and like it Cloudburst (-1.7).
+- **Fine, but passed over**: Raincoat (+0.1, +1.2), Basking (-0.5, +0.8),
+  Shift Winds (own deck +1.1), Snowdrift (-0.1, -0.4), Hoarfrost (-0.5, -0.2).
+- **Only in its own deck**: Noon Sun (one copy: -1.5, own deck +1.2) and
+  Rising Tide (+0.6, +2.9).
+- The Philosopher's Stone saves 1.4, the least of the boss relics (the others
+  2.4 to 3.8). The Iron Cauldron, Cloud Seed, Alembic, Barometer, Sun Stone,
+  Lightning Rod and Ember Charm save nothing that can be measured (±0.2 to 0.5).
+  Relics that pay outside fights can't be measured this way.
+
+Winning runs stayed about as hard: planned player with everything at 5, 8, 9 and
+10: 82%, 30%, 9% and 1.5%; heuristic player 32.5% with no levels and 4 to 8%
+with one ladder at 10.
+
+Still open: Storm, Heatwave and stealing need stronger cards, and decks need a
+way to find the cards of their kind.
+
+### 12.14 Fixing the weak cards
+
+The cards 12.13 found weak, and the Storm and Heatwave attacks. HP saved by two
+copies in the card's own kind of deck (two Defends cost 0.4 there in Rain, 1.6
+when brewing):
+
+| Card | Change | Before | After |
+|---|---|---|---|
+| Curdle | Costs 0, not 1 | -3.7 | 0.0 |
+| Tidal Wave | Costs 1: 6 to ALL and 💧; Rain: 5 more | -2.8 | +0.8 |
+| Hold the Sky | 7 Block, not 4 | -2.3 | 0.0 |
+| Double Boil | Costs 0, not 1 | -1.8 | +1.1 |
+| Cloudburst | Also 4 Block | -1.7 | -0.4 |
+| Undertow | Also 2 Block | -1.5 | -0.4 |
+| Whisk | Also 2 Block | -1.4 | -1.1 |
+| Heat Shimmer | Heatwave: 6 Block, not 2 Burn | -0.4 | +1.2 |
+| Weather Front | Costs 0, not 1 | -0.3 | +1.0 |
+| Sunstrike | Heatwave: 4 Burn, not 3 | -0.1 | -0.1 |
+| Forked Lightning | Storm: 6 to ALL, not 4 | +0.9 | +0.7 |
+| Kindle, Call Lightning, Lightning Storm | 2, 1 and 2 more damage | - | +2.7, +0.1, -0.3 |
+
+(±0.4 to 1.7.) Summon Rain is weak too but stays as it was: it is in the starting
+deck, and 4 Block on it alone won the heuristic player 10 more runs in 100.
+
+**The first try was too strong.** Bigger numbers on all of them took the
+heuristic player from 32.5% to 68% with no levels, though each card looked
+only a little better on its own. The ones above are about half that.
+
+| Runs won | Before | After |
+|---|---|---|
+| Heuristic, no levels | 32.5% | 45% |
+| Heuristic, one ladder at 10 | 4-8% | 6-12% |
+| Planned, all at 5 | 82% | 94% |
+| Planned, all at 8 | 30% | 40% |
+| Planned, all at 9 | 9% | 12.5% |
+| Planned, all at 10 | 1.5% | 1% |
+
+(1,000 heuristic and 200 to 240 planned runs, ±3 to 6 points.) So low and
+middle levels are easier than before, and the top is about the same.
+
+Kinds of deck didn't move much: Storm -1.1, Heatwave -3.6 and stealing -9.3
+against random cards. Better single cards aren't enough for them.
+
+**Cards in a run.** A won run without levels shows 59 cards on 20 reward
+screens, 33 of them distilled; the planned player takes 16 (10 distilled), buys
+1 and ends with 27. With everything at 8 it is 31 cards on 15 screens (Snow 5
+takes a choice away), 12 taken, 23 at the end.
+
+Worth watching: Weather Front, Curdle and Double Boil now cost nothing and
+draw a card, so a very small deck might play them over and over. No measured
+run was won with fewer than 16 cards.
+
+### 12.15 Thief cards as counters, and cards without a concept
+
+**Stealing is no longer a kind of deck.** Pilfer and Curdle are now good against
+enemies with a cauldron (nine of them, with the bosses of Acts 1 and 3) and weak
+against the rest. A new effect, `againstCauldron`, works only on those enemies.
+An empty cauldron counts, because the Eye of the Storm fills its own only by
+stealing. Block was tried against extra damage: 5 or 8 more damage helped little.
+
+HP saved a fight by two copies (1,643 fights, 164 of them against brewing bosses):
+
+| | Brewing boss | Brewing enemy | No cauldron |
+|---|---|---|---|
+| Curdle: 5 Block | 1.2 -> 7.4 | 1.3 -> 4.2 | 0.0 -> 0.0 |
+| Pilfer: 6 Block | -2.2 -> 4.2 | -0.9 -> 1.9 | -1.4 -> -1.4 |
+
+**Cards that belong to no concept** have to be worth taking alone (±0.4; Defend is
+worth -0.7, Strike -1.8):
+
+| Card | Change | Before | After |
+|---|---|---|---|
+| Brace | 9 Block, not 8 | 1.1 | 1.5 |
+| Earthen Wall | 14 Block, not 12 | 1.1 | 1.3 |
+| Gale Force | 7 to ALL, not 6; draws 1 | -0.3 | 0.7 |
+| Boil Over | Costs 0, not 1; 10 per element, not 8 | -1.5 | 0.5 |
+| Gather Gust | Also 2 Block | -1.0 | 0.1 |
+| Thunderclap | 20 damage and 2 Weak, not 18 and 1 | -0.9 | -0.2 |
+
+Stir (0.0) stays: it costs nothing, is in the starting deck and every brewing deck
+needs it.
+
+**Pilfer left the starting deck** for a third Strike. With it there the same
+changes took the heuristic player from 45% to about 60%; without, to 51.5%.
+
+| Runs won | Before | After |
+|---|---|---|
+| Heuristic, no levels | 45% | 51.5% |
+| Heuristic, one ladder at 10 | 6-12% | 11-18% |
+| Planned, all at 5 | 94% | 90% |
+| Planned, all at 7 | 71% | 65% |
+| Planned, all at 8 | 40% | 33% |
+| Planned, all at 9 | 12.5% | 18.5% |
+| Planned, all at 10 | 1% | 1.5% |
+
+(±2 to 7 points: the planned player's numbers are the same within the error.)
+
+### 12.16 Storm and Heatwave decks, and free cards that draw
+
+**Free cards.** A card that costs 0 and isn't rare draws only when a condition
+holds (a test checks this for every card):
+
+| Card | Draws 1 when |
+|---|---|
+| Curdle | It spoils a brew (so not again until the enemy has brewed). Its 5 Block too |
+| Double Boil | Your cauldron was full |
+| Weather Front | Played in Clear |
+| Scatter Clouds | Played in Storm |
+| Clarity | Played in Clear (draws 3) |
+
+To see if they can go round for ever, random decks with up to six free cards
+played nothing but those. With 6 cards in the deck 20.5% never stopped before and
+1.5% now; with 10, 3.7% and 0.6%; with 14 or more, 0.1% and none. What is left is
+mostly Clarity in Clear. The effect `if` holds the conditions and replaces
+`againstCauldron`.
+
+**Storm and Heatwave** had no card that made the deck: they only had attacks, and
+attacks alone save little HP. Each has a rare Lasting card now, and both give
+Block for what the deck does anyway.
+
+- **Thunderhead** (Storm: 4 Block for each attack): +2.4 in a Storm deck.
+- **Hearth** (3 Block for each 🔥 into the cauldron, caught from the sky too): +1.8.
+  Tried first and dropped: Burn that doesn't fade (-2.0), 3 Burn to ALL each turn
+  in a Heatwave (-2.0) and 4 Block whenever you apply Burn (+1.1).
+- Static Charge: 5 Block in Storm. Fan the Flames: 4 Block. Sunstrike and Heat
+  Shimmer add 🔥 (-1.2 -> +1.1 and -0.3 -> +1.6 in a Heatwave deck).
+
+| HP saved against random cards | Before | After | In Act 1, 2, 3 |
+|---|---|---|---|
+| Storm | -1.1 | +2.0 | -1.3, 1.7, 6.3 |
+| Heatwave | -3.6 | +1.5 | -2.8, 2.7, 5.5 |
+
+(±0.9; in the same fights Snow 2.5, Clear 2.1, brewing 2.8, Rain 6.6, changing
+the weather 8.1.) Both still start slowly: they are weaker than random cards in Act 1.
+
+| Runs won | Before | After |
+|---|---|---|
+| Heuristic, no levels | 51.5% | 59% |
+| Heuristic, one ladder at 10 | 11-18% | 11-19% |
+| Planned, all at 5 | 90% | 90.5% |
+| Planned, all at 7 | 65% | 59.5% |
+| Planned, all at 8 | 33% | 39% |
+| Planned, all at 9 | 18.5% | 20% |
+| Planned, all at 10 | 1.5% | 4.5% |
+
+(±2 to 7 points.) The planned player takes Fan the Flames 63-93% and Sunstrike
+43-79% of the time now, but Thunderhead and Hearth only 0-12%: it rarely has the
+deck for them when they turn up. Its Curdle picks fell from 87-98% to 45-62%.

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { cannotPlayReason, createCombat, isAttuned, playCard, type CombatSetup } from '../src/core/combat';
-import type { CombatState, ElementId } from '../src/core/types';
+import type { CombatState, ElementId, WeatherId } from '../src/core/types';
+import { CARDS } from '../src/data/cards';
 import { getSkyCard } from '../src/data/sky';
 import { skyWeather } from '../src/core/weather';
 
@@ -95,11 +96,11 @@ describe('brewing cards', () => {
     expect(s.doubleNext).toBe(0);
   });
 
-  it('Boil Over empties the cauldron for 8 damage per element', () => {
+  it('Boil Over empties the cauldron for 10 damage per element', () => {
     const s = newCombat(['boilOver', 'boilOver']);
     s.cauldron = ['fire', 'water', 'earth'];
     play(s, 'boilOver', 0);
-    expect(dummy(s).hp).toBe(DUMMY_HP - 24);
+    expect(dummy(s).hp).toBe(DUMMY_HP - 30);
     expect(s.cauldron).toEqual([]);
     const second = s.hand.find((c) => c.defId === 'boilOver');
     if (!second) throw new Error('no second Boil Over');
@@ -116,6 +117,31 @@ describe('brewing cards', () => {
   });
 });
 
+describe('free cards', () => {
+  it('only rare ones draw with no condition', () => {
+    const free = Object.values(CARDS).filter((c) => c.cost === 0 && c.rarity !== 'rare');
+    expect(free.length).toBeGreaterThan(0);
+    expect(free.filter((c) => c.effects.some((e) => e.type === 'draw')).map((c) => c.id)).toEqual([]);
+  });
+
+  it('draw when their condition holds', () => {
+    // How many cards are left in a hand of two after playing one of them.
+    const handAfter = (id: string, weather: WeatherId, cauldron: ElementId[] = []) => {
+      const s = newCombat([id, ...Array<string>(12).fill('defend')], { startWeather: weather });
+      s.hand = [{ uid: 901, defId: id }, { uid: 902, defId: 'defend' }];
+      s.cauldron = [...cauldron];
+      play(s, id);
+      return s.hand.length;
+    };
+    for (const [id, yes, no] of [['clarity', 'clear', 'rain'], ['weatherFront', 'clear', 'rain'], ['scatterClouds', 'storm', 'clear']] as const) {
+      expect(handAfter(id, yes)).toBe(id === 'clarity' ? 4 : 2);
+      expect(handAfter(id, no)).toBe(1);
+    }
+    expect(handAfter('doubleBoil', 'clear', ['earth', 'earth', 'water'])).toBe(2);
+    expect(handAfter('doubleBoil', 'clear', ['earth', 'earth'])).toBe(1);
+  });
+});
+
 describe('weather cards', () => {
   it('Weather Front brings the next weather now', () => {
     const s = newCombat(['weatherFront', 'defend']);
@@ -129,6 +155,7 @@ describe('weather cards', () => {
   it('Cloudburst calls Rain and hits every enemy', () => {
     const s = newCombat(['cloudburst'], { enemies: ['trainingDummy', 'trainingDummy'] });
     play(s, 'cloudburst');
+    expect(s.player.block).toBe(4);
     expect(s.weather.current).toBe('rain');
     expect(dummy(s, 0).hp).toBe(DUMMY_HP - 12);
     expect(dummy(s, 1).hp).toBe(DUMMY_HP - 12);

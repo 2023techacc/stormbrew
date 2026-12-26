@@ -212,6 +212,7 @@ export const es: Record<MessageKey, string> = {
   'ev.weatherPlayer': 'Cambias el clima a {weather}.',
   'ev.potion': '¡Te bebes {name}!',
   'ev.bottled': '¡Guardas {name} en un frasco para después!',
+  'ev.potionGained': 'Has obtenido una poción: {name}.',
   'ev.sludge': '{used} se queda en Cieno.',
   'ev.brew': '{used} → ¡{name}!',
   'ev.forecast': 'Las nubes se mueven: después viene {sky}.',

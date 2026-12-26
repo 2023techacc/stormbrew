@@ -54,7 +54,7 @@ const KILL_BONUS = 12;
 const POTION_VALUE = 8;
 const WIN_VALUE = 1000;
 /** What a Lasting card in play is worth at the start of a fight (less as the enemies' HP runs out). */
-export const LASTING_VALUE: Record<LastingId, number> = { conductor: 14, steadyHands: 10, skyHarvest: 8 };
+export const LASTING_VALUE: Record<LastingId, number> = { conductor: 14, steadyHands: 10, skyHarvest: 8, risingTide: 10, noonSun: 10, openSky: 10, thunderhead: 12, hearth: 12 };
 
 export type Action = { kind: 'card'; uid: number; target?: number } | { kind: 'potion'; index: number; target?: number };
 
@@ -99,8 +99,17 @@ export function effectsValue(effects: readonly Effect[], enemies = 1): number {
       case 'spoil':
         value += 1.5;
         break;
+      case 'if':
+        value += effectsValue(e.effects) * 0.4; // about the share of fights with a brewing enemy, or of turns with a full cauldron
+        break;
       case 'lasting':
         value += LASTING_VALUE[e.card] * 0.6;
+        break;
+      case 'potionDamage':
+        value += (e.amount + e.each) * W_ENEMY;
+        break;
+      case 'gainPotion':
+        value += POTION_VALUE;
         break;
       case 'doubleBlock':
       case 'blockDamage':

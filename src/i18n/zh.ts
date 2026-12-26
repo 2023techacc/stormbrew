@@ -209,6 +209,7 @@ export const zh: Record<MessageKey, string> = {
   'ev.weatherPlayer': '你召来了{weather}。',
   'ev.potion': '你喝下了{name}！',
   'ev.bottled': '把{name}装进瓶子留着以后用！',
+  'ev.potionGained': '你获得了药水：{name}。',
   'ev.sludge': '{used}变成了残渣。',
   'ev.brew': '{used} → {name}！',
   'ev.forecast': '云层在移动：接下来是{sky}。',

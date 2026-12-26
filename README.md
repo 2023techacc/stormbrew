@@ -5,7 +5,7 @@ A roguelike deck-builder like *Slay the Spire*, built around **weather** and **b
 - **Weather** changes every few turns. The player, enemies, and events can also change it, and it alters the rules for everyone in the fight.
 - **Brewing** combines elements in a cauldron. Different combinations produce different results, including brews that change the weather.
 - A run climbs **three acts** (the Mirelands, the Frostpeaks and the Sky Citadel), each with its own enemies, elites and boss, and a boss relic to choose between acts.
-- **Rare cards** turn up now and then (more often in later acts), among them **Lasting** cards whose effect stays for the whole fight. The game has 55 cards (plus a Flask and an Essence card for each of its 27 recipes), 23 relics and 11 events.
+- **Rare cards** turn up now and then (more often in later acts), among them **Lasting** cards whose effect stays for the whole fight. The game has 67 cards (plus a Flask and an Essence card for each of its 27 recipes), 25 relics and 11 events.
 - **Weather levels**: winning opens harder climbs, with a separate level for each weather (Storm, Rain, Heatwave, Snow) that you can mix freely. The Records screen keeps your wins, best levels and latest runs.
 
 Made for **Android (APK)** first, and also runs in a web browser. iOS and desktop builds may come later.

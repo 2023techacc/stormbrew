@@ -42,6 +42,12 @@ export const RELICS: Record<string, RelicDef> = {
     name: "Master's Notes",
     text: 'Whenever you brew a three-element recipe, gain 1 energy.',
   },
+  tastingCup: { id: 'tastingCup', name: 'Tasting Cup', text: 'Whenever you drink a potion, draw a card and gain 1 energy.' },
+  skyLadle: {
+    id: 'skyLadle',
+    name: 'Sky Ladle',
+    text: 'Whenever the weather drops an element into your cauldron, deal 4 damage to ALL enemies.',
+  },
   goldenScale: { id: 'goldenScale', name: 'Golden Scale', text: 'Shops are 20% cheaper.' },
 
   // Boss relics: after an act's boss you pick one of three. Strong, and the energy ones have a catch.

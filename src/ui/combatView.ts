@@ -868,6 +868,8 @@ function describeEvents(state: CombatState, events: CombatEvent[]): string {
       messages.push(`${WEATHERS[event.to].icon} ${what} ${weatherEffect(event.to, state.rules)}`);
     } else if (event.type === 'potion') {
       messages.push(`${ICONS.potion} ${t('ev.potion', { name: recipeName(event.recipeId) })}`);
+    } else if (event.type === 'potionGained') {
+      messages.push(`${ICONS.potion} ${t('ev.potionGained', { name: recipeName(event.recipeId) })}`);
     } else if (event.type === 'brew' && event.bottled) {
       messages.push(`${ICONS.potion} ${t('ev.bottled', { name: recipeName(event.recipeId) })}`);
     } else if (event.type === 'brew') {

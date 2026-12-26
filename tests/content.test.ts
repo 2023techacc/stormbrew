@@ -91,14 +91,14 @@ describe('weather-control cards', () => {
     expect(s.weather.nextChangeTurn).toBe(4);
     play(s, 'holdTheSky');
     expect(s.weather.nextChangeTurn).toBe(3 + 3);
-    expect(s.player.block).toBe(4);
+    expect(s.player.block).toBe(7);
   });
 
   it('Call Lightning sets Storm and deals damage', () => {
     const s = newCombat(['callLightning', 'defend', 'defend', 'defend', 'defend']);
     play(s, 'callLightning', 0);
     expect(s.weather.current).toBe('storm');
-    expect(s.enemies[0]?.hp).toBe(enemyHp('cinderImp') - 11);
+    expect(s.enemies[0]?.hp).toBe(enemyHp('cinderImp') - 12);
   });
 
   it('Double Boil brews twice', () => {

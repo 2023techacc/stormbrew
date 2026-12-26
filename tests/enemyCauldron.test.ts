@@ -74,6 +74,20 @@ describe('enemy cauldrons', () => {
     expect(events).toContainEqual({ type: 'pilfer', index: 0, element: 'fire', kept: true });
     expect(witch(s).cauldron).toEqual([]);
     expect(s.cauldron).toEqual(['fire']);
+    expect(s.player.block).toBe(6);
+  });
+
+  it('Pilfer and Curdle give Block only against an enemy with a cauldron', () => {
+    const block = (enemy: string, card: string, hp?: number) => {
+      const s = newCombat({ deck: [card, 'defend', 'defend', 'defend', 'defend'], enemies: [enemy, 'mireWitch'] });
+      if (hp) witch(s).hp = hp;
+      play(s, card, 0);
+      return s.player.block;
+    };
+    // An empty cauldron counts: the Eye of the Storm only fills its own by stealing.
+    for (const enemy of ['mireWitch', 'eyeOfTheStorm']) expect([block(enemy, 'pilfer'), block(enemy, 'curdle')]).toEqual([6, 5]);
+    expect([block('trainingDummy', 'pilfer'), block('trainingDummy', 'curdle')]).toEqual([0, 0]);
+    expect(block('mireWitch', 'pilfer', 1)).toBe(0); // it died first, and the other witch doesn't count
   });
 
   it('a stolen element is lost if your cauldron is full', () => {
@@ -97,6 +111,15 @@ describe('enemy cauldrons', () => {
     expect(events).toContainEqual({ type: 'enemyBrew', index: 0, recipeId: 'sludge', used: ['fire', 'fire'] });
     expect(s.player.hp).toBe(hp); // Ward only, no Fireball
     expect(witch(s).spoiled).toBe(false);
+  });
+
+  it('Curdle pays only once for each brew it spoils', () => {
+    const s = newCombat({ deck: ['curdle', 'curdle', ...Array<string>(12).fill('defend')] });
+    s.hand = [901, 902].map((uid) => ({ uid, defId: 'curdle' }));
+    play(s, 'curdle', 0);
+    expect([s.player.block, s.hand.length]).toEqual([5, 1 + 1]);
+    play(s, 'curdle', 0); // already spoiled
+    expect([s.player.block, s.hand.length]).toEqual([5, 1]);
   });
 
   it('the Eye of the Storm brews what it steals from you', () => {

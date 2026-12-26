@@ -8,7 +8,13 @@ export type ElementId = 'fire' | 'water' | 'earth' | 'air' | 'spark' | 'frost';
 export type StatusId = 'burn' | 'weak';
 
 /** Lasting cards: their effect stays for the rest of the fight (see core/combat.ts). */
-export type LastingId = 'conductor' | 'steadyHands' | 'skyHarvest';
+export type LastingId = 'conductor' | 'steadyHands' | 'skyHarvest' | 'risingTide' | 'noonSun' | 'openSky' | 'thunderhead' | 'hearth';
+
+/**
+ * When an `if` effect works: `brewer`, the target has a cauldron; `unspoiled`,
+ * it also has a brew left to spoil; `fullCauldron`, yours is full.
+ */
+export type EffectCondition = 'brewer' | 'unspoiled' | 'fullCauldron';
 
 /**
  * Effects are shared by cards and brews. `all` hits every enemy; otherwise
@@ -40,10 +46,16 @@ export type Effect =
   | { type: 'boilOver'; amount: number }
   /** The next brew this fight is bottled as a potion instead of used. */
   | { type: 'bottle' }
+  /** Damage to the target, with `each` more for every potion carried. */
+  | { type: 'potionDamage'; amount: number; each: number }
+  /** A random basic potion, if there is room for it. */
+  | { type: 'gainPotion' }
   /** Take the newest element from the target enemy's cauldron into yours. */
   | { type: 'steal' }
   /** The target enemy's next brew fails (becomes Sludge). */
   | { type: 'spoil' }
+  /** More effects, only when the condition holds. */
+  | { type: 'if'; when: EffectCondition; effects: Effect[] }
   /** Stays for the rest of the fight (the card is a Lasting card). */
   | { type: 'lasting'; card: LastingId }
   /** Doubles the player's Block. */
@@ -277,6 +289,8 @@ export type CombatEvent =
   | { type: 'skyAdded'; index: number; cards: string[] }
   | { type: 'brew'; recipeId: string; used: ElementId[]; bottled?: boolean }
   | { type: 'potion'; recipeId: string }
+  /** A card gave the player a potion. */
+  | { type: 'potionGained'; recipeId: string }
   | { type: 'heal'; amount: number }
   /** An enemy took an element from the player's cauldron. */
   | { type: 'steal'; index: number; element: ElementId }
