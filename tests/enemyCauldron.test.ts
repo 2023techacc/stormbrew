@@ -113,6 +113,15 @@ describe('enemy cauldrons', () => {
     expect(witch(s).spoiled).toBe(false);
   });
 
+  it('Curdle pays only once for each brew it spoils', () => {
+    const s = newCombat({ deck: ['curdle', 'curdle', ...Array<string>(12).fill('defend')] });
+    s.hand = [901, 902].map((uid) => ({ uid, defId: 'curdle' }));
+    play(s, 'curdle', 0);
+    expect([s.player.block, s.hand.length]).toEqual([5, 1 + 1]);
+    play(s, 'curdle', 0); // already spoiled
+    expect([s.player.block, s.hand.length]).toEqual([5, 1]);
+  });
+
   it('the Eye of the Storm brews what it steals from you', () => {
     const s = newCombat({ enemies: ['eyeOfTheStorm'] });
     const eye = witch(s);

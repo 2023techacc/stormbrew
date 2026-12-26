@@ -56,7 +56,7 @@ function traitsOf(def: CardDef): Record<Trait, number> {
       case 'lasting':
         traits[e.type] += share;
         break;
-      case 'againstCauldron':
+      case 'if':
         for (const inner of e.effects) add(inner, share * 0.4);
         break;
       case 'setWeather':

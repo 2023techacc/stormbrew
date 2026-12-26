@@ -224,15 +224,15 @@ How elements improve your deck between fights:
 
 ### 5.2 Cards
 
-65 cards are made by hand (`src/data/cards.ts`), 12 of them rare (§5.7), and
-every recipe adds two distilled cards (a Flask and an Essence, §11), 119 in all:
+67 cards are made by hand (`src/data/cards.ts`), 14 of them rare (§5.7), and
+every recipe adds two distilled cards (a Flask and an Essence, §11), 121 in all:
 - **Basics**: Strike, Defend, Brace, Ember Bolt, Thunderclap, *Hailstones*
   (3 frost damage 3 times).
 - **Elements**: *Gather Ember / Dew / Stone / Gust*, *Twin Embers*, *Deluge*,
   *Riptide* (deal 5, add 💧), *Gale Force* (7 to ALL, add 🌬️, draw 1), *Earthen Wall*
-  (14 Block, add 🪨), *Static Charge* (add ⚡, draw 1), *Rime* (4 Block, add ❄️),
+  (14 Block, add 🪨), *Static Charge* (add ⚡, draw 1; Storm: 5 Block), *Rime* (4 Block, add ❄️),
   *Catch the Sky* (add the weather's element, draw 1), *Fan the Flames*
-  (4 Burn, add 🌬️).
+  (4 Burn, 4 Block, add 🌬️).
 - **Brewing**: *Stir*, *Double Boil*, *Simmer* (5 Block, brew), *Catalyst*
   (the next brew works twice), *Boil Over* (costs 0: empty the cauldron, 10 damage per
   element), *Bottle It*, *Whisk* (brew, 2 Block, draw 2).
@@ -240,10 +240,10 @@ every recipe adds two distilled cards (a Flask and an Essence, §11), 119 in all
   *First Frost*, *Cloudburst* (Rain, 12 to ALL, 4 Block), *Shift Winds*, *Hold the Sky*,
   *Scatter Clouds*, *Weather Front* (the next weather comes now), *Fog Bank*
   (7 Block, change the next weather).
-- **Attuned** (§3.3): *Frostbite* (Snow: 2 Weak), *Sunstrike* (Heatwave:
+- **Attuned** (§3.3): *Frostbite* (Snow: 2 Weak), *Sunstrike* (add 🔥; Heatwave:
   4 Burn), *Static Shock* (Storm: +1 energy), *Undertow* (2 Block; Rain: draw 2),
-  *Clarity* (Clear: draw 2 more), *Forked Lightning* (Storm: 6 to ALL too),
-  *Snowdrift* (6 Block; Snow: draw 2), *Heat Shimmer* (8 fire to ALL;
+  *Clarity* (Clear: draw 3), *Forked Lightning* (Storm: 6 to ALL too),
+  *Snowdrift* (6 Block; Snow: draw 2), *Heat Shimmer* (8 fire to ALL, add 🔥;
   Heatwave: 6 Block).
 - **Against enemy cauldrons**: *Pilfer* (6 Block if the enemy has a cauldron),
   *Curdle* (5 Block likewise). Weak against everyone else.
@@ -424,7 +424,7 @@ Part 2 of Milestone 10 added rare cards, relics, recipes, potions and events
   20% in Act 3, and 25% / 30% / 35% after elites. After an act's boss all
   three cards are rare. Every shop sells two common cards and one rare
   (70–85 gold), and the Frozen Lake and Sky Merchant offer a choice of three.
-- **Lasting cards.** Some rares are *Lasting* (three at first, now six): once played they leave the
+- **Lasting cards.** Some rares are *Lasting* (three at first, now eight): once played they leave the
   fight, and their effect stays until it ends. They show as small badges next
   to your name in the fight (tap one to read it), and more copies stack.
   - **Conductor** (1 energy): whenever the weather changes, 8 damage to ALL
@@ -432,6 +432,8 @@ Part 2 of Milestone 10 added rare cards, relics, recipes, potions and events
   - **Steady Hands** (1): every brew also gives 4 Block.
   - **Sky Harvest** (1): out in the open, you catch the weather's element
     twice each turn.
+  - **Thunderhead** (1): in Storm, every attack you play gives 4 Block.
+  - **Hearth** (1): every 🔥 that goes into your cauldron gives 3 Block.
 - **The other rares**: *Perfect Brew* (1: brew, and it works twice),
   *Lightning Storm* (2: Storm, 20 to ALL), *Sunbreak* (0: Clear, +1 energy),
   *Hoarfrost* (1: double your Block) and *Avalanche* (1: damage equal to your
@@ -451,7 +453,7 @@ Part 2 of Milestone 10 added rare cards, relics, recipes, potions and events
 
 | | In the game now |
 |---|---|
-| Cards | 65 made by hand (12 rare, 6 of them Lasting), plus 54 distilled |
+| Cards | 67 made by hand (14 rare, 8 of them Lasting), plus 54 distilled |
 | Recipes | 27 |
 | Relics | 25, plus 6 boss relics and the starting relic |
 | Events | 11 (6 to 10 in each act) |
@@ -1438,3 +1440,55 @@ changes took the heuristic player from 45% to about 60%; without, to 51.5%.
 | Planned, all at 10 | 1% | 1.5% |
 
 (±2 to 7 points: the planned player's numbers are the same within the error.)
+
+### 12.16 Storm and Heatwave decks, and free cards that draw
+
+**Free cards.** A card that costs 0 and isn't rare draws only when a condition
+holds (a test checks this for every card):
+
+| Card | Draws 1 when |
+|---|---|
+| Curdle | It spoils a brew (so not again until the enemy has brewed). Its 5 Block too |
+| Double Boil | Your cauldron was full |
+| Weather Front | Played in Clear |
+| Scatter Clouds | Played in Storm |
+| Clarity | Played in Clear (draws 3) |
+
+To see if they can go round for ever, random decks with up to six free cards
+played nothing but those. With 6 cards in the deck 20.5% never stopped before and
+1.5% now; with 10, 3.7% and 0.6%; with 14 or more, 0.1% and none. What is left is
+mostly Clarity in Clear. The effect `if` holds the conditions and replaces
+`againstCauldron`.
+
+**Storm and Heatwave** had no card that made the deck: they only had attacks, and
+attacks alone save little HP. Each has a rare Lasting card now, and both give
+Block for what the deck does anyway.
+
+- **Thunderhead** (Storm: 4 Block for each attack): +2.4 in a Storm deck.
+- **Hearth** (3 Block for each 🔥 into the cauldron, caught from the sky too): +1.8.
+  Tried first and dropped: Burn that doesn't fade (-2.0), 3 Burn to ALL each turn
+  in a Heatwave (-2.0) and 4 Block whenever you apply Burn (+1.1).
+- Static Charge: 5 Block in Storm. Fan the Flames: 4 Block. Sunstrike and Heat
+  Shimmer add 🔥 (-1.2 -> +1.1 and -0.3 -> +1.6 in a Heatwave deck).
+
+| HP saved against random cards | Before | After | In Act 1, 2, 3 |
+|---|---|---|---|
+| Storm | -1.1 | +2.0 | -1.3, 1.7, 6.3 |
+| Heatwave | -3.6 | +1.5 | -2.8, 2.7, 5.5 |
+
+(±0.9; in the same fights Snow 2.5, Clear 2.1, brewing 2.8, Rain 6.6, changing
+the weather 8.1.) Both still start slowly: they are weaker than random cards in Act 1.
+
+| Runs won | Before | After |
+|---|---|---|
+| Heuristic, no levels | 51.5% | 59% |
+| Heuristic, one ladder at 10 | 11-18% | 11-19% |
+| Planned, all at 5 | 90% | 90.5% |
+| Planned, all at 7 | 65% | 59.5% |
+| Planned, all at 8 | 33% | 39% |
+| Planned, all at 9 | 18.5% | 20% |
+| Planned, all at 10 | 1.5% | 4.5% |
+
+(±2 to 7 points.) The planned player takes Fan the Flames 63-93% and Sunstrike
+43-79% of the time now, but Thunderhead and Hearth only 0-12%: it rarely has the
+deck for them when they turn up. Its Curdle picks fell from 87-98% to 45-62%.

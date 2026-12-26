@@ -9,6 +9,7 @@ import type {
   CardInstance,
   DeckCard,
   Effect,
+  EffectCondition,
   CombatEvent,
   CombatRules,
   CombatState,
@@ -65,6 +66,8 @@ export const RISING_TIDE_DAMAGE = 4;
 export const NOON_SUN_DAMAGE = 10;
 /** Open Sky's Block for each element the weather drops (it also draws a card). */
 export const OPEN_SKY_BLOCK = 3;
+export const THUNDERHEAD_BLOCK = 4;
+export const HEARTH_BLOCK = 3;
 export const SKY_LADLE_DAMAGE = 4;
 export const UMBRELLA_BLOCK = 4;
 export const DEWCATCHER_BLOCK = 2;
@@ -249,7 +252,7 @@ export function cannotPlayReason(state: CombatState, card: CardInstance): string
 
 /** A card like Stir or Boil Over that does nothing but use what is in the cauldron. */
 function usesCauldronOnly(effects: readonly Effect[]): boolean {
-  return effects.every((e) => e.type === 'brew' || e.type === 'boilOver');
+  return effects.length > 0 && effects.every((e) => e.type === 'brew' || e.type === 'boilOver' || (e.type === 'if' && e.when === 'fullCauldron'));
 }
 
 /**
@@ -306,6 +309,7 @@ export function playCard(state: CombatState, uid: number, targetIndex?: number):
   state.hand = state.hand.filter((c) => c.uid !== uid);
   state.played = (state.played ?? 0) + 1;
   const events = applyEffects(state, effects, target);
+  if (def.kind === 'attack') events.push(...thunderheads(state));
   // Discard after resolving, so a card that draws can't draw itself. A Lasting card leaves the fight instead.
   if (def.kind !== 'power' && !def.once) state.discardPile.push(card);
   updateStatus(state);
@@ -471,8 +475,23 @@ function damageAll(state: CombatState, amount: number): CombatEvent[] {
   return events;
 }
 
-/** Rising Tide: every 💧 that goes into the cauldron hits all enemies. */
+/** Thunderhead: every attack you play in a Storm (one the attack brought counts) gives Block. */
+function thunderheads(state: CombatState): CombatEvent[] {
+  const count = lastingCount(state, 'thunderhead');
+  if (count === 0 || state.status !== 'playing' || state.weather.current !== 'storm') return [];
+  const amount = THUNDERHEAD_BLOCK * count;
+  gainBlock(state.player, amount);
+  return [{ type: 'lastingEffect', card: 'thunderhead' }, { type: 'block', target: { side: 'player' }, amount }];
+}
+
+/** Rising Tide: every 💧 that goes into the cauldron hits all enemies. Hearth: every 🔥 gives Block. */
 function elementAdded(state: CombatState, element: ElementId): CombatEvent[] {
+  const hearths = element === 'fire' ? lastingCount(state, 'hearth') : 0;
+  if (hearths > 0) {
+    const amount = HEARTH_BLOCK * hearths;
+    gainBlock(state.player, amount);
+    return [{ type: 'lastingEffect', card: 'hearth' }, { type: 'block', target: { side: 'player' }, amount }];
+  }
   const tides = element === 'water' ? lastingCount(state, 'risingTide') : 0;
   if (tides === 0 || state.status !== 'playing') return [];
   return [{ type: 'lastingEffect', card: 'risingTide' }, ...damageAll(state, RISING_TIDE_DAMAGE * tides)];
@@ -669,6 +688,14 @@ export function drawCards(state: CombatState, count: number): CombatEvent[] {
   return events;
 }
 
+/** Whether an `if` effect works now. If the card already killed its target, nothing carries over to another enemy. */
+function conditionHolds(state: CombatState, when: EffectCondition, target?: number): boolean {
+  if (when === 'fullCauldron') return state.cauldron.length >= state.cauldronSlots;
+  const enemy = target === undefined ? undefined : state.enemies[target];
+  if (!enemy || !isAlive(enemy) || !getEnemy(enemy.defId).cauldron) return false;
+  return when === 'brewer' || !enemy.spoiled;
+}
+
 /** Applies card or brew effects in order. `target` is the chosen enemy, if any. */
 function applyEffects(state: CombatState, effects: readonly Effect[], target?: number): CombatEvent[] {
   const events: CombatEvent[] = [];
@@ -808,12 +835,9 @@ function applyEffects(state: CombatState, effects: readonly Effect[], target?: n
           events.push({ type: 'spoiled', index });
         }
         break;
-      case 'againstCauldron': {
-        // Nothing carries over to another enemy if the card already killed its target.
-        const enemy = target === undefined ? undefined : state.enemies[target];
-        if (enemy && isAlive(enemy) && getEnemy(enemy.defId).cauldron) events.push(...applyEffects(state, effect.effects, target));
+      case 'if':
+        if (conditionHolds(state, effect.when, target)) events.push(...applyEffects(state, effect.effects, target));
         break;
-      }
       case 'lasting':
         state.lasting[effect.card] = lastingCount(state, effect.card) + 1;
         events.push({ type: 'lasting', card: effect.card });

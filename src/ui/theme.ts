@@ -192,6 +192,8 @@ export const CARD_ICONS: Record<string, string> = {
   risingTide: '🌊',
   noonSun: '🌞',
   openSky: '🪁',
+  thunderhead: '🌥️',
+  hearth: '🪵',
   quickMix: '🧉',
 };
 

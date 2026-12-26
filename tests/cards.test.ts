@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { cannotPlayReason, createCombat, isAttuned, playCard, type CombatSetup } from '../src/core/combat';
-import type { CombatState, ElementId } from '../src/core/types';
+import type { CombatState, ElementId, WeatherId } from '../src/core/types';
+import { CARDS } from '../src/data/cards';
 import { getSkyCard } from '../src/data/sky';
 import { skyWeather } from '../src/core/weather';
 
@@ -113,6 +114,31 @@ describe('brewing cards', () => {
     s.cauldron = ['earth', 'earth'];
     play(s, 'simmer'); // Stoneskin
     expect(s.player.block).toBe(5 + 5 + 12);
+  });
+});
+
+describe('free cards', () => {
+  it('only rare ones draw with no condition', () => {
+    const free = Object.values(CARDS).filter((c) => c.cost === 0 && c.rarity !== 'rare');
+    expect(free.length).toBeGreaterThan(0);
+    expect(free.filter((c) => c.effects.some((e) => e.type === 'draw')).map((c) => c.id)).toEqual([]);
+  });
+
+  it('draw when their condition holds', () => {
+    // How many cards are left in a hand of two after playing one of them.
+    const handAfter = (id: string, weather: WeatherId, cauldron: ElementId[] = []) => {
+      const s = newCombat([id, ...Array<string>(12).fill('defend')], { startWeather: weather });
+      s.hand = [{ uid: 901, defId: id }, { uid: 902, defId: 'defend' }];
+      s.cauldron = [...cauldron];
+      play(s, id);
+      return s.hand.length;
+    };
+    for (const [id, yes, no] of [['clarity', 'clear', 'rain'], ['weatherFront', 'clear', 'rain'], ['scatterClouds', 'storm', 'clear']] as const) {
+      expect(handAfter(id, yes)).toBe(id === 'clarity' ? 4 : 2);
+      expect(handAfter(id, no)).toBe(1);
+    }
+    expect(handAfter('doubleBoil', 'clear', ['earth', 'earth', 'water'])).toBe(2);
+    expect(handAfter('doubleBoil', 'clear', ['earth', 'earth'])).toBe(1);
   });
 });
 

@@ -8,7 +8,13 @@ export type ElementId = 'fire' | 'water' | 'earth' | 'air' | 'spark' | 'frost';
 export type StatusId = 'burn' | 'weak';
 
 /** Lasting cards: their effect stays for the rest of the fight (see core/combat.ts). */
-export type LastingId = 'conductor' | 'steadyHands' | 'skyHarvest' | 'risingTide' | 'noonSun' | 'openSky';
+export type LastingId = 'conductor' | 'steadyHands' | 'skyHarvest' | 'risingTide' | 'noonSun' | 'openSky' | 'thunderhead' | 'hearth';
+
+/**
+ * When an `if` effect works: `brewer`, the target has a cauldron; `unspoiled`,
+ * it also has a brew left to spoil; `fullCauldron`, yours is full.
+ */
+export type EffectCondition = 'brewer' | 'unspoiled' | 'fullCauldron';
 
 /**
  * Effects are shared by cards and brews. `all` hits every enemy; otherwise
@@ -48,8 +54,8 @@ export type Effect =
   | { type: 'steal' }
   /** The target enemy's next brew fails (becomes Sludge). */
   | { type: 'spoil' }
-  /** More effects, only if the target enemy has a cauldron. */
-  | { type: 'againstCauldron'; effects: Effect[] }
+  /** More effects, only when the condition holds. */
+  | { type: 'if'; when: EffectCondition; effects: Effect[] }
   /** Stays for the rest of the fight (the card is a Lasting card). */
   | { type: 'lasting'; card: LastingId }
   /** Doubles the player's Block. */
