@@ -60,12 +60,12 @@ export const LADDERS = {
     { id: 'rainHeal', amount: 2 },
     /** Shops sell this many fewer relics. */
     { id: 'shopRelics', amount: 1 },
-    /** You can't use potions in Rain. */
-    { id: 'rainPotions', amount: 1 },
+    /** Beating an act's boss washes away your gold and potions (what the boss gives you, you keep). */
+    { id: 'bossFlood', amount: 1 },
     /** Ending a turn in the open in Rain washes away this many of your oldest elements. */
     { id: 'rainWash', amount: 1 },
-    /** You carry this many fewer potions. */
-    { id: 'potionSlots', amount: 1 },
+    /** From Act 2, your brews hit for this much less. Potions and Flask cards aren't watered down. */
+    { id: 'brewDamage', amount: 5 },
     /** You catch no element from the sky on a turn that starts with new weather. */
     { id: 'lateCatch', amount: 1 },
   ],
@@ -149,7 +149,7 @@ export function validLevels(levels: Readonly<Levels>): boolean {
 
 /** The rules that work during a fight; the others change the run around it. */
 export const COMBAT_RULES = [
-  'healCap', 'chip', 'rainSpill', 'rainDouse', 'rainHeal', 'rainPotions', 'rainWash', 'potionSlots', 'lateCatch',
+  'healCap', 'chip', 'rainSpill', 'rainDouse', 'rainHeal', 'rainWash', 'brewDamage', 'lateCatch',
   'heatBurn', 'heatBlock', 'startBurn', 'firstEnergy', 'heatEnemies', 'burnStays', 'heatBrew', 'burnDamage', 'heatWeak',
   'startBlock', 'snowPlays', 'firstDraw', 'snowfall', 'slush', 'enemyGuard', 'snowDraw',
 ] as const satisfies readonly LevelRuleId[];

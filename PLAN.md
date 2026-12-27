@@ -476,19 +476,21 @@ The rules are in `src/data/levels.ts`:
 | 4 | Resting heals 25%, not 30% | Rain puts out all Burn on enemies | Start fights with 1 Burn | Draw 1 card fewer on turn 1 |
 | 5 | Shops charge 20% more | In Rain, enemies recover 2 HP each turn | 1 less energy on turn 1 | 1 card fewer in card rewards |
 | 6 | Bosses +10% HP | Shops sell 1 relic fewer | Heatwaves don't burn enemies | When Snow starts, enemies gain 6 Block |
-| 7 | From Act 2, enemy hits deal 1 more | No potions in Rain | In the open in a Heatwave, your Burn doesn't wear off | 1 Slush card (which does nothing) joins every fight |
+| 7 | From Act 2, enemy hits deal 1 more | Beating an act's boss washes away your gold and potions | In the open in a Heatwave, your Burn doesn't wear off | 1 Slush card (which does nothing) joins every fight |
 | 8 | Recover only 70% of your missing HP between acts | End a turn in the open in Rain and your oldest element washes away | From Act 2, each brew in a Heatwave gives you 1 Burn | From Act 2, enemies gain 1 Block each turn |
-| 9 | Heal at most 5 HP in a fight, not 8 | Carry 1 potion fewer | Your Burn costs 1 more HP each turn | Start with 1 more Strike |
+| 9 | Heal at most 5 HP in a fight, not 8 | From Act 2, your brews deal 5 less damage | Your Burn costs 1 more HP each turn | Start with 1 more Strike |
 | 10 | Each elite or boss attack costs at least 1 HP, even when blocked | On a turn that starts with new weather, catch no element | Each turn in the open in a Heatwave gives you 1 Weak | Each turn in the open in Snow, draw 1 card fewer |
 
 - **No clashes**: every rule changes its own number, so no rule replaces or
   multiplies another, whatever the mix.
 - **The top levels** (6–10) are for strong play. The ones that wear you down
-  the most wait for Act 2 (Heatwave 8, Snow 8) or for elites and bosses
+  the most wait for Act 2 (Rain 7 and 9, Heatwave 8, Snow 8) or for elites and bosses
   (Storm 10), so a mix isn't lost in the first act.
 - **Always an answer**: a rule about a weather can be avoided by taking cover
   (Rain 8, Heatwave 3, 7 and 10, Snow 10) or by planning around it, not only
   endured.
+- **Rain 7** leaves what the boss itself gives you; spend the rest at a shop, or
+  drink it in the boss fight. **Rain 9** doesn't touch potions and Flask cards.
 - **Slush** costs 1 and does nothing, but playing it takes it out of the fight. It is only in the fight, never in the
   run's deck.
 - **No dodging**: from level 3 of a weather, the last card of that weather
@@ -1590,5 +1592,39 @@ and none of 8 or more did. Drawing a card instead of adding ⚡ made it 1.55%.
 (±2 to 7 points.) `tests/balance.test.ts` now lets runs without levels be easy
 and checks instead that all four weathers at 10 are nearly out of reach.
 
-Still open: Rain at 10 is the easiest of the four by far; Static Shock, Thunderhead
+Still open: Rain at 10 is the easiest of the four by far (see 12.19); Static Shock, Thunderhead
 and Hearth are seldom taken without levels; and a Clear deck is now only level with random cards.
+
+### 12.19 Rain 10 again
+
+The better cards of 12.14 to 12.18 made Rain 10 much easier than the other three:
+40% of runs won by the heuristic player, against 19-27%. Going up the ladder one level at a
+time, Rain 3, 6, 7 and 9 cost 0 to 4 points each. Rain also ended the
+most runs in Act 1 (74% beat its boss) and the fewest later, so the new rules start after it.
+
+| Level | Was | Now |
+|---|---|---|
+| Rain 7 | No potions in Rain | Beating an act's boss washes away your gold and potions (not the boss's rewards) |
+| Rain 9 | Carry 1 potion fewer | From Act 2, your brews deal 5 less damage |
+
+Tried and dropped, on Rain 10 (40-42% before):
+
+- Enemies recovering 3 HP in Rain, not 2: 29%, but only 53% got past Act 1.
+- Rules that only work in Rain, from Act 2 (1 less energy or 1 to 3 less damage in the open, more
+  healing for enemies, healing when you brew): 0 to 4 points. It rains too seldom.
+- Brews dealing 30-50% less: no better than a fixed number.
+- No relics from elites: 33%, but then why fight them.
+- Only 1 boss relic to choose from *helped* the heuristic player (35% to 44%): it picks badly among three.
+
+| Runs won | Before | After |
+|---|---|---|
+| Heuristic, Storm / Rain / Heatwave / Snow at 10 | 27 / 40 / 19 / 23% | 27 / 28 / 19 / 23% |
+| Planned, Rain at 10 | - | 94.5% |
+| Planned, all at 5 | 88% | 92% |
+| Planned, all at 8 | 41.5% | 37.5% |
+| Planned, all at 9 | 17% | 7.5% |
+| Planned, all at 10 | 6% | 1.5% |
+
+(±2 to 7 points.) All four at 9 is now clearly harder. The model was trained again.
+Still open: neither player spends its gold or potions because a flood is coming, so Rain 7
+may be milder for a person; Rain 3 and 6 still do little.

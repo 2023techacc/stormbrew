@@ -147,6 +147,8 @@ export interface FightRewards {
   cardChoices: string[];
   /** After an act's boss: the boss relics to choose one from. */
   bossRelics?: string[];
+  /** What a weather level washed away after an act's boss. */
+  washed?: { gold: number; potions: number };
 }
 
 /**
@@ -258,6 +260,7 @@ export function startFight(run: RunState): { state: CombatState; events: CombatE
       ...Object.fromEntries(COMBAT_RULES.map((id) => [id, levelRule(run.levels, id)])),
       chip: node.type === 'boss' || isEliteFight(run, node) ? levelRule(run.levels, 'chip') : undefined,
       enemyGuard: run.act >= 2 ? levelRule(run.levels, 'enemyGuard') : undefined,
+      brewDamage: run.act >= 2 ? levelRule(run.levels, 'brewDamage') : undefined,
       heatBrew: run.act >= 2 ? levelRule(run.levels, 'heatBrew') : undefined,
     },
     playerHp: run.hp,
@@ -298,6 +301,13 @@ export function finishFight(
 
   const elite = isEliteFight(run, node);
   delete run.event;
+  // Before the rewards: you had no chance to spend those yet.
+  const washed =
+    boss && levelRule(run.levels, 'bossFlood') ? { gold: run.gold, potions: run.potions.length } : undefined;
+  if (washed) {
+    run.gold = 0;
+    run.potions = [];
+  }
   const healed = run.relics.includes('healingHerb') ? heal(run, HEALING_HERB_HEAL) : 0;
   const [min, max] = boss ? GOLD_REWARD.boss : elite ? GOLD_REWARD.elite : GOLD_REWARD.fight;
   const bonus = boss ? 0 : (run.act - 1) * ACT_GOLD_BONUS * (elite ? 2 : 1);
@@ -311,6 +321,7 @@ export function finishFight(
   const rewards: FightRewards = { gold, healed, cardChoices: rewardChoices(run, brewed, tier) };
   if (boss) {
     rewards.bossRelics = bossRelicChoices(run);
+    if (washed && (washed.gold || washed.potions)) rewards.washed = washed;
     return rewards;
   }
   const potionChance = lessPercent(POTION_DROP_CHANCE, levelRule(run.levels, 'potionDrops'));
@@ -394,8 +405,8 @@ export function addCardToDeck(run: RunState, cardId: string): void {
 }
 
 /** How many potions the run can carry. */
-export function beltSize(run: Pick<RunState, 'relics' | 'levels'>): number {
-  return potionCapacity(run.relics, levelRule(run.levels, 'potionSlots'));
+export function beltSize(run: Pick<RunState, 'relics'>): number {
+  return potionCapacity(run.relics);
 }
 
 // ---------- Rest sites ----------

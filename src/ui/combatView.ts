@@ -248,7 +248,7 @@ export function showCombat(root: HTMLElement, options: CombatViewOptions): void 
       : alembicGamble(state, brew.recipe)
         ? t('combat.alembicBrew')
         : known(brew.recipe.id)
-          ? `${recipeName(brew.recipe.id)}${t('common.colon')}${plainText(recipeItem(brew.recipe.id), state.weather.current, !!state.player.statuses.weak)}`
+          ? `${recipeName(brew.recipe.id)}${t('common.colon')}${plainText(brewItem(brew.recipe.id, state), state.weather.current, !!state.player.statuses.weak)}`
           : t('combat.unknownBrew');
     const brewNote = brew ? `${t(overflow ? 'combat.overflowBrews' : 'combat.brews', { what })} ` : '';
     hint =
@@ -703,7 +703,7 @@ function renderCauldron(state: CombatState, known: (recipeId: string) => boolean
     preview = alembicGamble(state, brew.recipe)
       ? `${stirNow} <strong>${RELIC_ICONS.alembic} ${esc(t('cauldron.randomBrew'))}</strong> · ${esc(t('cauldron.alembicNote'))}`
       : known(brew.recipe.id)
-        ? `${stirNow} <strong>${esc(recipeName(brew.recipe.id))}</strong> · ${richText(recipeItem(brew.recipe.id), weather, !!state.player.statuses.weak)}`
+        ? `${stirNow} <strong>${esc(recipeName(brew.recipe.id))}</strong> · ${richText(brewItem(brew.recipe.id, state), weather, !!state.player.statuses.weak)}`
         : `${stirNow} <strong>???</strong> · ${esc(t('cauldron.unknown'))}`;
   }
   if (state.bottleNext > 0) preview += ` <strong>${ICONS.potion} ${esc(t('cauldron.bottled'))}</strong>`;
@@ -727,7 +727,7 @@ function renderRecipeBook(state: CombatState, known: (recipeId: string) => boole
       ? `
     <li class="recipe">
       <span class="recipe-elements">${r.elements.map((e) => ELEMENTS[e].icon).join('')}</span>
-      <span class="recipe-body"><strong>${esc(recipeName(r.id))}</strong> ${richText(recipeItem(r.id), weather, !!state.player.statuses.weak)}</span>
+      <span class="recipe-body"><strong>${esc(recipeName(r.id))}</strong> ${richText(brewItem(r.id, state), weather, !!state.player.statuses.weak)}</span>
     </li>`
       : `
     <li class="recipe unknown">
@@ -935,6 +935,8 @@ function describeEvents(state: CombatState, events: CombatEvent[]): string {
 interface HasText {
   effects: readonly Effect[];
   text: string;
+  /** How much less its damage is than its effects say. */
+  less?: number | undefined;
 }
 
 /** A card's effects with its text in the current language. */
@@ -947,11 +949,16 @@ function recipeItem(id: string): HasText {
   return { effects: getRecipe(id).effects, text: recipeText(id) };
 }
 
+/** The same for brewing it now, when a weather level may have watered it down. */
+function brewItem(id: string, state: CombatState): HasText {
+  return { ...recipeItem(id), less: state.rules?.brewDamage };
+}
+
 /** The damage of the first damage effect, before and after weather and the player's Weak. */
 function damageNumbers(item: HasText, weather: WeatherId, weak = false): { base: number; now: number } | null {
   const effect = item.effects.find((e) => e.type === 'damage');
   if (!effect || effect.type !== 'damage') return null;
-  const modified = modifyDamage(effect.amount, effect.element, weather);
+  const modified = modifyDamage(Math.max(0, effect.amount - (item.less ?? 0)), effect.element, weather);
   return { base: effect.amount, now: weak ? Math.floor(modified * WEAK_MULTIPLIER) : modified };
 }
 

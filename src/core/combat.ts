@@ -102,10 +102,9 @@ export function hasRelic(state: CombatState, relic: string): boolean {
 }
 
 /** How many potions fit in the belt with these relics. */
-export function potionCapacity(relics: readonly string[], fewer = 0): number {
+export function potionCapacity(relics: readonly string[]): number {
   return (
-    MAX_POTIONS -
-    fewer +
+    MAX_POTIONS +
     (relics.includes('bottomlessFlask') ? BOTTOMLESS_FLASK_POTIONS : 0) +
     (relics.includes('beltPouch') ? BELT_POUCH_POTIONS : 0)
   );
@@ -162,7 +161,7 @@ export function createCombat(setup: CombatSetup): { state: CombatState; events: 
   const cauldron: ElementId[] = relics.includes('copperCauldron') ? [rng.pick(BASE_ELEMENTS)] : [];
   // The Bottomless Flask brings a random potion to every fight, if there's room.
   const potions = [...(setup.potions ?? [])];
-  const flask = relics.includes('bottomlessFlask') && potions.length < potionCapacity(relics, rules.potionSlots);
+  const flask = relics.includes('bottomlessFlask') && potions.length < potionCapacity(relics);
   if (flask) potions.push(rng.pick(BASIC_RECIPES));
   // Cloud Seed: the fight starts in a weather from the sky instead of Clear.
   const start = setup.startWeather ?? (relics.includes('thunderDrum') ? 'storm' : relics.includes('cloudSeed') ? 'sky' : 'clear');
@@ -811,7 +810,7 @@ function applyEffects(state: CombatState, effects: readonly Effect[], target?: n
         updateStatus(state);
         break;
       case 'gainPotion': {
-        if (state.potions.length >= potionCapacity(state.relics, state.rules?.potionSlots)) break;
+        if (state.potions.length >= potionCapacity(state.relics)) break;
         const recipeId = withRng(state, (rng) => rng.pick(BASIC_RECIPES));
         state.potions.push(recipeId);
         events.push({ type: 'potionGained', recipeId });
@@ -872,6 +871,13 @@ function addElement(state: CombatState, element: ElementId, target?: number): Co
   return events;
 }
 
+/** What a recipe does when you brew it yourself: a weather level can water down its damage. */
+export function brewEffects(recipe: RecipeDef, rules: CombatRules | undefined): readonly Effect[] {
+  const less = rules?.brewDamage ?? 0;
+  if (!less) return recipe.effects;
+  return recipe.effects.map((e) => (e.type === 'damage' ? { ...e, amount: Math.max(0, e.amount - less) } : e));
+}
+
 /** Brews the cauldron: see findBrew for which recipe is made. Unused elements stay. */
 function brew(state: CombatState, target?: number): CombatEvent[] {
   if (state.cauldron.length === 0 || state.status !== 'playing') return [];
@@ -894,17 +900,18 @@ function brew(state: CombatState, target?: number): CombatEvent[] {
   events.unshift(event);
   recordBrewed(state, recipe.id);
   // Bottling keeps a real recipe for later; Sludge and full potion belts are used as normal.
-  if (state.bottleNext > 0 && recipe.id !== SLUDGE.id && state.potions.length < potionCapacity(state.relics, state.rules?.potionSlots)) {
+  if (state.bottleNext > 0 && recipe.id !== SLUDGE.id && state.potions.length < potionCapacity(state.relics)) {
     state.bottleNext -= 1;
     state.potions.push(recipe.id);
     event.bottled = true;
     return [...events, ...afterBrew(state, recipe)];
   }
-  events.push(...applyEffects(state, recipe.effects, target));
+  const effects = brewEffects(recipe, state.rules);
+  events.push(...applyEffects(state, effects, target));
   // Catalyst: the brew works a second time.
   if (state.doubleNext > 0 && recipe.id !== SLUDGE.id) {
     state.doubleNext -= 1;
-    events.push(...applyEffects(state, recipe.effects, target));
+    events.push(...applyEffects(state, effects, target));
   }
   return [...events, ...afterBrew(state, recipe)];
 }
@@ -1026,7 +1033,6 @@ export function usePotion(state: CombatState, index: number, targetIndex?: numbe
   if (state.status !== 'playing') return { ok: false, reason: t('err.fightOver') };
   const id = state.potions[index];
   if (id === undefined) return { ok: false, reason: t('err.noPotion') };
-  if (state.weather.current === 'rain' && state.rules?.rainPotions) return { ok: false, reason: t('err.potionInRain') };
   let target: number | undefined;
   if (potionNeedsTarget(state, index)) {
     const enemy = targetIndex === undefined ? undefined : state.enemies[targetIndex];

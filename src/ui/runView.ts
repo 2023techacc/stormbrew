@@ -499,11 +499,17 @@ function renderMap(run: RunState): string {
   `;
 }
 
+/** What a flood took, for example "120 (gold icon) · 2 (potion icon)". */
+function washedList({ gold, potions }: { gold: number; potions: number }): string {
+  return [gold ? `${gold} ${ICONS.gold}` : '', potions ? `${potions} ${ICONS.potion}` : ''].filter(Boolean).join(' · ');
+}
+
 function renderReward(rewards: FightRewards): string {
   const relic = rewards.relic;
   return `
     <h2>${esc(t('reward.title'))}</h2>
     <p>+${rewards.gold} ${ICONS.gold}${rewards.healed > 0 ? ` · ${esc(t('reward.herb', { n: rewards.healed }))}` : ''}</p>
+    ${rewards.washed ? `<p>🌊 ${esc(t('reward.washed', { list: washedList(rewards.washed) }))}</p>` : ''}
     ${
       relic
         ? `<p class="relic-found">${RELIC_ICONS[relic] ?? ''} <strong>${esc(relicName(relic))}</strong>${esc(t('common.colon'))}${esc(relicText(relic))}</p>`
