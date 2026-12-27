@@ -29,7 +29,8 @@ export const CARDS: Record<string, CardDef> = {
     kind: 'attack',
     target: 'enemy',
     effects: [{ type: 'damage', amount: 12, element: 'fire' }],
-    text: 'Deal {damage} fire damage.',
+    attuned: { weather: 'heatwave', effects: [{ type: 'addElement', element: 'fire' }] },
+    text: 'Deal {damage}. In Heatwave: add 🔥.',
   },
   gatherEmber: {
     id: 'gatherEmber',
@@ -123,8 +124,9 @@ export const CARDS: Record<string, CardDef> = {
       { type: 'setWeather', weather: 'heatwave' },
       { type: 'damage', amount: 7, element: 'fire' },
       { type: 'addElement', element: 'fire' },
+      { type: 'block', amount: 3 },
     ],
-    text: 'Weather: Heatwave. Deal {damage}. Add 🔥.',
+    text: 'Weather: Heatwave. Deal {damage}. Add 🔥. 3 Block.',
   },
   callLightning: {
     id: 'callLightning',
@@ -134,9 +136,10 @@ export const CARDS: Record<string, CardDef> = {
     target: 'enemy',
     effects: [
       { type: 'setWeather', weather: 'storm' },
-      { type: 'damage', amount: 12, element: 'spark' },
+      { type: 'damage', amount: 10, element: 'spark' },
+      { type: 'addElement', element: 'spark' },
     ],
-    text: 'Weather: Storm. Deal {damage}.',
+    text: 'Weather: Storm. Deal {damage}. Add ⚡.',
   },
   firstFrost: {
     id: 'firstFrost',
@@ -191,7 +194,8 @@ export const CARDS: Record<string, CardDef> = {
       { type: 'addElement', element: 'fire' },
       { type: 'addElement', element: 'fire' },
     ],
-    text: 'Add 🔥🔥.',
+    attuned: { weather: 'heatwave', effects: [{ type: 'block', amount: 6 }] },
+    text: 'Add 🔥🔥. In Heatwave: 6 Block.',
   },
   deluge: {
     id: 'deluge',
@@ -294,8 +298,8 @@ export const CARDS: Record<string, CardDef> = {
     kind: 'attack',
     target: 'enemy',
     effects: [{ type: 'damage', amount: 10, element: 'fire' }, { type: 'addElement', element: 'fire' }],
-    attuned: { weather: 'heatwave', effects: [{ type: 'applyStatus', status: 'burn', amount: 4 }] },
-    text: 'Deal {damage}. Add 🔥. In Heatwave: 4 Burn.',
+    attuned: { weather: 'heatwave', effects: [{ type: 'applyStatus', status: 'burn', amount: 4 }, { type: 'block', amount: 4 }] },
+    text: 'Deal {damage}. Add 🔥. In Heatwave: 4 Burn, 4 Block.',
   },
   staticShock: {
     id: 'staticShock',
@@ -304,8 +308,8 @@ export const CARDS: Record<string, CardDef> = {
     kind: 'attack',
     target: 'enemy',
     effects: [{ type: 'damage', amount: 9, element: 'spark' }],
-    attuned: { weather: 'storm', effects: [{ type: 'energy', amount: 1 }] },
-    text: 'Deal {damage}. In Storm: gain 1 energy.',
+    attuned: { weather: 'storm', effects: [{ type: 'energy', amount: 1 }, { type: 'addElement', element: 'spark' }] },
+    text: 'Deal {damage}. In Storm: 1 energy, add ⚡.',
   },
   undertow: {
     id: 'undertow',
@@ -479,8 +483,8 @@ export const CARDS: Record<string, CardDef> = {
     kind: 'attack',
     target: 'enemy',
     effects: [{ type: 'damage', amount: 10, element: 'spark' }],
-    attuned: { weather: 'storm', effects: [{ type: 'damage', amount: 6, element: 'spark', all: true }] },
-    text: 'Deal {damage}. In Storm: also 6 to ALL.',
+    attuned: { weather: 'storm', effects: [{ type: 'damage', amount: 6, element: 'spark', all: true }, { type: 'block', amount: 4 }] },
+    text: 'Deal {damage}. In Storm: 6 to ALL, 4 Block.',
   },
   whisk: {
     id: 'whisk',
@@ -648,9 +652,10 @@ export const CARDS: Record<string, CardDef> = {
     rarity: 'rare',
     effects: [
       { type: 'setWeather', weather: 'storm' },
-      { type: 'damage', amount: 20, element: 'spark', all: true },
+      { type: 'damage', amount: 16, element: 'spark', all: true },
+      { type: 'block', amount: 8 },
     ],
-    text: 'Weather: Storm. Deal {damage} to ALL.',
+    text: 'Weather: Storm. Deal {damage} to ALL. Gain 8 Block.',
   },
   sunbreak: {
     id: 'sunbreak',

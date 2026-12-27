@@ -226,9 +226,10 @@ How elements improve your deck between fights:
 
 67 cards are made by hand (`src/data/cards.ts`), 14 of them rare (§5.7), and
 every recipe adds two distilled cards (a Flask and an Essence, §11), 121 in all:
-- **Basics**: Strike, Defend, Brace, Ember Bolt, Thunderclap, *Hailstones*
+- **Basics**: Strike, Defend, Brace, *Ember Bolt* (Heatwave: add 🔥), Thunderclap, *Hailstones*
   (4 frost damage 3 times, add ❄️).
-- **Elements**: *Gather Ember / Dew / Stone / Gust*, *Twin Embers*, *Deluge*,
+- **Elements**: *Gather Ember / Dew / Stone / Gust*, *Twin Embers* (Heatwave:
+  6 Block), *Deluge*,
   *Riptide* (deal 5, add 💧), *Gale Force* (7 to ALL, add 🌬️, draw 1), *Earthen Wall*
   (14 Block, add 🪨), *Static Charge* (add ⚡, draw 1; Storm: 5 Block), *Rime* (4 Block, add ❄️),
   *Catch the Sky* (costs 0: add the weather's element, 2 Block), *Fan the Flames*
@@ -236,13 +237,14 @@ every recipe adds two distilled cards (a Flask and an Essence, §11), 121 in all
 - **Brewing**: *Stir*, *Double Boil*, *Simmer* (5 Block, brew), *Catalyst*
   (the next brew works twice), *Boil Over* (costs 0: empty the cauldron, 10 damage per
   element), *Bottle It*, *Whisk* (brew, 2 Block, draw 2).
-- **Weather**: *Summon Rain*, *Clear Skies*, *Kindle*, *Call Lightning*,
+- **Weather**: *Summon Rain*, *Clear Skies*, *Kindle* (Heatwave, 7 damage, add 🔥, 3 Block),
+  *Call Lightning* (Storm, 10 damage, add ⚡),
   *First Frost*, *Cloudburst* (Rain, 12 to ALL, 4 Block), *Shift Winds*, *Hold the Sky*,
   *Scatter Clouds* (change the next weather, 4 Block), *Weather Front* (the next weather comes now), *Fog Bank*
   (7 Block, change the next weather).
 - **Attuned** (§3.3): *Frostbite* (add ❄️; Snow: 2 Weak), *Sunstrike* (add 🔥; Heatwave:
-  4 Burn), *Static Shock* (Storm: +1 energy), *Undertow* (2 Block; Rain: draw 2),
-  *Clarity* (Clear: draw 3), *Forked Lightning* (Storm: 6 to ALL too),
+  4 Burn, 4 Block), *Static Shock* (Storm: +1 energy, add ⚡), *Undertow* (2 Block; Rain: draw 2),
+  *Clarity* (Clear: draw 3), *Forked Lightning* (Storm: 6 to ALL too, 4 Block),
   *Snowdrift* (6 Block; Snow: draw 2), *Heat Shimmer* (8 fire to ALL, add 🔥;
   Heatwave: 6 Block).
 - **Against enemy cauldrons**: *Pilfer* (6 Block if the enemy has a cauldron),
@@ -435,7 +437,7 @@ Part 2 of Milestone 10 added rare cards, relics, recipes, potions and events
   - **Thunderhead** (1): in Storm, every attack you play gives 4 Block.
   - **Hearth** (1): every 🔥 that goes into your cauldron gives 3 Block.
 - **The other rares**: *Perfect Brew* (1: brew, and it works twice),
-  *Lightning Storm* (2: Storm, 20 to ALL), *Sunbreak* (0: Clear, +1 energy),
+  *Lightning Storm* (2: Storm, 16 to ALL, 8 Block), *Sunbreak* (0: Clear, +1 energy),
   *Hoarfrost* (1: gain 4 Block, then double your Block, add ❄️) and *Avalanche* (1: damage equal to your
   Block), which reward piling up Block in Snow.
 - **Recipes**: *Overcharge* (⚡⚡: +2 energy), *Ice Storm* (❄️❄️: 2 Weak to
@@ -1539,3 +1541,54 @@ levels are there for whoever wants more.
 
 Still hardly taken: Noon Sun, Clarity, Basking, Sunbeam, Weather Front and Shift Winds,
 which do work in decks built for them, and Hearth.
+
+### 12.18 Storm and Heatwave decks again
+
+After 12.17 both decks were only about level with random cards. Each card was tried
+with several changes in its own deck, then whole decks in the same fights. Attacks
+alone still save little HP. What helps is Block, or an element for the cauldron, on
+the cards the deck plays anyway.
+
+| Card | Change | Taken, no levels | Taken, all at 8 |
+|---|---|---|---|
+| Call Lightning | Adds ⚡; 10 damage, not 12 | 15% -> 30% | 61% -> 83% |
+| Lightning Storm | 8 Block; 16 damage, not 20 | 11% -> 22% | 47% -> 59% |
+| Forked Lightning | Storm: 4 Block too | 11% -> 15% | 37% -> 30% |
+| Static Shock | Storm: adds ⚡ too | 3% -> 2% | 14% -> 15% |
+| Kindle | 3 Block | 21% -> 47% | 39% -> 69% |
+| Twin Embers | Heatwave: 6 Block | 15% -> 31% | 35% -> 76% |
+| Sunstrike | Heatwave: 4 Block too | 35% -> 43% | 56% -> 59% |
+| Ember Bolt | Heatwave: adds 🔥 | 0% -> 12% | 26% -> 37% |
+
+| HP saved against random cards | Before | After | In Act 1, 2, 3 |
+|---|---|---|---|
+| Storm | +0.2 | +3.2 | 0.0, 2.1, 7.8 |
+| Heatwave | +1.5 | +2.9 | -0.4, 3.1, 6.3 |
+
+(959 fights, ±0.8; in the same fights Snow and catching the sky 4.3, Rain 4.8, Clear 0.0.)
+The Heatwave deck measured here no longer has Ember Bolt and Gather Ember, two plain
+cards that made it look about 1.5 worse than it was (so 0.5 in 12.17).
+
+**Bonuses that need the weather hardly change the difficulty; the others do.** With
+Call Lightning at 12 damage, Lightning Storm at 20 and Kindle at 5 Block, the heuristic
+player won 79% without levels. Taking back one card at a time, those three made
+up most of the rise and the five that need their weather almost none.
+
+**No endless turns.** ⚡⚡ gives 2 energy, so Static Shock could have paid for itself
+for ever. Random Storm decks of 6 cards never stopped 0.13% of the time (0.04% before),
+and none of 8 or more did. Drawing a card instead of adding ⚡ made it 1.55%.
+
+| Runs won | Before | After |
+|---|---|---|
+| Heuristic, no levels | 71% | 76.5% |
+| Heuristic, Storm / Rain / Heatwave / Snow at 10 | 19 / 32 / 17 / 18% | 27 / 40 / 19 / 23% |
+| Planned, all at 5 | 88% | 88% |
+| Planned, all at 8 | 35% | 41.5% |
+| Planned, all at 9 | 19.5% | 17% |
+| Planned, all at 10 | 2.5% | 6% |
+
+(±2 to 7 points.) `tests/balance.test.ts` now lets runs without levels be easy
+and checks instead that all four weathers at 10 are nearly out of reach.
+
+Still open: Rain at 10 is the easiest of the four by far; Static Shock, Thunderhead
+and Hearth are seldom taken without levels; and a Clear deck is now only level with random cards.

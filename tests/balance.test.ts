@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { autoplayRun } from './helpers/autoplay';
+import { NO_LEVELS } from '../src/data/levels';
 import { smartRun } from './helpers/smartplay';
 
 /**
@@ -16,9 +17,15 @@ describe('balance', () => {
       Boolean,
     ).length;
     console.log(`balance: the heuristic player won ${smartWins}/${runs}, random play won ${randomWins}/${runs}`);
-    // The full report aims for about 40% of runs won (§12 of PLAN.md).
     expect(smartWins).toBeGreaterThanOrEqual(runs * 0.2);
-    expect(smartWins).toBeLessThanOrEqual(runs * 0.8);
+    expect(smartWins).toBeLessThanOrEqual(runs * 0.95);
     expect(randomWins).toBeLessThanOrEqual(runs * 0.05);
+  }, 120_000);
+
+  // Runs without levels may be easy (PLAN.md §12.18): the levels are what makes the game hard.
+  it('every weather at level 10 is nearly out of reach', () => {
+    const hardest = { ...NO_LEVELS, storm: 10, rain: 10, heatwave: 10, snow: 10 };
+    const wins = Array.from({ length: 20 }, (_, i) => smartRun(i + 1, hardest).stats.won).filter(Boolean).length;
+    expect(wins).toBeLessThanOrEqual(1);
   }, 120_000);
 });
