@@ -1670,3 +1670,10 @@ dropped: enemies recovering 3 HP in Rain (31%, but only 64% got past Act 1, agai
 (±2 to 10 points; the planned runs are only 96 each, and the model was not trained again.)
 The planned player uses a distill when the brew is clearly better than the cards (a fixed
 limit) and ends a run with about 2 left, so it may save too much; a person may do better.
+
+**A flaw in the planned player.** It counted Block that lasts (in Snow) without a limit, and
+lost those points by winning. So with a big pile of Block in Snow it left the last enemy at
+1 HP and let the fight run to its 60-turn end, which counts as a loss. That is now capped
+(20 Block). On the same 104 runs with all at 8 it won 37.5% before and 50% after; looking a
+turn further ahead (`EXPERT`), 58%. The planned numbers above are from before the
+fix; after it, all at 7 / 9 / 10 gave 72 / 12.5 / 8% (104 runs each), so only 8 clearly moved.

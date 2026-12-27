@@ -37,6 +37,8 @@ export interface Weights {
   potion: number;
   /** Each point of Block that lasts to the next turn. */
   block: number;
+  /** More Block than this adds nothing: in Snow it piles up, and would be worth more than winning. */
+  blockCap: number;
   /** What the cauldron would brew, as a share of the brew's worth. */
   cauldron: number;
   weak: number;
@@ -44,7 +46,7 @@ export interface Weights {
   weakCap: number;
 }
 
-export const WEIGHTS: Weights = { enemyHp: 0.35, enemy: 12, loss: 200, potion: 8, block: 0.4, cauldron: 0.3, weak: 1, weakCap: 2 };
+export const WEIGHTS: Weights = { enemyHp: 0.35, enemy: 12, loss: 200, potion: 8, block: 0.4, blockCap: 20, cauldron: 0.3, weak: 1, weakCap: 2 };
 
 /**
  * How good a position is after the enemies have acted: the HP the player should
@@ -58,7 +60,7 @@ export function evaluate(s: CombatState, w: Weights): number {
   let value = p.hp + s.potions.length * w.potion;
   if (s.status === 'won') return value;
   value -= burnTotal(p.statuses.burn) + (p.statuses.weak ?? 0) * w.weak;
-  if (blockPersists(s.weather.current)) value += p.block * w.block;
+  if (blockPersists(s.weather.current)) value += Math.min(p.block, w.blockCap) * w.block;
   let living = 0;
   for (const e of s.enemies) {
     if (!isAlive(e)) continue;

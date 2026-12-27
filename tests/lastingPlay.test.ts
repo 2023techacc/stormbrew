@@ -7,6 +7,21 @@ import { lastingValue, score, smartFight } from './helpers/smartplay';
 const fight = (seed: number, deck: string[] = []) =>
   createCombat({ seed, deck: [...STARTER_DECK, ...deck], enemies: ['mireWitch'], playerHp: 70, playerMaxHp: 80, startWeather: 'rain' }).state;
 
+describe('the searching player with a lot of Block in Snow', () => {
+  it('still finishes the last enemy', () => {
+    const s = fight(1);
+    s.weather.current = 'snow';
+    s.player.block = 500;
+    s.cauldron = ['fire', 'fire'];
+    const enemy = s.enemies[0];
+    if (!enemy) throw new Error('no enemy');
+    enemy.hp = 1;
+    const won = structuredClone(s);
+    won.status = 'won';
+    expect(evaluate(won, WEIGHTS)).toBeGreaterThan(evaluate(s, WEIGHTS));
+  });
+});
+
 describe('computer players with Lasting cards', () => {
   it('still gain by hurting enemies, however many are in play', () => {
     const s = fight(1);
