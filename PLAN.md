@@ -273,7 +273,7 @@ numbers come from the balance passes (§12). Acts 2 and 3 are in §5.6.
 | **Drizzle Slime** | 24 | Spit makes you Weak; Sheltered. Often the second enemy in a fight |
 | **Mire Witch** | 32 | Brews Fireball, then Tonic, in its own cauldron |
 | **Sky Hawk** | 27 | Hunter: its Dive hits 7 harder while you're Out |
-| **Bog Toad** | 35 | Calls Rain, steals your newest element, brews Mud; belly-flops harder in Rain |
+| **Bog Toad** | 35 | Calls Rain every fifth turn, steals your newest element, brews Mud; belly-flops harder in Rain |
 | **Rainmaker** | 32 | Shuffles a Monsoon into your sky; shields itself in Rain |
 | **Frost Golem** | 51 | Heavy Slams; brews Permafrost for itself, then Ice Lance at you |
 | **Snow Wolf** | 40 | Attuned: pounces 6 harder in Snow |
@@ -1677,3 +1677,14 @@ lost those points by winning. So with a big pile of Block in Snow it left the la
 (20 Block). On the same 104 runs with all at 8 it won 37.5% before and 50% after; looking a
 turn further ahead (`EXPERT`), 58%. The planned numbers above are from before the
 fix; after it, all at 7 / 9 / 10 gave 72 / 12.5 / 8% (104 runs each), so only 8 clearly moved.
+
+### 12.21 The Bog Toad that wouldn't end
+
+With all levels at 8, a Bog Toad alone took the planned player 21.5 turns on average and up to
+43. It called Rain (and gained 6 Block) every third turn, so the Rain never ended, and in
+Rain it recovers 2 HP a turn (Rain 5) on top of its Mud. Now it croaks every fifth turn, without
+Block: 12.4 turns alone, 11.8 with a Drizzle Slime (was 14.5). Less Block or less HP alone,
+or brewing something else, did less.
+
+Rain 10 got easier again with it: 41% of runs for the heuristic player (37% on the same seeds
+before), against 87% getting past Act 1 (80%).

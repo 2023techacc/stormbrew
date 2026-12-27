@@ -76,7 +76,10 @@ export const ENEMIES: Record<string, EnemyDef> = {
     name: 'Bog Toad',
     maxHp: 35,
     moves: [
-      { name: 'Croak', weather: 'rain', block: 6 },
+      // Only every fifth turn, so the Rain can end: with the Rain levels' healing it dragged on for ever.
+      { name: 'Croak', weather: 'rain' },
+      { name: 'Tongue', damage: 8, stealElement: true },
+      { name: 'Belly Flop', damage: 13, attuned: { weather: 'rain', damage: 4 } },
       { name: 'Tongue', damage: 8, stealElement: true },
       { name: 'Belly Flop', damage: 13, attuned: { weather: 'rain', damage: 4 } },
     ],
