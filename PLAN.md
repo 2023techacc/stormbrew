@@ -227,20 +227,20 @@ How elements improve your deck between fights:
 67 cards are made by hand (`src/data/cards.ts`), 14 of them rare (§5.7), and
 every recipe adds two distilled cards (a Flask and an Essence, §11), 121 in all:
 - **Basics**: Strike, Defend, Brace, Ember Bolt, Thunderclap, *Hailstones*
-  (3 frost damage 3 times).
+  (4 frost damage 3 times, add ❄️).
 - **Elements**: *Gather Ember / Dew / Stone / Gust*, *Twin Embers*, *Deluge*,
   *Riptide* (deal 5, add 💧), *Gale Force* (7 to ALL, add 🌬️, draw 1), *Earthen Wall*
   (14 Block, add 🪨), *Static Charge* (add ⚡, draw 1; Storm: 5 Block), *Rime* (4 Block, add ❄️),
-  *Catch the Sky* (add the weather's element, draw 1), *Fan the Flames*
+  *Catch the Sky* (costs 0: add the weather's element, 2 Block), *Fan the Flames*
   (4 Burn, 4 Block, add 🌬️).
 - **Brewing**: *Stir*, *Double Boil*, *Simmer* (5 Block, brew), *Catalyst*
   (the next brew works twice), *Boil Over* (costs 0: empty the cauldron, 10 damage per
   element), *Bottle It*, *Whisk* (brew, 2 Block, draw 2).
 - **Weather**: *Summon Rain*, *Clear Skies*, *Kindle*, *Call Lightning*,
   *First Frost*, *Cloudburst* (Rain, 12 to ALL, 4 Block), *Shift Winds*, *Hold the Sky*,
-  *Scatter Clouds*, *Weather Front* (the next weather comes now), *Fog Bank*
+  *Scatter Clouds* (change the next weather, 4 Block), *Weather Front* (the next weather comes now), *Fog Bank*
   (7 Block, change the next weather).
-- **Attuned** (§3.3): *Frostbite* (Snow: 2 Weak), *Sunstrike* (add 🔥; Heatwave:
+- **Attuned** (§3.3): *Frostbite* (add ❄️; Snow: 2 Weak), *Sunstrike* (add 🔥; Heatwave:
   4 Burn), *Static Shock* (Storm: +1 energy), *Undertow* (2 Block; Rain: draw 2),
   *Clarity* (Clear: draw 3), *Forked Lightning* (Storm: 6 to ALL too),
   *Snowdrift* (6 Block; Snow: draw 2), *Heat Shimmer* (8 fire to ALL, add 🔥;
@@ -430,13 +430,13 @@ Part 2 of Milestone 10 added rare cards, relics, recipes, potions and events
   - **Conductor** (1 energy): whenever the weather changes, 8 damage to ALL
     enemies.
   - **Steady Hands** (1): every brew also gives 4 Block.
-  - **Sky Harvest** (1): out in the open, you catch the weather's element
+  - **Sky Harvest** (1): gain 6 Block; from then on, out in the open, you catch the weather's element
     twice each turn.
   - **Thunderhead** (1): in Storm, every attack you play gives 4 Block.
   - **Hearth** (1): every 🔥 that goes into your cauldron gives 3 Block.
 - **The other rares**: *Perfect Brew* (1: brew, and it works twice),
   *Lightning Storm* (2: Storm, 20 to ALL), *Sunbreak* (0: Clear, +1 energy),
-  *Hoarfrost* (1: double your Block) and *Avalanche* (1: damage equal to your
+  *Hoarfrost* (1: gain 4 Block, then double your Block, add ❄️) and *Avalanche* (1: damage equal to your
   Block), which reward piling up Block in Snow.
 - **Recipes**: *Overcharge* (⚡⚡: +2 energy), *Ice Storm* (❄️❄️: 2 Weak to
   ALL, 5 Block), *Frozen Lightning* (⚡❄️: 15 lightning damage), *Volcano*
@@ -1492,3 +1492,50 @@ the weather 8.1.) Both still start slowly: they are weaker than random cards in 
 (±2 to 7 points.) The planned player takes Fan the Flames 63-93% and Sunstrike
 43-79% of the time now, but Thunderhead and Hearth only 0-12%: it rarely has the
 deck for them when they turn up. Its Curdle picks fell from 87-98% to 45-62%.
+
+### 12.17 Cards nobody took, and why Lasting cards looked bad
+
+**Distilled cards are taken because they are offered.** 77% of reward screens
+without levels show two of them and one other card. Picking at random there would
+take 67% distilled cards; the planned player takes 74%. The average distilled card
+is worth about as much as the average other card (-0.2 and -0.1), but 15 of the 20
+best cards are distilled (and 10 of the 20 worst). The reward odds stay as they are.
+
+**The computer players dragged fights out.** They valued a Lasting card by the HP
+the enemies had left, so with several in play hurting an enemy looked like a loss.
+With six of them a normal fight took 37.6 turns, not 4.3, and 16 of 60 were lost. The
+value is now capped at half of what that HP counts against them: 5.4 turns, none
+lost. So **what 12.9 to 12.16 say about Lasting cards is too low** where a deck
+has several, and Sky Harvest most of all. `tests/lastingPlay.test.ts` guards this.
+
+**Six cards** that were hardly ever taken and did little even in their own deck. HP saved
+there by two copies (one if rare), with the fixed player (892 fights, ±0.4 to 0.6):
+
+| Card | Change | Before | After | Taken without levels |
+|---|---|---|---|---|
+| Catch the Sky | Costs 0, not 1; 2 Block, no draw | -1.1 | 0.3 | 0% -> 81% |
+| Hailstones | Adds ❄️ | -0.6 | 0.4 | 6% -> 61% |
+| Frostbite | Adds ❄️ | -0.6 | 0.2 | 1% -> 48% |
+| Hoarfrost | 4 Block first; adds ❄️ | -0.5 | 0.6 | 0% -> 48% |
+| Sky Harvest | Also 6 Block | -0.8 | 0.1 | 5% -> 37% |
+| Scatter Clouds | 4 Block, no draw | -0.3 | 0.1 | 0% -> 10% |
+
+Snow decks went from 2.5 to 4.8 and sky decks from 2.0 to 4.6 against random
+cards. Random cards are better too, so Storm (0.2) and Heatwave (0.5) are about
+level with them again.
+
+| Runs won | Before | After |
+|---|---|---|
+| Heuristic, no levels | 59% | 71% |
+| Heuristic, one ladder at 10 | 11-19% | 17-32% |
+| Planned, all at 5 | 90.5% | 88% |
+| Planned, all at 8 | 39% | 35% |
+| Planned, all at 9 | 20% | 19.5% |
+| Planned, all at 10 | 4.5% | 2.5% |
+
+(±2 to 7 points.) The cards made the difference for the heuristic player: with the
+old cards the fixed player wins 59% too. Runs without levels may be easy; the
+levels are there for whoever wants more.
+
+Still hardly taken: Noon Sun, Clarity, Basking, Sunbeam, Weather Front and Shift Winds,
+which do work in decks built for them, and Hearth.

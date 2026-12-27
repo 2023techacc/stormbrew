@@ -133,7 +133,7 @@ describe('free cards', () => {
       play(s, id);
       return s.hand.length;
     };
-    for (const [id, yes, no] of [['clarity', 'clear', 'rain'], ['weatherFront', 'clear', 'rain'], ['scatterClouds', 'storm', 'clear']] as const) {
+    for (const [id, yes, no] of [['clarity', 'clear', 'rain'], ['weatherFront', 'clear', 'rain']] as const) {
       expect(handAfter(id, yes)).toBe(id === 'clarity' ? 4 : 2);
       expect(handAfter(id, no)).toBe(1);
     }

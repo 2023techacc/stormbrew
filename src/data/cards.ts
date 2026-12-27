@@ -232,9 +232,11 @@ export const CARDS: Record<string, CardDef> = {
     cost: 0,
     kind: 'skill',
     target: 'self',
-    attuned: { weather: 'storm', effects: [{ type: 'draw', amount: 1 }] },
-    effects: [{ type: 'scatter' }],
-    text: 'Change the next weather. In Storm: draw 1.',
+    effects: [
+      { type: 'scatter' },
+      { type: 'block', amount: 4 },
+    ],
+    text: 'Change the next weather. Gain 4 Block.',
   },
   pilfer: {
     id: 'pilfer',
@@ -278,9 +280,12 @@ export const CARDS: Record<string, CardDef> = {
     cost: 1,
     kind: 'attack',
     target: 'enemy',
-    effects: [{ type: 'damage', amount: 9, element: 'frost' }],
+    effects: [
+      { type: 'damage', amount: 9, element: 'frost' },
+      { type: 'addElement', element: 'frost' },
+    ],
     attuned: { weather: 'snow', effects: [{ type: 'applyStatus', status: 'weak', amount: 2 }] },
-    text: 'Deal {damage}. In Snow: apply 2 Weak.',
+    text: 'Deal {damage}. Add ❄️. In Snow: 2 Weak.',
   },
   sunstrike: {
     id: 'sunstrike',
@@ -389,11 +394,14 @@ export const CARDS: Record<string, CardDef> = {
   catchTheSky: {
     id: 'catchTheSky',
     name: 'Catch the Sky',
-    cost: 1,
+    cost: 0,
     kind: 'skill',
     target: 'self',
-    effects: [{ type: 'catchWeather' }, { type: 'draw', amount: 1 }],
-    text: "Add the weather's element. Draw 1.",
+    effects: [
+      { type: 'catchWeather' },
+      { type: 'block', amount: 2 },
+    ],
+    text: "Add the weather's element. Gain 2 Block.",
   },
 
   // Brewing.
@@ -522,8 +530,9 @@ export const CARDS: Record<string, CardDef> = {
       { type: 'damage', amount: 4, element: 'frost' },
       { type: 'damage', amount: 4, element: 'frost' },
       { type: 'damage', amount: 4, element: 'frost' },
+      { type: 'addElement', element: 'frost' },
     ],
-    text: 'Deal {damage} damage 3 times.',
+    text: 'Deal {damage} 3 times. Add ❄️.',
   },
 
   // For Rain, Clear skies, potions and catching the sky.
@@ -614,8 +623,11 @@ export const CARDS: Record<string, CardDef> = {
     kind: 'power',
     target: 'self',
     rarity: 'rare',
-    effects: [{ type: 'lasting', card: 'skyHarvest' }],
-    text: 'Lasting: catch the weather twice.',
+    effects: [
+      { type: 'block', amount: 6 },
+      { type: 'lasting', card: 'skyHarvest' },
+    ],
+    text: 'Gain 6 Block. Lasting: catch the weather twice.',
   },
   perfectBrew: {
     id: 'perfectBrew',
@@ -660,8 +672,12 @@ export const CARDS: Record<string, CardDef> = {
     kind: 'skill',
     target: 'self',
     rarity: 'rare',
-    effects: [{ type: 'doubleBlock' }],
-    text: 'Double your Block.',
+    effects: [
+      { type: 'block', amount: 4 },
+      { type: 'doubleBlock' },
+      { type: 'addElement', element: 'frost' },
+    ],
+    text: 'Gain 4 Block, then double your Block. Add ❄️.',
   },
   avalanche: {
     id: 'avalanche',
