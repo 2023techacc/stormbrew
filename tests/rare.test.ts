@@ -298,6 +298,7 @@ describe('cards for Rain, Clear skies, potions and catching the sky', () => {
       for (const id of cards) play(s, id);
       s.weather.current = 'snow';
       s.cauldron = [];
+      s.player.block = 0; // Snow would keep what the cards gave
       s.player.exposed = exposed;
       nextTurn(s);
       return [s.hand.length, s.player.block];
@@ -371,10 +372,10 @@ describe('rare cards', () => {
     const s = newCombat(['hoarfrost', 'avalanche', ...filler()]);
     s.player.block = 9;
     play(s, 'hoarfrost');
-    expect(s.player.block).toBe(18);
+    expect(s.player.block).toBe((9 + 4) * 2);
     play(s, 'avalanche', 0);
-    expect(enemy(s).hp).toBe(DUMMY_HP - 18);
-    expect(s.player.block).toBe(18);
+    expect(enemy(s).hp).toBe(DUMMY_HP - 26);
+    expect(s.player.block).toBe(26);
   });
 
   it('Avalanche is weaker while you are Weak, and does nothing without Block', () => {

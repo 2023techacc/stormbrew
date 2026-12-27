@@ -122,6 +122,24 @@ export function effectsValue(effects: readonly Effect[], enemies = 1): number {
   return value;
 }
 
+/**
+ * What the Lasting cards in play are still worth. They pay off for as long as
+ * the fight goes on, so this shrinks with the enemies' HP. It is capped at half
+ * of what that HP counts against the player: otherwise, with several of them in
+ * play, hurting enemies would look like a loss and the player would drag fights out.
+ */
+export function lastingValue(s: CombatState, enemyHp: number): number {
+  let hp = 0;
+  let maxHp = 0;
+  for (const e of s.enemies) {
+    hp += Math.max(0, e.hp);
+    maxHp += e.maxHp;
+  }
+  let value = 0;
+  for (const id in s.lasting) value += LASTING_VALUE[id as LastingId] * (s.lasting[id as LastingId] ?? 0);
+  return (Math.min(value, (maxHp * enemyHp) / 2) * hp) / maxHp;
+}
+
 /** How good a position is (after the enemies have acted). */
 export function score(s: CombatState): number {
   if (s.status === 'lost') return -WIN_VALUE;
@@ -131,9 +149,7 @@ export function score(s: CombatState): number {
   value -= burnTotal(p.statuses.burn) * W_HP + (p.statuses.weak ?? 0) * 2;
   if (blockPersists(s.weather.current)) value += p.block * 0.4;
   const living = s.enemies.filter(isAlive).length;
-  // Lasting cards keep paying off for as long as the fight goes on.
-  const left = s.enemies.reduce((sum, e) => sum + Math.max(0, e.hp), 0) / s.enemies.reduce((sum, e) => sum + e.maxHp, 0);
-  for (const [id, n] of Object.entries(s.lasting) as [LastingId, number][]) value += LASTING_VALUE[id] * n * left;
+  value += lastingValue(s, W_ENEMY);
   for (const e of s.enemies) {
     if (!isAlive(e)) {
       value += KILL_BONUS;
