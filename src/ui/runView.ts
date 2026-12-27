@@ -2,6 +2,7 @@ import { MAP_LANES, type MapNode } from '../core/map';
 import {
   INFUSE_ELEMENTS,
   addCardToDeck,
+  distill,
   availableNodes,
   buyCard,
   buyPotion,
@@ -141,7 +142,7 @@ export function showRun(root: HTMLElement, options: RunViewOptions): void {
       screen.name === 'map'
         ? renderMap(run)
         : screen.name === 'reward'
-          ? renderReward(screen.rewards)
+          ? renderReward(run, screen.rewards)
           : screen.name === 'bossRelic'
             ? renderBossRelic(screen.rewards)
             : screen.name === 'rest'
@@ -274,7 +275,8 @@ export function showRun(root: HTMLElement, options: RunViewOptions): void {
 
     if (screen.name === 'reward') {
       const ghost = d.reward ? capture(el) : null;
-      if (d.reward) addCardToDeck(run, d.reward);
+      if (d.reward && d.distill !== undefined) distill(run, screen.rewards, d.reward);
+      else if (d.reward) addCardToDeck(run, d.reward);
       if (d.reward || d.action === 'skip') playSfx(d.reward ? 'card' : 'tap');
       if (d.reward || d.action === 'skip') leaveRewards(d.reward ? t('run.added', { name: cardName(getCard(d.reward)) }) : '');
       flyToHeader(ghost, 'deck');
@@ -504,7 +506,31 @@ function washedList({ gold, potions }: { gold: number; potions: number }): strin
   return [gold ? `${gold} ${ICONS.gold}` : '', potions ? `${potions} ${ICONS.potion}` : ''].filter(Boolean).join(' · ');
 }
 
-function renderReward(rewards: FightRewards): string {
+function rewardCard(id: string, attrs = ''): string {
+  const def = getCard(id);
+  const distilled = distilledRecipe(id) !== undefined;
+  return cardFace(def, 'clear', {
+    attrs: `data-reward="${esc(id)}" ${attrs}`,
+    className: distilled ? 'distilled' : '',
+    note: distilled
+      ? `${ICONS.cauldron} ${t('reward.distilled')}`
+      : def.rarity === 'rare'
+        ? `${ICONS.rare} ${t('reward.rare')}`
+        : undefined,
+  });
+}
+
+/** The brews of the fight that can be taken as a card instead, while there are distills left. */
+function renderDistilling(run: RunState, choices: readonly string[]): string {
+  if (!choices.length) return '';
+  if (run.distills <= 0) return `<p class="muted small">${ICONS.cauldron} ${esc(t('reward.noDistills'))}</p>`;
+  return `
+    <p class="distill-title">${ICONS.cauldron} ${esc(t('reward.distill', { n: run.distills }))}</p>
+    <section class="reward-cards distill-cards">${choices.map((id) => rewardCard(id, 'data-distill')).join('')}</section>
+  `;
+}
+
+function renderReward(run: RunState, rewards: FightRewards): string {
   const relic = rewards.relic;
   return `
     <h2>${esc(t('reward.title'))}</h2>
@@ -517,28 +543,8 @@ function renderReward(rewards: FightRewards): string {
     }
     ${rewards.potion ? `<p class="relic-found">${ICONS.potion} ${esc(t('reward.potion', { name: recipeName(rewards.potion) }))}</p>` : ''}
     <p>${esc(t('reward.choose'))}</p>
-    ${
-      rewards.cardChoices.some((id) => distilledRecipe(id))
-        ? `<p class="muted small">${ICONS.cauldron} ${esc(t('reward.distilledNote'))}</p>`
-        : ''
-    }
-    <section class="reward-cards">
-      ${rewards.cardChoices
-        .map((id) => {
-          const from = distilledRecipe(id);
-          const def = getCard(id);
-          return cardFace(def, 'clear', {
-            attrs: `data-reward="${esc(id)}"`,
-            className: from ? 'distilled' : '',
-            note: from
-              ? `${ICONS.cauldron} ${t('reward.distilled')}`
-              : def.rarity === 'rare'
-                ? `${ICONS.rare} ${t('reward.rare')}`
-                : undefined,
-          });
-        })
-        .join('')}
-    </section>
+    <section class="reward-cards">${rewards.cardChoices.map((id) => rewardCard(id)).join('')}</section>
+    ${renderDistilling(run, rewards.distillChoices ?? [])}
     <button class="text-button" data-action="skip">${esc(t('common.skip'))}</button>
   `;
 }

@@ -435,7 +435,7 @@ describe('rarity', () => {
 
   it('after an act boss, every card offered is rare', () => {
     const run = createRun(5);
-    const choices = rewardChoices(run, ['fireball'], 'boss');
+    const choices = rewardChoices(run, 'boss');
     expect(choices).toHaveLength(3);
     for (const id of choices) expect(RARE_POOL).toContain(id);
   });
@@ -447,7 +447,7 @@ describe('rarity', () => {
       for (let seed = 1; seed <= 400; seed++) {
         const run = createRun(seed);
         run.act = act;
-        for (const id of rewardChoices(run, [], tier)) {
+        for (const id of rewardChoices(run, tier)) {
           total++;
           if (RARE_POOL.includes(id)) rare++;
         }
@@ -465,7 +465,7 @@ describe('rarity', () => {
     for (let seed = 1; seed <= 200; seed++) {
       const run = createRun(seed);
       run.act = 3;
-      const choices = rewardChoices(run, [], 'elite');
+      const choices = rewardChoices(run, 'elite');
       expect(new Set(choices).size).toBe(choices.length);
     }
   });

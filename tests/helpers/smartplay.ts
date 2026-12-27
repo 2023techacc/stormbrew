@@ -12,7 +12,9 @@ import {
 import { createGrimoire } from '../../src/core/grimoire';
 import { Rng } from '../../src/core/rng';
 import {
+  MAX_DISTILLS,
   addCardToDeck,
+  distill,
   availableNodes,
   buyCard,
   buyPotion,
@@ -452,16 +454,26 @@ export interface RunPolicy {
   visitShop: (run: RunState, rng: Rng) => void;
   visitRest: (run: RunState, rng: Rng) => void;
   events: (run: RunState, rng: Rng) => EventPolicy;
-  pickReward: (run: RunState, choices: readonly string[], rng: Rng) => string | undefined;
+  /** The card to take; `distilled` are the ones that cost a distill (none when there are none left). */
+  pickReward: (run: RunState, choices: readonly string[], rng: Rng, distilled?: readonly string[]) => string | undefined;
   pickBossRelic: (run: RunState, ids: readonly string[], rng: Rng) => string | undefined;
 }
+
+/** How much better than the best card a brew has to be to use a distill on it now, unless more would be wasted. */
+const SAVED_DISTILL = 1;
 
 export const HEURISTIC_POLICY: RunPolicy = {
   pickNode,
   visitShop,
   visitRest,
   events: smartEventPolicy,
-  pickReward: (_, choices, rng) => pickReward(choices, rng),
+  pickReward: (run, choices, rng, distilled = []) => {
+    const card = pickReward(choices, rng);
+    const brew = pickReward(distilled, rng);
+    if (!card || !brew) return card ?? brew;
+    const gain = cardValue(getCard(brew)) - cardValue(getCard(card));
+    return gain > (run.distills >= MAX_DISTILLS ? 0 : SAVED_DISTILL) ? brew : card;
+  },
   pickBossRelic: (_, ids, rng) => pickBossRelic(ids, rng),
 };
 
@@ -509,8 +521,12 @@ export function smartRun(
         takeBossRelic(run, rewards, relic);
         stats.bossRelics.push(relic);
       }
-      const pick = run.status === 'playing' ? policy.pickReward(run, rewards.cardChoices, rng) : undefined;
-      if (pick) addCardToDeck(run, pick);
+      if (run.status === 'playing') {
+        const brews = run.distills > 0 ? (rewards.distillChoices ?? []) : [];
+        const pick = policy.pickReward(run, rewards.cardChoices, rng, brews);
+        if (pick && brews.includes(pick)) distill(run, rewards, pick);
+        else if (pick) addCardToDeck(run, pick);
+      }
       if (run.status === 'playing' && currentNode(run)?.type === 'boss') startNextAct(run);
     }
   }

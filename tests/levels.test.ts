@@ -24,7 +24,6 @@ import type { CombatState, WeatherId } from '../src/core/types';
 import { RARE_POOL, REWARD_POOL } from '../src/data/cards';
 import { ENEMIES } from '../src/data/enemies';
 import { getRecipe } from '../src/data/recipes';
-import { distilledRecipe } from '../src/data/distilled';
 import { LADDERS, LADDER_IDS, NO_LEVELS, activeRules, levelRule, maxLevel, type Levels } from '../src/data/levels';
 import { weatherEffect } from '../src/i18n/content';
 import { enemyHp } from './helpers/data';
@@ -162,10 +161,10 @@ describe('weather levels', () => {
       return finishFight(run, state);
     };
     const seeds = Array.from({ length: 200 }, (_, i) => i);
-    for (const seed of seeds.slice(0, 20)) expect(win(seed, 1).gold).toBe(Math.round(win(seed, 0).gold * 0.75));
+    for (const seed of seeds.slice(0, 20)) expect(win(seed, 1).gold).toBe(Math.round(win(seed, 0).gold * 0.65));
     const potions = (rain: number) => seeds.filter((seed) => win(seed, rain).potion).length;
     expect(potions(1)).toBe(potions(0));
-    expect(potions(2)).toBeLessThan(potions(1) * 0.75);
+    expect(potions(2)).toBeLessThan(potions(1) * 0.5);
     expect(potions(2)).toBeGreaterThan(0);
   });
 
@@ -223,11 +222,8 @@ describe('weather levels', () => {
     nextTurnIn(state, 'clear');
     expect(state.hand).toHaveLength(HAND_SIZE);
     const run = createRun(1, at({ snow: 5 }));
-    // Even with two brews to distill, one choice stays a random card.
-    const choices = rewardChoices(run, ['fireball', 'tonic']);
-    expect(choices).toHaveLength(2);
-    expect(choices.filter((id) => distilledRecipe(id))).toHaveLength(1);
-    expect(rewardChoices(run, [], 'boss')).toHaveLength(2);
+    expect(rewardChoices(run)).toHaveLength(2);
+    expect(rewardChoices(run, 'boss')).toHaveLength(2);
   });
 
   it('Storm: less healing in a fight, and elites and bosses always hurt', () => {

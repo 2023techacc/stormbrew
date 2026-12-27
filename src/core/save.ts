@@ -1,10 +1,10 @@
 import { NO_LEVELS } from '../data/levels';
 import type { Grimoire } from './grimoire';
-import type { RunScreen, RunState } from './run';
+import { DISTILLS_PER_ACT, type RunScreen, type RunState } from './run';
 import type { CombatState } from './types';
 
 /** Bump when the saved shape changes; older saves are upgraded (see upgradeSave) or ignored. */
-export const SAVE_VERSION = 8;
+export const SAVE_VERSION = 9;
 
 /** Everything needed to resume a run exactly where it was left, even mid-fight. */
 export interface RunSave {
@@ -23,7 +23,7 @@ export function makeRunSave(run: RunState, screen: RunScreen, combat?: CombatSta
  * Brings an older save up to date, so updating the game doesn't lose a run in
  * progress. Version 4 runs were all in Act 1; version 5 fights had no Lasting
  * cards; version 6 runs had no levels,
- * and version 7 runs only a storm level.
+ * version 7 runs only a storm level, and version 8 runs no count of distills.
  */
 function upgradeSave(data: Record<string, unknown>): void {
   if (data.version === 4 && data.run && typeof data.run === 'object') {
@@ -42,6 +42,10 @@ function upgradeSave(data: Record<string, unknown>): void {
     run.levels = { ...NO_LEVELS, storm: run.stormLevel ?? 0 };
     delete run.stormLevel;
     data.version = 8;
+  }
+  if (data.version === 8 && data.run && typeof data.run === 'object') {
+    (data.run as Partial<RunState>).distills ??= DISTILLS_PER_ACT;
+    data.version = 9;
   }
 }
 

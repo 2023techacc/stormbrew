@@ -18,10 +18,16 @@ export const STARTING_GOLD = 50;
 /** Floors (from 0) that use easy encounters before normal fights get harder. */
 export const EASY_FLOORS = 3;
 export const REWARD_CHOICES = 3;
-/** At most this many reward choices are distilled; the rest are random cards. */
-export const MAX_DISTILLED = 2;
-/** A recipe already distilled into your deck is only offered again with this chance. */
-export const REPEAT_DISTILL_CHANCE = 0.25;
+/**
+ * Distilling: after a won fight you can turn a recipe brewed in it into a card
+ * instead of taking a card reward. Each time uses up a distill; every act and
+ * every elite brings more, and you can save up a few.
+ */
+export const DISTILLS_PER_ACT = 2;
+export const DISTILLS_PER_ELITE = 1;
+export const MAX_DISTILLS = 3;
+/** How many distilled cards there are to choose from. */
+export const DISTILL_CHOICES = 2;
 /**
  * The chance that a random card reward is rare, in Acts 1, 2 and 3. Elites
  * give better odds, and after an act's boss every card offered is rare.
@@ -134,6 +140,8 @@ export interface RunState {
   shop?: ShopState;
   /** The event the player is at. */
   event?: EventState;
+  /** How many more times the player can distill (see DISTILLS_PER_ACT). */
+  distills: number;
   /** Events seen this run; they don't repeat until every event has been seen. */
   seenEvents: string[];
 }
@@ -145,6 +153,8 @@ export interface FightRewards {
   /** A potion found after the fight (already added if there was room). */
   potion?: string;
   cardChoices: string[];
+  /** Distilled cards that can be taken instead, for one of the run's distills. */
+  distillChoices?: string[];
   /** After an act's boss: the boss relics to choose one from. */
   bossRelics?: string[];
   /** What a weather level washed away after an act's boss. */
@@ -187,6 +197,7 @@ export function createRun(seed: number, levels: Readonly<Levels> = NO_LEVELS): R
     visited: [],
     fightsWon: 0,
     status: 'playing',
+    distills: DISTILLS_PER_ACT,
     seenEvents: [],
   };
 }
@@ -280,7 +291,7 @@ export function startFight(run: RunState): { state: CombatState; events: CombatE
 export function finishFight(
   run: RunState,
   combat: CombatState,
-  /** `distill: false` offers only random cards (used to measure what Distilling changes). */
+  /** `distill: false` offers nothing to distill (used to measure what Distilling changes). */
   options: { distill?: boolean } = {},
 ): FightRewards {
   const none: FightRewards = { gold: 0, healed: 0, cardChoices: [] };
@@ -318,7 +329,13 @@ export function finishFight(
 
   const brewed = options.distill === false ? [] : combat.brewed;
   const tier: RewardTier = boss ? 'boss' : elite ? 'elite' : 'fight';
-  const rewards: FightRewards = { gold, healed, cardChoices: rewardChoices(run, brewed, tier) };
+  if (elite) addDistills(run, DISTILLS_PER_ELITE);
+  const rewards: FightRewards = {
+    gold,
+    healed,
+    cardChoices: rewardChoices(run, tier),
+    distillChoices: distillChoices(run, brewed),
+  };
   if (boss) {
     rewards.bossRelics = bossRelicChoices(run);
     if (washed && (washed.gold || washed.potions)) rewards.washed = washed;
@@ -341,32 +358,37 @@ export function finishFight(
 }
 
 /**
- * The cards to choose from after a victory. Up to MAX_DISTILLED are distilled
- * from recipes brewed in the fight (as a Flask or an Essence, at random); the
- * rest, at least one, are random cards, each rare now and then (RARE_CHANCE).
- * A recipe already distilled into the deck is only offered again now and then,
- * so decks keep branching out instead of stacking one brew. After an act's
- * boss, all the cards are rare.
+ * The cards to choose from after a victory: random ones, each rare now and then
+ * (RARE_CHANCE). After an act's boss, all of them are rare.
  */
-export function rewardChoices(run: RunState, brewed: readonly string[] = [], tier: RewardTier = 'fight'): string[] {
+export function rewardChoices(run: RunState, tier: RewardTier = 'fight'): string[] {
   const choices = REWARD_CHOICES - (levelRule(run.levels, 'rewardCards') ?? 0);
   return withRng(run, (rng) => {
     if (tier === 'boss') return rng.shuffle(RARE_POOL).slice(0, choices);
-    const owned = new Set(run.deck.flatMap((c) => distilledRecipe(c.id) ?? []));
-    const eligible = brewed.filter((id) => !owned.has(id) || rng.next() < REPEAT_DISTILL_CHANCE);
-    const distilled = rng
-      .shuffle(eligible)
-      .slice(0, Math.min(MAX_DISTILLED, choices - 1))
-      .map((id) => (rng.next() < 0.5 ? flaskId(id) : essenceId(id)));
     const chances = RARE_CHANCE[tier];
     const chance = lessPercent(chances[Math.min(run.act, chances.length) - 1] ?? 0, levelRule(run.levels, 'rareCards'));
     const commons = rng.shuffle(REWARD_POOL);
     const rares = rng.shuffle(RARE_POOL);
-    const random = Array.from({ length: choices - distilled.length }, () =>
-      rng.next() < chance && rares.length ? rares.pop() : commons.pop(),
-    ).filter((id): id is string => id !== undefined);
-    return [...distilled, ...random];
+    return Array.from({ length: choices }, () => (rng.next() < chance && rares.length ? rares.pop() : commons.pop())).filter(
+      (id): id is string => id !== undefined,
+    );
   });
+}
+
+/**
+ * The distilled cards to choose from after a victory: some of the recipes
+ * brewed in the fight, each as a Flask or an Essence at random. Seeing only a
+ * few keeps one best brew from ending up in every deck, and a recipe already
+ * distilled into the deck isn't offered again.
+ */
+export function distillChoices(run: RunState, brewed: readonly string[]): string[] {
+  const owned = new Set(run.deck.flatMap((c) => distilledRecipe(c.id) ?? []));
+  return withRng(run, (rng) =>
+    rng
+      .shuffle(brewed.filter((id) => !owned.has(id)))
+      .slice(0, DISTILL_CHOICES)
+      .map((id) => (rng.next() < 0.5 ? flaskId(id) : essenceId(id))),
+  );
 }
 
 /** The boss relics offered after an act's boss: a few the player doesn't have. */
@@ -390,6 +412,7 @@ export function takeBossRelic(run: RunState, rewards: FightRewards, id: string):
 export function startNextAct(run: RunState): number {
   if (run.act >= LAST_ACT) throw new Error('There is no act after the last one');
   run.act += 1;
+  addDistills(run, DISTILLS_PER_ACT);
   run.map = withRng(run, (rng) => generateMap(rng));
   run.nodeId = null;
   run.visited = [];
@@ -397,6 +420,18 @@ export function startNextAct(run: RunState): number {
   delete run.event;
   const missing = run.maxHp - run.hp;
   return heal(run, Math.ceil((missing * (levelRule(run.levels, 'actHeal') ?? 100)) / 100));
+}
+
+function addDistills(run: RunState, amount: number): void {
+  run.distills = Math.min(MAX_DISTILLS, run.distills + amount);
+}
+
+/** Takes one of the offered distilled cards, for one distill. */
+export function distill(run: RunState, rewards: FightRewards, cardId: string): void {
+  if (!rewards.distillChoices?.includes(cardId)) throw new Error(`${cardId} was not offered`);
+  if (run.distills <= 0) throw new Error('No distills left');
+  run.distills -= 1;
+  addCardToDeck(run, cardId);
 }
 
 export function addCardToDeck(run: RunState, cardId: string): void {

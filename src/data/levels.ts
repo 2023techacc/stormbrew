@@ -31,7 +31,7 @@ export const LADDERS = {
     /** You start with this much less gold. */
     { id: 'startGold', amount: 30 },
     /** Normal enemies have this % more HP. */
-    { id: 'enemyHp', amount: 10 },
+    { id: 'enemyHp', amount: 15 },
     /** Resting heals this % of max HP. */
     { id: 'restHeal', amount: 25 },
     /** Shops charge this % more. */
@@ -49,9 +49,9 @@ export const LADDERS = {
   ],
   rain: [
     /** Fights give this % less gold. */
-    { id: 'fightGold', amount: 25 },
+    { id: 'fightGold', amount: 35 },
     /** Fights drop potions this % less often. */
-    { id: 'potionDrops', amount: 50 },
+    { id: 'potionDrops', amount: 75 },
     /** When the sky or an enemy brings Rain, you lose this many of your oldest elements. */
     { id: 'rainSpill', amount: 2 },
     /** In Rain, all Burn on enemies goes out before it hurts them. */

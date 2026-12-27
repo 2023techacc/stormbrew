@@ -948,6 +948,19 @@ button {
   height: 140px;
 }
 
+.distill-cards {
+  padding-top: 8px;
+}
+
+.distill-cards .card {
+  height: 116px;
+}
+
+.distill-title {
+  margin-top: 6px;
+  color: #c7a4ff;
+}
+
 .sandbox-tools {
   display: flex;
   gap: 4px;

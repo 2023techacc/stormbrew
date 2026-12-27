@@ -3,6 +3,7 @@ import type { MapNode } from '../../src/core/map';
 import type { Rng } from '../../src/core/rng';
 import {
   GOLD_REWARD,
+  MAX_DISTILLS,
   INFUSE_ELEMENTS,
   RARE_CHANCE,
   SHOP_PRICES,
@@ -53,9 +54,11 @@ export interface PlanOptions {
   lasting: number;
   /** What each HP left at the end of the act is worth. */
   carry: number;
+  /** How much more than the best card a brew has to save to use a distill on it now, unless more would be wasted. */
+  distill: number;
 }
 
-export const PLAN: PlanOptions = { death: 150, gold: 0.03, later: 0.7, lasting: 0.15, carry: 0.1 };
+export const PLAN: PlanOptions = { death: 150, gold: 0.03, later: 0.7, lasting: 0.15, carry: 0.1, distill: 12 };
 
 /** Event outcomes that last for the rest of the run. */
 const LASTING_OUTCOMES: readonly EventOutcome['type'][] = ['maxHp', 'relic', 'infuse', 'removeCard', 'swapCard', 'rareCard', 'removeSky', 'chooseSky'];
@@ -206,9 +209,12 @@ export function plannedPolicy(model: FightModel, options: PlanOptions = PLAN): R
       return next.sort((a, b) => b.value - a.value)[0]?.id;
     },
 
-    pickReward: (run, choices) => {
-      const { item, gain } = best(run, choices, (id) => withCard(run, id));
-      return gain > 0 ? item : undefined;
+    pickReward: (run, choices, _, distilled = []) => {
+      const card = best(run, choices, (id) => withCard(run, id));
+      const brew = best(run, distilled, (id) => withCard(run, id));
+      const saved = run.distills >= MAX_DISTILLS ? 0 : options.distill;
+      if (brew.gain > 0 && brew.gain - Math.max(0, card.gain) > saved) return brew.item;
+      return card.gain > 0 ? card.item : undefined;
     },
 
     pickBossRelic: (run, ids) => best(run, ids, (id) => withRelic(run, id)).item,

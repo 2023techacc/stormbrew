@@ -470,9 +470,9 @@ The rules are in `src/data/levels.ts`:
 
 | Level | ⛈️ Storm: enemies, recovery | 🌧️ Rain: supplies | ☀️ Heatwave: your body | 🌨️ Snow: your cards |
 |---|---|---|---|---|
-| 1 | Elites +15% HP | Fights give 25% less gold | 5 less max HP | Enemies start with 5 Block |
-| 2 | Start with 30 less gold | Potions drop 50% less often | A Heatwave gives you 1 more Burn each turn | Rare cards 50% less often in rewards |
-| 3 | Normal enemies +10% HP | When the sky or an enemy brings Rain, lose your 2 oldest elements | In the open in a Heatwave, cards and brews give 2 less Block | In Snow, play at most 4 cards a turn |
+| 1 | Elites +15% HP | Fights give 35% less gold | 5 less max HP | Enemies start with 5 Block |
+| 2 | Start with 30 less gold | Potions drop 75% less often | A Heatwave gives you 1 more Burn each turn | Rare cards 50% less often in rewards |
+| 3 | Normal enemies +15% HP | When the sky or an enemy brings Rain, lose your 2 oldest elements | In the open in a Heatwave, cards and brews give 2 less Block | In Snow, play at most 4 cards a turn |
 | 4 | Resting heals 25%, not 30% | Rain puts out all Burn on enemies | Start fights with 1 Burn | Draw 1 card fewer on turn 1 |
 | 5 | Shops charge 20% more | In Rain, enemies recover 2 HP each turn | 1 less energy on turn 1 | 1 card fewer in card rewards |
 | 6 | Bosses +10% HP | Shops sell 1 relic fewer | Heatwaves don't burn enemies | When Snow starts, enemies gain 6 Block |
@@ -736,7 +736,7 @@ is fun in a single fight on a phone, the rest is adding content.
 | Weather timing | Each weather lasts a fixed 3 turns (weather cards can last 2 or 5), never random; any weather change restarts the countdown. 2 and 4 were tested too (§12) |
 | Brewing location | Only inside fights; potions come from Bottling, rewards, and shops |
 | Weather ↔ brewing | Exposure: out in the open, the weather drops its element (Rain → Water, Storm → Spark, Heatwave → Fire, Snow → Frost) into your cauldron each turn |
-| Identity | Built A (Exposure), B (enemy cauldrons), C (Sky Deck), D (Distilling: up to 2 of 3 rewards, repeats at 25%) |
+| Identity | Built A (Exposure), B (enemy cauldrons), C (Sky Deck), D (Distilling: 2 an act and 1 an elite, see §12.20) |
 | Sludge | Friendly: a failed brew gives 2 Block |
 | Act 1 structure | 10-floor branching map (4 lanes, paths never cross): fights, elites, events, rest sites, shops, then the boss. HP carries over (no free heal); rest sites heal 30%, Infuse or chart the sky |
 | Difficulty | A strong computer player wins about 60% of runs and random play never wins (§12). Healing brews are small (Tonic heals 2, Thaw 3, Downpour 3) and capped at 8 HP a fight, so fights can't be dragged out to heal |
@@ -859,7 +859,8 @@ it is (cost).
 - **D. Distilling**: every recipe brewed in a fight (by you or an enemy) can be
   offered as a card afterwards, in one of two forms picked at random: a
   **Flask** (the brew as a card) or an **Essence** (adds the recipe's elements
-  to your cauldron). Both are generated from the recipe list: 2-element recipes
+  to your cauldron). (Since §12.20 this costs one of a few **distills** and no longer
+  takes the place of random reward cards; the rules below are the first version.) Both are generated from the recipe list: 2-element recipes
   cost 1, 3-element ones cost 2. To protect diversity:
   - Up to 2 of the 3 reward choices are distilled; **at least 1 is always a
     random card** from the normal pool.
@@ -1628,3 +1629,44 @@ Tried and dropped, on Rain 10 (40-42% before):
 (±2 to 7 points.) All four at 9 is now clearly harder. The model was trained again.
 Still open: neither player spends its gold or potions because a flood is coming, so Rain 7
 may be milder for a person; Rain 3 and 6 still do little.
+
+### 12.20 Distilling as a chance you spend
+
+Up to two of the three reward cards used to be distilled, so few of the made cards were
+ever seen: about 3 of each weather's cards a run, too few to build a deck around one.
+
+Now the reward is all random cards, and next to them you may **distill** instead:
+
+- 2 distills every act and 1 for every elite beaten; at most 3 saved up.
+- Two of the fight's brews are offered, each as a Flask or an Essence at random.
+- A recipe already distilled into the deck isn't offered again.
+
+Measured before building it (planned player, 100 runs without levels, 200 with all at 8):
+
+| | Before | All brews offered | Two offered |
+|---|---|---|---|
+| Runs with 4+ cards of one concept, no levels | 20% | 55% | 57% |
+| The same, all at 8 | 3% | 8% | 18% |
+| Cards two runs' decks share, all at 8 | 6.5% | 12.2% | 8.1% |
+| Runs with the most distilled card, all at 8 | 32% | 70% (Magma Essence) | 28% |
+
+One distilled card and two random ones did less (47% and 2% of runs with 4+). With 1 distill
+an act instead of 2 and all brews offered, wins and concepts were about the same.
+
+It made single ladders 3 to 13 points easier, so Storm 3 (normal enemies +15% HP, was +10%), Rain 1
+(35% less gold, was 25%) and Rain 2 (potions 75% less often, was 50%) got harder. Tried and
+dropped: enemies recovering 3 HP in Rain (31%, but only 64% got past Act 1, against 81%).
+
+| Runs won | Before | After |
+|---|---|---|
+| Heuristic, no levels | 76.5% | 82-84% |
+| Heuristic, Storm / Rain / Heatwave / Snow at 10 | 27 / 28 / 19 / 23% | 31-34 / 35-37 / 22 / 27% |
+| Planned, all at 5 | 92% | 94% |
+| Planned, all at 7 | 70% | 74% |
+| Planned, all at 8 | 37.5% | 35% |
+| Planned, all at 9 | 7.5% | 12.5% |
+| Planned, all at 10 | 1.5% | 3% |
+
+(±2 to 10 points; the planned runs are only 96 each, and the model was not trained again.)
+The planned player uses a distill when the brew is clearly better than the cards (a fixed
+limit) and ends a run with about 2 left, so it may save too much; a person may do better.

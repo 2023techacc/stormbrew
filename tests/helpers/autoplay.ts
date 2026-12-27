@@ -14,6 +14,7 @@ import { createGrimoire, type Grimoire } from '../../src/core/grimoire';
 import { Rng } from '../../src/core/rng';
 import {
   addCardToDeck,
+  distill,
   availableNodes,
   createRun,
   currentNode,
@@ -96,7 +97,11 @@ export function autoplayRun(seed: number, options: { distill: boolean }): RunSta
     autoplayFight(state, rng);
     const rewards = finishFight(run, state, { distill: options.distill });
     if (rewards.bossRelics?.length) takeBossRelic(run, rewards, rng.pick(rewards.bossRelics));
-    if (run.status === 'playing' && rewards.cardChoices.length) addCardToDeck(run, rng.pick(rewards.cardChoices));
+    if (run.status === 'playing') {
+      const brews = run.distills > 0 ? (rewards.distillChoices ?? []) : [];
+      if (brews.length && rng.next() < 0.5) distill(run, rewards, rng.pick(brews));
+      else if (rewards.cardChoices.length) addCardToDeck(run, rng.pick(rewards.cardChoices));
+    }
     if (run.status === 'playing' && currentNode(run)?.type === 'boss') startNextAct(run);
   }
   return run;

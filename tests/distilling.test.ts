@@ -2,16 +2,21 @@ import { describe, expect, it } from 'vitest';
 import { createCombat, endTurn, playCard, toggleExposure } from '../src/core/combat';
 import { BOSS_ID, type MapNode } from '../src/core/map';
 import {
-  MAX_DISTILLED,
+  DISTILLS_PER_ACT,
+  DISTILL_CHOICES,
+  MAX_DISTILLS,
   REWARD_CHOICES,
   availableNodes,
   createRun,
+  distill,
+  distillChoices,
   enterNode,
   finishFight,
-  rewardChoices,
   startFight,
+  startNextAct,
   type RunState,
 } from '../src/core/run';
+import { makeRunSave, parseRunSave } from '../src/core/save';
 import { CARDS, RARE_POOL, REWARD_POOL, STARTER_DECK, getCard } from '../src/data/cards';
 import { DISTILLED_CARDS, distilledRecipe, essenceId, flaskId } from '../src/data/distilled';
 import { RECIPES } from '../src/data/recipes';
@@ -76,43 +81,67 @@ describe('distilling rewards', () => {
     expect(s.brewed).toEqual(['stoneskin', 'fireball']);
   });
 
-  it('offer up to two distilled cards and always at least one random card', () => {
-    const run = createRun(1);
-    for (let i = 0; i < 20; i++) {
-      const choices = rewardChoices(run, ['fireball', 'steam', 'magma', 'mud']);
-      expect(choices).toHaveLength(REWARD_CHOICES);
-      const distilled = choices.filter((id) => distilledRecipe(id));
-      expect(distilled).toHaveLength(MAX_DISTILLED);
-      expect([...REWARD_POOL, ...RARE_POOL]).toContain(choices.at(-1));
-    }
-  });
-
-  it('with nothing brewed, all choices are random cards', () => {
-    const choices = rewardChoices(createRun(2), []);
-    for (const id of choices) expect([...REWARD_POOL, ...RARE_POOL]).toContain(id);
-  });
-
-  it('a recipe already in the deck comes back only rarely', () => {
-    const run = createRun(3);
-    run.deck.push({ id: flaskId('fireball') });
-    let offered = 0;
-    for (let i = 0; i < 400; i++) {
-      if (rewardChoices(run, ['fireball']).some((id) => distilledRecipe(id) === 'fireball')) offered++;
-    }
-    // REPEAT_DISTILL_CHANCE is 25%: well below "always", but not never.
-    expect(offered).toBeGreaterThan(50);
-    expect(offered).toBeLessThan(160);
-  });
-
-  it('finishing a fight offers distilled cards from it', () => {
-    const run = createRun(4);
-    placeAt(run, 'fight');
+  /** Wins a fight of this kind after brewing these. */
+  const win = (run: RunState, type: MapNode['type'], brewed: string[]) => {
+    placeAt(run, type);
     const { state } = startFight(run);
-    state.brewed = ['iceLance'];
+    state.brewed = brewed;
     for (const enemy of state.enemies) enemy.hp = 0;
     state.status = 'won';
-    const rewards = finishFight(run, state);
-    expect(rewards.cardChoices.some((id) => distilledRecipe(id) === 'iceLance')).toBe(true);
+    return finishFight(run, state);
+  };
+
+  it('offer random cards, and next to them two brews of the fight', () => {
+    const run = createRun(1);
+    const seen = new Set<string>();
+    for (let i = 0; i < 40; i++) {
+      const { cardChoices, distillChoices = [] } = win(run, 'fight', ['fireball', 'steam', 'magma', 'mud']);
+      expect(cardChoices).toHaveLength(REWARD_CHOICES);
+      for (const id of cardChoices) expect([...REWARD_POOL, ...RARE_POOL]).toContain(id);
+      expect(new Set(distillChoices.map((id) => distilledRecipe(id))).size).toBe(DISTILL_CHOICES);
+      for (const id of distillChoices) seen.add(id);
+    }
+    expect(seen.size).toBe(8); // each of the four as a Flask and as an Essence
+    expect(win(run, 'fight', []).distillChoices).toEqual([]);
+  });
+
+  it("don't offer a recipe that is already distilled into the deck", () => {
+    const run = createRun(3);
+    run.deck.push({ id: flaskId('fireball') });
+    for (let i = 0; i < 20; i++) expect(distillChoices(run, ['fireball', 'mud']).map((id) => distilledRecipe(id))).toEqual(['mud']);
+  });
+
+  it('distilling adds the card for one distill', () => {
+    const run = createRun(4);
+    const rewards = win(run, 'fight', ['iceLance']);
+    const [id = ''] = rewards.distillChoices ?? [];
+    expect(distilledRecipe(id)).toBe('iceLance');
+    expect(() => distill(run, rewards, flaskId('mud'))).toThrow();
+    distill(run, rewards, id);
+    expect(run.deck.at(-1)?.id).toBe(id);
+    expect(run.distills).toBe(DISTILLS_PER_ACT - 1);
+    run.distills = 0;
+    expect(() => distill(run, rewards, id)).toThrow();
+  });
+
+  it('elites and new acts bring distills, up to a limit', () => {
+    const run = createRun(5);
+    expect(run.distills).toBe(DISTILLS_PER_ACT);
+    run.distills = 0;
+    win(run, 'fight', []);
+    expect(run.distills).toBe(0);
+    win(run, 'elite', []);
+    expect(run.distills).toBe(1);
+    startNextAct(run);
+    expect(run.distills).toBe(1 + DISTILLS_PER_ACT);
+    win(run, 'elite', []);
+    expect(run.distills).toBe(MAX_DISTILLS);
+  });
+
+  it('a run saved before there were distills gets some', () => {
+    const { distills: _, ...old } = createRun(6);
+    const save = JSON.stringify({ ...makeRunSave(old as RunState, { name: 'map' }), version: 8 });
+    expect(parseRunSave(save)?.run.distills).toBe(DISTILLS_PER_ACT);
   });
 });
 
