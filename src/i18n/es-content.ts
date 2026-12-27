@@ -37,7 +37,7 @@ export const ES_CONTENT: ContentTable = {
     curdle: { name: 'Agriar', text: 'Arruina su próximo brebaje. Si lo logras: 5 de Bloqueo, roba 1.' },
     brace: { name: 'Afianzarse', text: 'Obtén 9 de Bloqueo.' },
     frostbite: { name: 'Congelación', text: 'Inflige {damage}. Añade ❄️. Con Nieve: 2 de Débil.' },
-    sunstrike: { name: 'Golpe solar', text: 'Inflige {damage}. Añade 🔥. Con Ola de calor: 4 Quemadura, 4 Bloqueo.' },
+    sunstrike: { name: 'Golpe solar', text: 'Inflige {damage}. Añade 🔥. Con Calor: 4 Bloqueo, 4 Quemadura.' },
     staticShock: { name: 'Descarga estática', text: 'Inflige {damage}. Con Tormenta: 1 de energía, añade ⚡.' },
     undertow: { name: 'Resaca', text: 'Inflige {damage}. 2 de Bloqueo. Con Lluvia: roba 2.' },
     clarity: { name: 'Claridad', text: 'Con Despejado: roba 3.' },
