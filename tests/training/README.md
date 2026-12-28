@@ -6,8 +6,8 @@ run. The network is `tests/helpers/fightModel.json`. Train it again after
 changing cards, relics, enemies, weather levels or balance: adding or removing
 content makes it refuse to load, but a changed number doesn't.
 
-You need Python with numpy and scikit-learn. On four cores it takes about half
-an hour.
+You need Python with numpy and scikit-learn. On four cores it takes about 40
+minutes.
 
 1. Build the fight maker, and make fights with random decks (seeds must differ):
 
@@ -35,7 +35,11 @@ an hour.
    python3 tests/training/trainFights.py tests/helpers/fightModel.json /tmp/fights/a?.txt /tmp/fights/b?.txt
    ```
 
-4. Check that it plays at least as well as before:
+   It trains three networks and saves their average: the same fights gave single
+   networks that won 36% and 49% of runs, by luck alone.
+
+4. Check that it plays at least as well as before, on the same seeds. A better
+   fit (R2) doesn't always make a better player, and it can be worse:
 
    ```bash
    PLAYER=planned RUNS=200 npm run balance

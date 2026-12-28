@@ -35,6 +35,7 @@ Xv, Yv, Xt, Yt = X[:held], Y[:held], X[held:], Y[held:]
 
 SCALE = 20.0  # HP lost, in units that are easy to learn
 sizes = [len(names), 48, 24, 2]
+NETS = 3
 
 
 def train(seed, Xt, Yt, Xv, Yv, epochs=60, decay=2e-3):
@@ -86,12 +87,24 @@ ridge = Ridge(alpha=30).fit(Xt, Yt[:, 0])
 base = Yt[:, 1].mean()
 print(f"{len(X)} fights, {base:.1%} lost, {Y[:, 0].mean():.1f} HP on average")
 print(f"straight line: R2 {ridge.score(Xv, Yv[:, 0]):.3f}; always guessing the average: log loss {-(Yv[:,1].mean()*np.log(base)+(1-Yv[:,1].mean())*np.log(1-base)):.3f}")
-P, o = train(1, Xt, Yt, Xv, Yv)
-_, r2, log = report(o)
-print(f"network: R2 {r2:.3f}, log loss {log:.3f}")
+# The average of a few networks: one alone can make a good or a bad player by luck.
+nets = []
+for seed in range(1, NETS + 1):
+    P, o = train(seed, Xt, Yt, Xv, Yv)
+    _, r2, log = report(o)
+    print(f"network {seed}: R2 {r2:.3f}, log loss {log:.3f}", flush=True)
+    nets.append((P, o))
+_, r2, log = report(sum(o for _, o in nets) / NETS)
+print(f"together: R2 {r2:.3f}, log loss {log:.3f}")
 
 r = lambda a: [[float(f"{v:.4g}") for v in row] for row in a]
 vec = lambda a: r([a])[0]
-w3 = P[4].T.copy(); b3 = P[5].copy()
+# Side by side in one network, they give their average.
+stack = lambda i: np.concatenate([P[i] for P, _ in nets], axis=-1)
+w2 = np.zeros((sizes[1] * NETS, sizes[2] * NETS), np.float32)
+for k, (P, _) in enumerate(nets):
+    w2[k * sizes[1] : (k + 1) * sizes[1], k * sizes[2] : (k + 1) * sizes[2]] = P[2]
+w3 = np.concatenate([P[4] for P, _ in nets]).T / NETS
+b3 = sum(P[5] for P, _ in nets) / NETS
 w3[0] *= SCALE; b3[0] *= SCALE
-json.dump({"names": names, "w1": r(P[0].T), "b1": vec(P[1]), "w2": r(P[2].T), "b2": vec(P[3]), "w3": r(w3), "b3": vec(b3)}, open(out, "w"), separators=(",", ":"))
+json.dump({"names": names, "w1": r(stack(0).T), "b1": vec(stack(1)), "w2": [[v or 0 for v in row] for row in r(w2.T)], "b2": vec(stack(3)), "w3": r(w3), "b3": vec(b3)}, open(out, "w"), separators=(",", ":"))

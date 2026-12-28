@@ -30,7 +30,10 @@ const ELEMENTS = ['fire', 'water', 'earth', 'air', 'spark', 'frost'] as const;
 
 function randomLevels(rng: Rng): Levels {
   const levels = { ...NO_LEVELS };
-  if (rng.next() < 0.65) for (const id of LADDER_IDS) if (rng.next() < 0.6) levels[id] = rng.int(0, maxLevel(id));
+  const kind = rng.next();
+  // Many hard ones: the expert seldom loses the others, and the model has to learn what loses fights.
+  if (kind < 0.5) for (const id of LADDER_IDS) levels[id] = rng.int(5, maxLevel(id));
+  else if (kind < 0.8) for (const id of LADDER_IDS) if (rng.next() < 0.6) levels[id] = rng.int(0, maxLevel(id));
   return levels;
 }
 

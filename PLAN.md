@@ -1745,5 +1745,48 @@ deck. Two copies (one of a rare) in a deck of random cards saved: Sunbeam 2.3, C
 Sun -0.7; Hailstones 4.1, Deluge 3.8 and Sunstrike 2.3 (±0.7).
 
 The heuristic player's wins hardly moved (84.5% without levels; one ladder at 10: Storm 31, Rain 39, Heatwave 23, Snow
-31%), nor did the planned player's (all at 8: 53 to 55%). The fight model was not trained again, so the
-planned player still passes these cards over.
+31%), nor did the planned player's (all at 8: 53 to 55%). The fight model was not trained again here
+(see 12.24), so the planned player still passed these cards over.
+
+### 12.24 Training the planned player again, and why it takes so many attacks
+
+**Training.** The first try, made as before, was worse: 35.5% of runs won with all at 8, against 57% for the old
+model on the same seeds. Two reasons:
+
+- The player in the fights now plays better, so only 586 of 57,000 fights were lost (1,644 before), and the
+  model learned little about danger. Half of the made-up runs now have every ladder at 5 to 10.
+- Luck: the same fights and another starting seed gave 49%. The model is now the average of three networks.
+
+The new model wins 70% with all at 8 on new seeds (old: 57%, 200 runs each, ±6.5), 19% with all at 9 (old: 12.5%, 96
+runs, ±7.5, so not certain) and 99% without levels. It takes Sunbeam six times as often (0.24 a deck), Basking in 7% of the
+decks that win and Noon Sun never.
+
+**Attacks.** Winning decks with all at 8 have 7.5 attack-role cards of 25 and only 3.6 for defence. What stops the enemies'
+damage in Act 3 (14 Block a turn, 83% of the damage stopped):
+
+| Block from | Share |
+|---|---|
+| Brews (played by drawing elements, also from attacks) | 45% |
+| Element, distilled and other cards | 25% |
+| Defence cards | 16% |
+| Attacks that also give Block | 6% |
+| The rest | 8% |
+
+Half of the attacks add an element, so they brew too, and 60% of the enemies are Weak at the end of a turn. Attacks are
+39% of the energy spent and 48% of the damage.
+
+The same elite and boss fights (169, Acts 2 and 3, all at 8) with some cards swapped, HP saved (±1.5 to 3.6):
+
+| Swap | HP saved | Fights won | Turns |
+|---|---|---|---|
+| None | 0 | 100% | 10.9 |
+| 2 attacks for defence cards | -5.5 | 95% | 13.5 |
+| 4 attacks for defence cards | -14.6 | 78% | 18.5 |
+| 2 Defends for attacks | +2.4 | 100% | 9.2 |
+| 2 Defends for Brace | +1.8 | 100% | 10.7 |
+| 3 Strikes for better attacks | +1.5 | 99% | 10.1 |
+| 3 Strikes for Brace | -3.3 | 96% | 12.4 |
+| 3 element cards for defence cards | -2.1 | 98% | 11.5 |
+
+In ordinary fights the same swaps are worth nothing either way (2 attacks for defence: +1.0 ±1.3). So long fights are what
+attacks shorten, and there every turn saved is one attack less to stop.
