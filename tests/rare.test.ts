@@ -255,8 +255,8 @@ describe('cards for Rain, Clear skies, potions and catching the sky', () => {
     expect(inWeather('tidalWave', 'rain')).toEqual([0, 11, 11, 2]);
     expect(inWeather('sunbeam', 'rain')).toEqual([0, 9, 0, 2]);
     expect(inWeather('sunbeam', 'clear')).toEqual([0, 15, 0, 2]);
-    expect(inWeather('basking', 'rain')).toEqual([5, 0, 0, 2]);
-    expect(inWeather('basking', 'clear')).toEqual([5, 0, 0, 3]);
+    expect(inWeather('basking', 'rain')).toEqual([8, 0, 0, 2]);
+    expect(inWeather('basking', 'clear')).toEqual([8, 0, 0, 3]);
   });
 
   it('Rising Tide hits every enemy for each Water, added or caught', () => {

@@ -63,7 +63,7 @@ export const CONDUCTOR_DAMAGE = 8;
 export const STEADY_HANDS_BLOCK = 4;
 /** Rising Tide's damage per 💧 added, and Noon Sun's each turn in Clear skies; both to every enemy. */
 export const RISING_TIDE_DAMAGE = 4;
-export const NOON_SUN_DAMAGE = 10;
+export const NOON_SUN_DAMAGE = 15;
 /** Open Sky's Block for each element the weather drops (it also draws a card). */
 export const OPEN_SKY_BLOCK = 3;
 export const THUNDERHEAD_BLOCK = 4;

@@ -237,7 +237,7 @@ every recipe adds two distilled cards (a Flask and an Essence, §11), 121 in all
 - **Brewing**: *Stir*, *Double Boil*, *Simmer* (5 Block, brew), *Catalyst*
   (the next brew works twice), *Boil Over* (costs 0: empty the cauldron, 10 damage per
   element), *Bottle It*, *Whisk* (brew, 2 Block, draw 2).
-- **Weather**: *Summon Rain*, *Clear Skies*, *Kindle* (Heatwave, 7 damage, add 🔥, 3 Block),
+- **Weather**: *Summon Rain*, *Clear Skies* (6 Block, draw 1), *Kindle* (Heatwave, 7 damage, add 🔥, 3 Block),
   *Call Lightning* (Storm, 10 damage, add ⚡),
   *First Frost*, *Cloudburst* (Rain, 12 to ALL, 4 Block), *Shift Winds*, *Hold the Sky*,
   *Scatter Clouds* (change the next weather, 4 Block), *Weather Front* (the next weather comes now), *Fog Bank*
@@ -254,8 +254,8 @@ every recipe adds two distilled cards (a Flask and an Essence, §11), 121 in all
 - **To finish four kinds of deck** (§12.13). For Rain: *Raincoat* (6 Block;
   Rain: 5 more), *Tidal Wave* (6 to ALL, add 💧; Rain: 5 more) and *Rising Tide*
   (rare, Lasting: each 💧 you add deals 4 to ALL). For Clear skies: *Sunbeam*
-  (9 damage; Clear: 6 more), *Basking* (5 Block; Clear: +1 energy) and *Noon
-  Sun* (rare, Lasting: each turn in Clear, 10 to ALL). For potions: *Flask
+  (9 damage, add 🔥; Clear: 6 more), *Basking* (8 Block; Clear: +1 energy) and *Noon
+  Sun* (rare, Lasting: each turn in Clear, 15 to ALL). For potions: *Flask
   Toss* (8 damage, 3 more for each potion you carry) and *Quick Mix* (rare: a
   random potion, once a fight). For catching the sky: *Skyfall* (9 damage, add
   the weather's element) and *Open Sky* (rare, Lasting: each element the
@@ -1723,3 +1723,27 @@ Heatwave 0 (all at 8: 4.1 / 2.0 / 2.1 / -8.5). So a Clear deck is much the weake
 weather that suits everyone, and with levels Heatwave is one to stay out of.
 
 One ladder at 10, heuristic player (2000 runs each, ±2): Storm 30%, Rain 40%, Heatwave 25%, Snow 31%. Rain is still the easy one.
+
+### 12.23 A stronger Clear deck
+
+A Clear deck did no better than random cards (12.22): Clear gives no element and its cards added none, so
+it hardly brewed, and it had little that hurts.
+
+| Card | Was | Now |
+|---|---|---|
+| Clear Skies | Clear, 6 Block | also draw 1 |
+| Sunbeam | 9 damage, Clear: 6 more | also adds 🔥 |
+| Basking | 5 Block, Clear: 1 energy | 8 Block |
+| Noon Sun | each turn in Clear, 10 to ALL | 15 to ALL |
+
+HP lost a fight in Acts 2 and 3, same fights: 17.2 before, 10.0 now (Storm deck 8.0, Rain 7.2,
+random cards 17.7); all at 8: 32.1 before, 20.9 now (Storm 18.8, Rain 24.0, random 45.3). Each change alone gave
+1.5 to 2.4.
+
+Every fight starts in Clear unless another weather is chosen, so these cards must not be the best in any
+deck. Two copies (one of a rare) in a deck of random cards saved: Sunbeam 2.3, Clear Skies 0.7, Basking -0.3, Noon
+Sun -0.7; Hailstones 4.1, Deluge 3.8 and Sunstrike 2.3 (±0.7).
+
+The heuristic player's wins hardly moved (84.5% without levels; one ladder at 10: Storm 31, Rain 39, Heatwave 23, Snow
+31%), nor did the planned player's (all at 8: 53 to 55%). The fight model was not trained again, so the
+planned player still passes these cards over.

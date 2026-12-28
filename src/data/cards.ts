@@ -111,8 +111,9 @@ export const CARDS: Record<string, CardDef> = {
     effects: [
       { type: 'setWeather', weather: 'clear' },
       { type: 'block', amount: 6 },
+      { type: 'draw', amount: 1 },
     ],
-    text: 'Weather: Clear. Gain 6 Block.',
+    text: 'Weather: Clear. Gain 6 Block. Draw 1.',
   },
   kindle: {
     id: 'kindle',
@@ -567,8 +568,8 @@ export const CARDS: Record<string, CardDef> = {
     kind: 'attack',
     target: 'enemy',
     attuned: { weather: 'clear', effects: [{ type: 'damage', amount: 6 }] },
-    effects: [{ type: 'damage', amount: 9 }],
-    text: 'Deal {damage}. In Clear: also 6.',
+    effects: [{ type: 'damage', amount: 9 }, { type: 'addElement', element: 'fire' }],
+    text: 'Deal {damage}. Add 🔥. In Clear: also 6.',
   },
   basking: {
     id: 'basking',
@@ -577,8 +578,8 @@ export const CARDS: Record<string, CardDef> = {
     kind: 'skill',
     target: 'self',
     attuned: { weather: 'clear', effects: [{ type: 'energy', amount: 1 }] },
-    effects: [{ type: 'block', amount: 5 }],
-    text: 'Gain 5 Block. In Clear: gain 1 energy.',
+    effects: [{ type: 'block', amount: 8 }],
+    text: 'Gain 8 Block. In Clear: gain 1 energy.',
   },
   flaskToss: {
     id: 'flaskToss',
@@ -713,7 +714,7 @@ export const CARDS: Record<string, CardDef> = {
     target: 'self',
     rarity: 'rare',
     effects: [{ type: 'lasting', card: 'noonSun' }],
-    text: 'Lasting: each turn in Clear, deal 10 to ALL.',
+    text: 'Lasting: each turn in Clear, deal 15 to ALL.',
   },
   openSky: {
     id: 'openSky',
