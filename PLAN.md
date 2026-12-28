@@ -1846,3 +1846,27 @@ enemies still set it for 3. With the stronger attacks in both:
 Wins stay the same (56 and 57% with all at 8), and decks of one weather lose nothing (within 0.4 HP a fight, 520 fights
 each, no levels and all at 8). It helps only a little because the length is not the main reason: every weather that a card or an
 enemy brings starts the count again, so the sky's turn keeps moving away.
+
+### 12.27 Tested, not built: a sky that keeps its own beat
+
+The sky brings the next weather every 3 turns (or as long as its card says), whoever has changed the weather in between.
+Two versions: the beat never moves, or weather that a card, brew or enemy brings still gets at least 2 of your turns, which can
+put the sky off by a turn. Same seeds as 12.26.
+
+| Fights where the sky changes the weather | Now | Fixed beat | At least 2 turns |
+|---|---|---|---|
+| Ordinary, no levels | 22% | 47% | 36% |
+| Ordinary, all at 8 | 39% | 63% | 53% |
+| Elites, all at 8 | 19% | 80% | 70% |
+| Bosses, all at 8 | 14% | 32% | 27% |
+| **Won, all at 8** (160 runs, ±7.7) | 56% | 49% | 59% |
+
+HP that decks of one weather save against now (520 fights each; all at 8):
+
+| | Clear | Storm | Rain | Heatwave | Snow |
+|---|---|---|---|---|---|
+| Fixed beat | -2.4 | -2.0 | -3.6 | +0.3 | -5.6 |
+| At least 2 turns | +0.1 | -0.1 | -0.9 | +0.2 | -1.9 |
+
+Without levels every deck stays within 0.7. So the fixed beat costs weather decks too much, while with at least 2 turns only
+Snow loses something, and Snow is the best weather to start in (12.22).
