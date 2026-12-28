@@ -101,10 +101,18 @@ describe('new common cards', () => {
     expect(s.cauldron).toEqual([]);
   });
 
-  it('Fog Bank blocks and changes the next weather', () => {
-    const s = newCombat(['fogBank', ...filler()], { sky: ['rain', 'storm', 'heatwave', 'snow', 'clear'] });
+  it('Brace weakens the enemy it is played on', () => {
+    const s = newCombat(['brace', ...filler()], { enemies: ['cinderImp', 'cinderImp'] });
+    play(s, 'brace', 1);
+    expect(s.player.block).toBe(8);
+    expect(s.enemies.map((e) => e.statuses.weak ?? 0)).toEqual([0, 1]);
+  });
+
+  it('Fog Bank blocks, weakens every enemy and changes the next weather', () => {
+    const s = newCombat(['fogBank', ...filler()], { enemies: ['cinderImp', 'cinderImp'], sky: ['rain', 'storm', 'heatwave', 'snow', 'clear'] });
     const events = play(s, 'fogBank');
-    expect(s.player.block).toBe(7);
+    expect(s.player.block).toBe(6);
+    expect(s.enemies.map((e) => e.statuses.weak)).toEqual([1, 1]);
     expect(events).toContainEqual({ type: 'forecast' });
   });
 
@@ -119,7 +127,7 @@ describe('new common cards', () => {
     const inSnow = s.hand.length;
     play(s, 'snowdrift');
     expect(s.hand.length).toBe(inSnow - 1 + 2);
-    expect(s.player.block).toBe(12);
+    expect(s.player.block).toBe(16);
   });
 
   it('Heat Shimmer hits every enemy, and gives Block in a Heatwave', () => {
@@ -249,8 +257,8 @@ describe('cards for Rain, Clear skies, potions and catching the sky', () => {
       play(s, id, 0);
       return [s.player.block, ...lost(s), s.player.energy];
     };
-    expect(inWeather('raincoat', 'clear')).toEqual([6, 0, 0, 2]);
-    expect(inWeather('raincoat', 'rain')).toEqual([11, 0, 0, 2]);
+    expect(inWeather('raincoat', 'clear')).toEqual([5, 0, 0, 2]);
+    expect(inWeather('raincoat', 'rain')).toEqual([9, 0, 0, 2]);
     expect(inWeather('tidalWave', 'clear')).toEqual([0, 6, 6, 2]);
     expect(inWeather('tidalWave', 'rain')).toEqual([0, 11, 11, 2]);
     expect(inWeather('sunbeam', 'rain')).toEqual([0, 9, 0, 2]);

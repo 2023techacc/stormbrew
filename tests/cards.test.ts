@@ -60,17 +60,17 @@ describe('attuned cards', () => {
 
 describe('element cards', () => {
   it('add their elements', () => {
-    const cases: [string, ElementId][] = [
+    const cases: [string, ...ElementId[]][] = [
       ['riptide', 'water'],
       ['galeForce', 'air'],
-      ['earthenWall', 'earth'],
+      ['earthenWall', 'earth', 'earth'],
       ['staticCharge', 'spark'],
       ['rime', 'frost'],
     ];
-    for (const [id, element] of cases) {
+    for (const [id, ...elements] of cases) {
       const s = newCombat([id]);
       play(s, id, 0);
-      expect(s.cauldron, id).toEqual([element]);
+      expect(s.cauldron, id).toEqual(elements);
     }
   });
 

@@ -169,8 +169,8 @@ export const CARDS: Record<string, CardDef> = {
     cost: 1,
     kind: 'skill',
     target: 'self',
-    effects: [{ type: 'holdWeather' }, { type: 'block', amount: 7 }],
-    text: 'Reset weather timer. Gain 7 Block.',
+    effects: [{ type: 'holdWeather' }, { type: 'block', amount: 7 }, { type: 'draw', amount: 1 }],
+    text: 'Reset weather timer. Gain 7 Block. Draw 1.',
   },
   doubleBoil: {
     id: 'doubleBoil',
@@ -273,9 +273,9 @@ export const CARDS: Record<string, CardDef> = {
     name: 'Brace',
     cost: 1,
     kind: 'skill',
-    target: 'self',
-    effects: [{ type: 'block', amount: 9 }],
-    text: 'Gain 9 Block.',
+    target: 'enemy',
+    effects: [{ type: 'block', amount: 8 }, { type: 'applyStatus', status: 'weak', amount: 1 }],
+    text: 'Gain 8 Block. Apply 1 Weak.',
   },
 
   // Attuned cards: a bonus in one weather.
@@ -368,8 +368,9 @@ export const CARDS: Record<string, CardDef> = {
     effects: [
       { type: 'block', amount: 14 },
       { type: 'addElement', element: 'earth' },
+      { type: 'addElement', element: 'earth' },
     ],
-    text: 'Gain 14 Block. Add 🪨.',
+    text: 'Gain 14 Block. Add 🪨🪨.',
   },
   staticCharge: {
     id: 'staticCharge',
@@ -391,10 +392,10 @@ export const CARDS: Record<string, CardDef> = {
     kind: 'skill',
     target: 'self',
     effects: [
-      { type: 'block', amount: 4 },
+      { type: 'block', amount: 6 },
       { type: 'addElement', element: 'frost' },
     ],
-    text: 'Gain 4 Block. Add ❄️.',
+    text: 'Gain 6 Block. Add ❄️.',
   },
   catchTheSky: {
     id: 'catchTheSky',
@@ -502,8 +503,8 @@ export const CARDS: Record<string, CardDef> = {
     cost: 1,
     kind: 'skill',
     target: 'self',
-    effects: [{ type: 'block', amount: 7 }, { type: 'scatter' }],
-    text: 'Gain 7 Block. Change the next weather.',
+    effects: [{ type: 'block', amount: 6 }, { type: 'applyStatus', status: 'weak', amount: 1, all: true }, { type: 'scatter' }],
+    text: '6 Block. 1 Weak to ALL. Change the next weather.',
   },
   snowdrift: {
     id: 'snowdrift',
@@ -511,9 +512,9 @@ export const CARDS: Record<string, CardDef> = {
     cost: 1,
     kind: 'skill',
     target: 'self',
-    effects: [{ type: 'block', amount: 6 }],
+    effects: [{ type: 'block', amount: 8 }],
     attuned: { weather: 'snow', effects: [{ type: 'draw', amount: 2 }] },
-    text: 'Gain 6 Block. In Snow: draw 2.',
+    text: 'Gain 8 Block. In Snow: draw 2.',
   },
   heatShimmer: {
     id: 'heatShimmer',
@@ -547,9 +548,9 @@ export const CARDS: Record<string, CardDef> = {
     cost: 1,
     kind: 'skill',
     target: 'self',
-    attuned: { weather: 'rain', effects: [{ type: 'block', amount: 5 }] },
-    effects: [{ type: 'block', amount: 6 }],
-    text: 'Gain 6 Block. In Rain: 5 more.',
+    attuned: { weather: 'rain', effects: [{ type: 'block', amount: 4 }] },
+    effects: [{ type: 'block', amount: 5 }, { type: 'addElement', element: 'water' }],
+    text: 'Gain 5 Block. Add 💧. In Rain: 4 Block.',
   },
   tidalWave: {
     id: 'tidalWave',

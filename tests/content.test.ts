@@ -85,7 +85,7 @@ describe('weather-control cards', () => {
   });
 
   it('Hold the Sky restarts the countdown', () => {
-    const s = newCombat(['holdTheSky']); // a one-card deck: it's in hand every turn
+    const s = newCombat(['holdTheSky']); // a one-card deck: it's in hand every turn, and there's nothing to draw
     endTurn(s);
     endTurn(s); // turn 3: the weather would change next turn
     expect(s.weather.nextChangeTurn).toBe(4);

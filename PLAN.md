@@ -228,12 +228,12 @@ How elements improve your deck between fights:
 
 67 cards are made by hand (`src/data/cards.ts`), 14 of them rare (§5.7), and
 every recipe adds two distilled cards (a Flask and an Essence, §11), 121 in all:
-- **Basics**: Strike, Defend, Brace, *Ember Bolt* (Heatwave: add 🔥), Thunderclap, *Hailstones*
+- **Basics**: Strike, Defend, *Brace* (8 Block, 1 Weak), *Ember Bolt* (Heatwave: add 🔥), Thunderclap, *Hailstones*
   (4 frost damage 3 times, add ❄️).
 - **Elements**: *Gather Ember / Dew / Stone / Gust*, *Twin Embers* (Heatwave:
   6 Block), *Deluge*,
   *Riptide* (deal 5, add 💧), *Gale Force* (7 to ALL, add 🌬️, draw 1), *Earthen Wall*
-  (14 Block, add 🪨), *Static Charge* (add ⚡, draw 1; Storm: 5 Block), *Rime* (4 Block, add ❄️),
+  (14 Block, add 🪨🪨), *Static Charge* (add ⚡, draw 1; Storm: 5 Block), *Rime* (6 Block, add ❄️),
   *Catch the Sky* (costs 0: add the weather's element, 2 Block), *Fan the Flames*
   (4 Burn, 4 Block, add 🌬️).
 - **Brewing**: *Stir*, *Double Boil*, *Simmer* (5 Block, brew), *Catalyst*
@@ -241,20 +241,20 @@ every recipe adds two distilled cards (a Flask and an Essence, §11), 121 in all
   element), *Bottle It*, *Whisk* (brew, 2 Block, draw 2).
 - **Weather**: *Summon Rain*, *Clear Skies* (6 Block, draw 1), *Kindle* (Heatwave, 7 damage, add 🔥, 3 Block),
   *Call Lightning* (Storm, 10 damage, add ⚡),
-  *First Frost*, *Cloudburst* (Rain, 12 to ALL, 4 Block), *Shift Winds*, *Hold the Sky*,
+  *First Frost*, *Cloudburst* (Rain, 12 to ALL, 4 Block), *Shift Winds*, *Hold the Sky* (this weather for 3 turns, 7 Block, draw 1),
   *Scatter Clouds* (change the next weather, 4 Block), *Weather Front* (the next weather comes now), *Fog Bank*
-  (7 Block, change the next weather).
+  (6 Block, 1 Weak to ALL, change the next weather).
 - **Attuned** (§3.3): *Frostbite* (add ❄️; Snow: 2 Weak), *Sunstrike* (add 🔥; Heatwave:
   4 Burn, 4 Block), *Static Shock* (Storm: +1 energy, add ⚡), *Undertow* (2 Block; Rain: draw 2),
   *Clarity* (Clear: draw 3), *Forked Lightning* (Storm: 6 to ALL too, 4 Block),
-  *Snowdrift* (6 Block; Snow: draw 2), *Heat Shimmer* (8 fire to ALL, add 🔥;
+  *Snowdrift* (8 Block; Snow: draw 2), *Heat Shimmer* (8 fire to ALL, add 🔥;
   Heatwave: 6 Block).
 - **Against enemy cauldrons**: *Pilfer* (6 Block if the enemy has a cauldron),
   *Curdle* (5 Block likewise). Weak against everyone else.
 - **Rare** (§5.7): *Conductor*, *Steady Hands*, *Sky Harvest* (Lasting),
   *Perfect Brew*, *Lightning Storm*, *Sunbreak*, *Hoarfrost*, *Avalanche*.
-- **To finish four kinds of deck** (§12.13). For Rain: *Raincoat* (6 Block;
-  Rain: 5 more), *Tidal Wave* (6 to ALL, add 💧; Rain: 5 more) and *Rising Tide*
+- **To finish four kinds of deck** (§12.13). For Rain: *Raincoat* (5 Block,
+  add 💧; Rain: 4 more), *Tidal Wave* (6 to ALL, add 💧; Rain: 5 more) and *Rising Tide*
   (rare, Lasting: each 💧 you add deals 4 to ALL). For Clear skies: *Sunbeam*
   (9 damage, add 🔥; Clear: 6 more), *Basking* (8 Block; Clear: +1 energy) and *Noon
   Sun* (rare, Lasting: each turn in Clear, 15 to ALL). For potions: *Flask
@@ -1877,3 +1877,25 @@ Snow loses something, and Snow is the best weather to start in (12.22).
 one card that stops the sky. Played again with the real rules: 57.5% won with all at 8 (160 runs), the sky changes the weather
 in 53% of ordinary fights, 70% of elite and 26% of boss fights. Heuristic player (800 runs each, ±3): 72% without levels; one
 ladder at 10: Storm 20, Rain 30, Heatwave 16, Snow 18.5% (12.26: 73; 20, 28, 16, 20).
+
+### 12.28 Defence cards that do something else too
+
+Two copies of a card added to the planned player's decks, all at 8, elite, boss and ordinary fights, HP saved a fight (±1 or so). Cards that
+only block were behind those that also brew (Deluge 3.4 to 3.9, Hailstones 2.8 to 3.4):
+
+| Card | Was | Saved | Now | Saves |
+|---|---|---|---|---|
+| Brace | 9 Block | 1.9 | 8 Block, 1 Weak | 4.0 |
+| Earthen Wall | 14 Block, add 🪨 | 2.6 | add 🪨🪨 | 4.1 |
+| Raincoat | 6 Block, Rain: 5 more | 0.3 | 5 Block, add 💧, Rain: 4 more | 3.4 |
+| Rime | 4 Block, add ❄️ | 1.7 | 6 Block | 3.8 |
+| Fog Bank | 7 Block, change the next weather | 0.6 | 6 Block, 1 Weak to ALL, change the next weather | 2.9 |
+| Snowdrift | 6 Block, Snow: draw 2 | 0.0 | 8 Block | 1.3 |
+| Hold the Sky | 7 Block, stop the sky | 0.5 | also draw 1 | 1.2 |
+
+Snowdrift and Hold the Sky are measured outside the decks they are for. Stronger versions were left out: Raincoat with 6 Block and
+💧 saved 5.3, Earthen Wall with 16 Block and 🪨🪨 5.0, and a Snowdrift that adds ❄️ would have replaced Rime.
+
+Wins, before (12.27) and now: planned player all at 8, 57.5 and 66% (160 runs, ±7.5); heuristic player (800 runs, ±3) without levels 72 and
+75%, one ladder at 10: Storm 20 and 25, Rain 30 and 34.5, Heatwave 16 and 18, Snow 18.5 and 21%. The fight model hasn't been trained on
+these cards, the stronger attacks (12.26) or the sky's beat yet.
