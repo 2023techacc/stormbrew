@@ -1790,3 +1790,37 @@ The same elite and boss fights (169, Acts 2 and 3, all at 8) with some cards swa
 
 In ordinary fights the same swaps are worth nothing either way (2 attacks for defence: +1.0 ±1.3). So long fights are what
 attacks shorten, and there every turn saved is one attack less to stop.
+
+### 12.25 Tested, not built: enemies that grow, and a quicker sky
+
+No enemy gets stronger as a fight goes on, and enemies' attacks hardly grow between acts: with all at 8, ordinary
+fights meet 9.7, 10.2 and 11.0 damage a turn in Acts 1 to 3, while the player's Block goes from 8.4 to 13.4.
+
+**Growth**, planned player with one-turn search, all at 8, 160 runs on the same seeds (±7.5):
+
+| Rule | Won | HP lost in ordinary fights, Acts 1/2/3 |
+|---|---|---|
+| Now | 68% | 9.1 / 7.4 / 6.1 |
+| Ordinary enemies' attacks +10% in Act 2, +20% in Act 3 | 54% | 9.1 / 9.3 / 9.0 |
+| Elites and bosses +2 attack from turn 7, again every 3 turns | 41% | 8.9 / 7.1 / 5.3 |
+| The same, only in Acts 2 and 3 | 62.5% | 9.1 / 7.4 / 6.4 |
+| That, and +20% in Act 3 | 54% | 9.1 / 7.4 / 9.2 |
+
+In Act 1 the growing Eye of the Storm cost 34 HP instead of 21. Without levels Acts 2 and 3 growing
+changed nothing (48 of 48 runs won either way).
+
+Growth in long fights makes Defence cards worse, not better: 2 attacks swapped for them cost 4.6 HP a fight now and 7.9 with
+growth; 4 cost 12.2 and 23.3 (205 elite and boss fights).
+
+**Does the weather matter in short fights?** It changes in most fights, but seldom because of the sky:
+
+| Fights where the weather is changed by | The player | An enemy | The sky | Anyone |
+|---|---|---|---|---|
+| Ordinary, no levels (4 turns) | 55% | 17% | 21% | 72% |
+| Ordinary, all at 8 (6 turns) | 54% | 23% | 39% | 81% |
+| Elites, all at 8 | 78% | 82% | 15% | 96% |
+| Bosses, all at 8 | 86% | 96% | 12% | 98% |
+
+So the forecast and the sky deck are what hardly matters. With the first weather lasting 2 turns the sky comes in 48% of
+ordinary fights (all at 8), and with every basic weather lasting 2 turns in 60%, and in 69% of elite fights; runs won: 66% and
+60% (now 68%, ±7.5). Cards with a bonus in some weather are rarely played in it: 0.04 to 0.08 a turn.
