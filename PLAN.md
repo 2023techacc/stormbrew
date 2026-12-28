@@ -1824,3 +1824,25 @@ growth; 4 cost 12.2 and 23.3 (205 elite and boss fights).
 So the forecast and the sky deck are what hardly matters. With the first weather lasting 2 turns the sky comes in 48% of
 ordinary fights (all at 8), and with every basic weather lasting 2 turns in 60%, and in 69% of elite fights; runs won: 66% and
 60% (now 68%, ±7.5). Cards with a bonus in some weather are rarely played in it: 0.04 to 0.08 a turn.
+
+### 12.26 Stronger attacks in Acts 2 and 3, and a sky that turns every 2 turns
+
+**In the game:** the attacks of ordinary enemies hit 10% harder in Act 2 and 20% harder in Act 3 (rounded; elites, bosses
+and what enemies brew are the same). All at 8, 160 runs on the same seeds as 12.25, HP lost in ordinary fights in Acts 1 to 3:
+9.1 / 9.0 / 8.6 (before: 9.1 / 7.4 / 6.1), so later acts are no longer easier. Wins: planned player 56% (68%, ±7.5), and 48 of 48
+without levels. Heuristic player (1000 runs each, ±2.5 to 3): 73% without levels (84.5% before); one ladder at 10: Storm 20 (31),
+Rain 28 (39), Heatwave 16 (23), Snow 20% (31).
+
+**Tested, not built:** weather from the sky lasts 2 turns (long 4, short 1; the first weather too), while cards, brews and
+enemies still set it for 3. With the stronger attacks in both:
+
+| Fights where the sky changes the weather | Now | 2 turns |
+|---|---|---|
+| Ordinary, no levels | 22% | 34% |
+| Ordinary, all at 8 | 39% | 48% |
+| Elites, all at 8 | 19% | 29% |
+| Bosses, all at 8 | 14% | 12% |
+
+Wins stay the same (56 and 57% with all at 8), and decks of one weather lose nothing (within 0.4 HP a fight, 520 fights
+each, no levels and all at 8). It helps only a little because the length is not the main reason: every weather that a card or an
+enemy brings starts the count again, so the sky's turn keeps moving away.
