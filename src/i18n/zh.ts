@@ -194,6 +194,7 @@ export const zh: Record<MessageKey, string> = {
   'forecast.then': '之后：{name}（气压计）',
   'forecast.next1': '下回合将变为{sky}。',
   'forecast.next': '{n}回合后将变为{sky}。',
+  'forecast.beat': '卡牌或敌人带来的天气至少持续{n}回合。',
   'forecast.sky': '天气牌组：{summary}。',
   'sky.cardDetail': '{name}（{weather}，{turns}回合）',
   'sky.count': '{name}×{n}',

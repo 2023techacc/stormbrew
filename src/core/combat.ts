@@ -32,6 +32,7 @@ import {
   createWeather,
   isChangeDue,
   modifyDamage,
+  holdWeather,
   overrideWeather,
   scatterForecast,
   skyWeather,
@@ -440,9 +441,9 @@ export function enemyMoveBlock(move: EnemyMove, weather: WeatherId): number {
 }
 
 /**
- * Changes the weather outside the schedule and restarts the countdown, so the
- * new weather lasts a full interval of the player's turns. Setting the current
- * weather again extends it. The forecast is unchanged.
+ * Changes the weather outside the schedule. The sky keeps its own beat, but the
+ * new weather gets at least MIN_BROUGHT_TURNS of the player's turns (setting the
+ * current weather again counts too). The forecast is unchanged.
  */
 export function setWeather(
   state: CombatState,
@@ -775,7 +776,8 @@ function applyEffects(state: CombatState, effects: readonly Effect[], target?: n
         break;
       }
       case 'holdWeather':
-        events.push(...setWeather(state, state.weather.current, 'player'));
+        holdWeather(state.weather, state.turn);
+        events.push({ type: 'weather', from: state.weather.current, to: state.weather.current, cause: 'player' });
         break;
       case 'addElement':
         events.push(...addElement(state, effect.element, target));

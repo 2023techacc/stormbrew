@@ -84,10 +84,12 @@ earlier rule where every brew got the weather's element for free.
 4. **Other sources**: map events, act themes (Act 2 leans toward Snow and Storm),
    boss phases.
 
-Changing the weather with a card, brew or enemy move **restarts the countdown**:
-the new weather lasts a full N turns (for an enemy's change, counting from your
-next turn). Summoning the weather that is already active extends it, so the
-player can hold a good weather by recasting it. The forecast (what comes next)
+**The sky keeps its own beat**: changing the weather with a card, brew or enemy
+move doesn't move the next change, except that the new weather gets at least 2
+of your turns (for an enemy's change, counting from your next turn). So the
+forecast can be planned around, and the sky's turn comes even against a boss that
+changes the weather all the time (§12.27). *Hold the Sky* is the one card that
+stops the beat, for 3 turns. The forecast (what comes next)
 stays the same; if it showed the weather that was just summoned, it skips ahead
 so the next change always changes something.
 
@@ -732,7 +734,7 @@ is fun in a single fight on a phone, the rest is adding content.
 | Engine | TypeScript + Vite, wrapped with Capacitor for mobile |
 | Art | Minimal for now (shapes, icons, color) |
 | Recipe order | Does not matter |
-| Weather timing | Each weather lasts a fixed 3 turns (weather cards can last 2 or 5), never random; any weather change restarts the countdown. 2 and 4 were tested too (§12) |
+| Weather timing | Each weather lasts a fixed 3 turns (weather cards can last 2 or 5), never random; weather that a card or enemy brings in between gets at least 2 turns, but doesn't restart the count (§12.27). 2 and 4 were tested too (§12) |
 | Brewing location | Only inside fights; potions come from Bottling, rewards, and shops |
 | Weather ↔ brewing | Exposure: out in the open, the weather drops its element (Rain → Water, Storm → Spark, Heatwave → Fire, Snow → Frost) into your cauldron each turn |
 | Identity | Built A (Exposure), B (enemy cauldrons), C (Sky Deck), D (Distilling: 2 an act and 1 an elite, see §12.20) |
@@ -1847,7 +1849,7 @@ Wins stay the same (56 and 57% with all at 8), and decks of one weather lose not
 each, no levels and all at 8). It helps only a little because the length is not the main reason: every weather that a card or an
 enemy brings starts the count again, so the sky's turn keeps moving away.
 
-### 12.27 Tested, not built: a sky that keeps its own beat
+### 12.27 A sky that keeps its own beat
 
 The sky brings the next weather every 3 turns (or as long as its card says), whoever has changed the weather in between.
 Two versions: the beat never moves, or weather that a card, brew or enemy brings still gets at least 2 of your turns, which can
@@ -1870,3 +1872,8 @@ HP that decks of one weather save against now (520 fights each; all at 8):
 
 Without levels every deck stays within 0.7. So the fixed beat costs weather decks too much, while with at least 2 turns only
 Snow loses something, and Snow is the best weather to start in (12.22).
+
+**In the game since:** the version with at least 2 turns. *Hold the Sky* gives the weather 3 turns from now, as before, so it is the
+one card that stops the sky. Played again with the real rules: 57.5% won with all at 8 (160 runs), the sky changes the weather
+in 53% of ordinary fights, 70% of elite and 26% of boss fights. Heuristic player (800 runs each, ±3): 72% without levels; one
+ladder at 10: Storm 20, Rain 30, Heatwave 16, Snow 18.5% (12.26: 73; 20, 28, 16, 20).

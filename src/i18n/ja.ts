@@ -194,6 +194,7 @@ export const ja: Record<MessageKey, string> = {
   'forecast.then': 'その次：{name}（気圧計）',
   'forecast.next1': '次のターンに{sky}。',
   'forecast.next': '{n}ターン後に{sky}。',
+  'forecast.beat': 'カードや敵が呼んだ天候は最低{n}ターン続く。',
   'forecast.sky': '天候デッキ：{summary}。',
   'sky.cardDetail': '{name}（{weather}、{turns}ターン）',
   'sky.count': '{name}×{n}',

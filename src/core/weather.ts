@@ -3,11 +3,14 @@ import { STANDARD_TURNS, STARTING_SKY, getSkyCard } from '../data/sky';
 import type { ElementId, WeatherId, WeatherState } from './types';
 
 /**
- * Each weather lasts this many turns, then changes to the forecast. Changing the
- * weather with a card or enemy move restarts the countdown. It is the length of
- * a basic weather card, set in data/sky.ts.
+ * The sky brings its next weather every this many turns. It is the length of a
+ * basic weather card, set in data/sky.ts. A card, brew or enemy that changes the
+ * weather in between doesn't move this beat, except as below.
  */
 export const WEATHER_INTERVAL = STANDARD_TURNS;
+
+/** Weather brought by a card, brew or enemy gets at least this many of the player's turns: the sky waits for it. */
+export const MIN_BROUGHT_TURNS = 2;
 
 /** How many upcoming weathers are generated ahead of time. */
 export const FORECAST_LENGTH = 2;
@@ -68,10 +71,11 @@ export function advanceWeather(weather: WeatherState, rng: Rng, turn: number): W
 }
 
 /**
- * Sets the weather outside the schedule. The new weather gets a full
- * WEATHER_INTERVAL of the player's turns, starting with `firstTurn`.
- * The forecast stays the same, except that a forecast of the weather that is
- * now current is skipped, since the next change should change something.
+ * Sets the weather outside the schedule. The sky still changes it when it was
+ * going to, but not before the new weather had MIN_BROUGHT_TURNS of the
+ * player's turns, starting with `firstTurn`. The forecast stays the same, except
+ * that a forecast of the weather that is now current is skipped, since the next
+ * change should change something.
  */
 export function overrideWeather(
   weather: WeatherState,
@@ -81,9 +85,14 @@ export function overrideWeather(
 ): void {
   weather.current = to;
   weather.currentCard = to;
-  weather.nextChangeTurn = firstTurn + WEATHER_INTERVAL;
+  weather.nextChangeTurn = Math.max(weather.nextChangeTurn, firstTurn + MIN_BROUGHT_TURNS);
   while (weather.forecast[0] !== undefined && skyWeather(weather.forecast[0]) === to) weather.forecast.shift();
   fillForecast(weather, rng);
+}
+
+/** Keeps this weather for a full WEATHER_INTERVAL from this turn: the one way to stop the sky's beat. */
+export function holdWeather(weather: WeatherState, turn: number): void {
+  weather.nextChangeTurn = Math.max(weather.nextChangeTurn, turn + WEATHER_INTERVAL);
 }
 
 /** Replaces the next forecast weather with a new card from the sky. */

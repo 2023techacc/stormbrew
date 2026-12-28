@@ -4,6 +4,7 @@ import { Rng } from '../src/core/rng';
 import type { CombatState, WeatherId } from '../src/core/types';
 import {
   STORM_BOLT_DAMAGE,
+  MIN_BROUGHT_TURNS,
   WEATHER_INTERVAL,
   advanceWeather,
   createWeather,
@@ -75,29 +76,43 @@ describe('weather schedule', () => {
     expect(counts).toEqual([3, 2, 1, 3]);
   });
 
-  it('a player weather change restarts the countdown and keeps the forecast', () => {
+  it("a player weather change keeps the forecast and the sky's beat", () => {
     const s = newCombat();
-    endTurn(s); // turn 2
     const forecast = [...s.weather.forecast];
     const summoned = (['snow', 'rain'] as const).find((w) => w !== forecast[0]) ?? 'snow';
     setWeather(s, summoned, 'player');
     expect(s.weather.forecast).toEqual(forecast);
-    // It lasts turns 2, 3 and 4, then changes to the forecast on turn 5.
     expect(turnsUntilChange(s.weather, s.turn)).toBe(WEATHER_INTERVAL);
+    endTurn(s); // turn 2
+    setWeather(s, summoned, 'player');
+    expect(turnsUntilChange(s.weather, s.turn)).toBe(2);
     endTurn(s);
-    endTurn(s);
-    expect(s.turn).toBe(4);
     expect(s.weather.current).toBe(summoned);
     endTurn(s);
-    expect(s.turn).toBe(5);
+    expect(s.turn).toBe(1 + WEATHER_INTERVAL);
     expect(s.weather.current).toBe(forecast[0]);
   });
 
-  it("an enemy's weather change lasts a full interval of the player's turns", () => {
+  it('makes the sky wait until weather that was brought had its turns', () => {
+    const s = newCombat();
+    endTurn(s);
+    endTurn(s); // turn 3: the sky would change next turn
+    expect(turnsUntilChange(s.weather, s.turn)).toBe(1);
+    const next = s.weather.forecast[0] ?? '';
+    const summoned = (['snow', 'rain'] as const).find((w) => w !== next) ?? 'snow';
+    setWeather(s, summoned, 'player');
+    expect(turnsUntilChange(s.weather, s.turn)).toBe(MIN_BROUGHT_TURNS);
+    endTurn(s);
+    expect(s.weather.current).toBe(summoned);
+    endTurn(s);
+    expect(s.weather.current).toBe(next);
+  });
+
+  it("an enemy's weather gets its turns too, counted from the player's next one", () => {
     const s = newCombat({ enemies: ['stormCaller'], playerHp: 500, playerMaxHp: 500 });
     endTurn(s); // the Storm Caller calls a Storm at the end of turn 1
     expect(s.weather.current).toBe('storm');
-    expect(turnsUntilChange(s.weather, s.turn)).toBe(WEATHER_INTERVAL);
+    expect(turnsUntilChange(s.weather, s.turn)).toBe(MIN_BROUGHT_TURNS);
   });
 
   it('skips a forecast of the weather that was just summoned', () => {
@@ -192,7 +207,7 @@ describe('weather effects', () => {
     const events = endTurn(s);
     expect(events).toContainEqual({ type: 'weather', from: 'clear', to: 'storm', cause: 'enemy' });
     for (let i = 0; i < 20; i++) {
-      s.weather.current = 'storm';
+      lockWeather(s, 'storm');
       endTurn(s);
       expect(s.enemies[0]?.hp).toBe(enemyHp('stormCaller'));
     }

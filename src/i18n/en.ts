@@ -195,6 +195,7 @@ export const en = {
   'forecast.then': 'Then {name} (Barometer)',
   'forecast.next1': 'Next: {sky} next turn.',
   'forecast.next': 'Next: {sky} in {n} turns.',
+  'forecast.beat': 'Weather from a card or an enemy stays at least {n} turns.',
   'forecast.sky': 'Sky: {summary}.',
   'sky.cardDetail': '{name} ({weather}, {turns} turns)',
   'sky.count': '{n} {name}',

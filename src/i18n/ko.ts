@@ -192,6 +192,7 @@ export const ko: Record<MessageKey, string> = {
   'forecast.then': '그다음: {name} (기압계)',
   'forecast.next1': '다음 턴에 {sky|이} 옵니다.',
   'forecast.next': '{n}턴 후에 {sky|이} 옵니다.',
+  'forecast.beat': '카드나 적이 바꾼 날씨는 최소 {n}턴 갑니다.',
   'forecast.sky': '하늘 덱: {summary}.',
   'sky.cardDetail': '{name} ({weather}, {turns}턴)',
   'sky.count': '{name} {n}장',

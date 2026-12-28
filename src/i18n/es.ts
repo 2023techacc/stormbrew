@@ -197,6 +197,7 @@ export const es: Record<MessageKey, string> = {
   'forecast.then': 'Después: {name} (Barómetro)',
   'forecast.next1': 'Siguiente: {sky} el próximo turno.',
   'forecast.next': 'Siguiente: {sky} dentro de {n} turnos.',
+  'forecast.beat': 'El clima de cartas o enemigos dura al menos {n} turnos.',
   'forecast.sky': 'Cielo: {summary}.',
   'sky.cardDetail': '{name} ({weather}, {turns} turnos)',
   'sky.count': '{name} ×{n}',

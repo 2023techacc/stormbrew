@@ -41,7 +41,7 @@ import type {
   WeatherId,
 } from '../core/types';
 import { sandboxAddCard, sandboxRefillEnergy, sandboxSetWeather } from '../core/sandbox';
-import { WEATHER_IDS, modifyDamage, skyWeather, turnsUntilChange } from '../core/weather';
+import { MIN_BROUGHT_TURNS, WEATHER_IDS, modifyDamage, skyWeather, turnsUntilChange } from '../core/weather';
 import { CARDS, getCard } from '../data/cards';
 import { DISTILLED_CARDS } from '../data/distilled';
 import { getEnemy } from '../data/enemies';
@@ -825,7 +825,7 @@ function describeForecast(state: CombatState): string {
   const change = hasRelic(state, 'skyAnchor')
     ? ` ${ICONS.anchor} ${t('forecast.anchoredLong')}`
     : next
-      ? ` ${turns === 1 ? t('forecast.next1', { sky: describeSkyCard(next) }) : t('forecast.next', { sky: describeSkyCard(next), n: turns })}`
+      ? ` ${turns === 1 ? t('forecast.next1', { sky: describeSkyCard(next) }) : t('forecast.next', { sky: describeSkyCard(next), n: turns })} ${t('forecast.beat', { n: MIN_BROUGHT_TURNS })}`
       : '';
   return `${now}${change} ${describeExposure(state)} ${ICONS.sky} ${t('forecast.sky', { summary: summarizeSky(state.weather.skyDeck) })}`;
 }
