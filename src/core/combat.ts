@@ -149,6 +149,11 @@ export function cardEffects(card: CardInstance, weather: WeatherId): Effect[] {
 }
 
 /** Creates a fight and starts the player's first turn. */
+/** The weather a fight starts in: the chosen one, or what a relic says; null means one drawn from the sky. */
+export function firstWeatherOf(chosen: WeatherId | undefined, relics: readonly string[]): WeatherId | null {
+  return chosen ?? (relics.includes('thunderDrum') ? 'storm' : relics.includes('cloudSeed') ? null : 'clear');
+}
+
 export function createCombat(setup: CombatSetup): { state: CombatState; events: CombatEvent[] } {
   const rng = new Rng(setup.seed);
   const relics = setup.relics ?? [];
@@ -164,7 +169,7 @@ export function createCombat(setup: CombatSetup): { state: CombatState; events: 
   const flask = relics.includes('bottomlessFlask') && potions.length < potionCapacity(relics);
   if (flask) potions.push(rng.pick(BASIC_RECIPES));
   // Cloud Seed: the fight starts in a weather from the sky instead of Clear.
-  const start = setup.startWeather ?? (relics.includes('thunderDrum') ? 'storm' : relics.includes('cloudSeed') ? 'sky' : 'clear');
+  const start = firstWeatherOf(setup.startWeather, relics) ?? 'sky';
   const state: CombatState = {
     rules,
     player: {

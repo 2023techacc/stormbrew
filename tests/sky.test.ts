@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createCombat, endTurn, playCard, toggleExposure, type CombatSetup } from '../src/core/combat';
 import { Rng } from '../src/core/rng';
 import { BOSS_ID, type MapNode } from '../src/core/map';
-import { MIN_SKY, availableNodes, buySky, chartSky, createRun, enterNode, startFight, type RunState } from '../src/core/run';
+import { availableNodes, buySky, chooseFirstWeather, createRun, enterNode, firstWeather, gainRelic, startFight, type RunState } from '../src/core/run';
 import type { CombatState } from '../src/core/types';
 import { advanceWeather, createWeather, skyWeather } from '../src/core/weather';
 import { STARTING_SKY } from '../src/data/sky';
@@ -114,12 +114,24 @@ describe('the sky deck in runs', () => {
     expect(buySky(run, 0)).toEqual({ ok: false, reason: 'Sold out.' });
   });
 
-  it('charting the sky removes a weather card, down to a minimum', () => {
-    const run = createRun(3);
-    expect(chartSky(run, 0).ok).toBe(true);
-    expect(run.sky).toEqual(STARTING_SKY.slice(1));
-    while (run.sky.length > MIN_SKY) chartSky(run, 0);
-    expect(chartSky(run, 0).ok).toBe(false);
-    expect(run.sky).toHaveLength(MIN_SKY);
+  it('fights start in the weather chosen at a rest site, until another is chosen', () => {
+    const run = createRun(1);
+    const startsIn = () => {
+      const fight = { ...structuredClone(run), nodeId: null };
+      const node = availableNodes(fight).find((n) => n.type === 'fight');
+      enterNode(fight, node?.id ?? '');
+      return startFight(fight).state.weather.current;
+    };
+    expect(startsIn()).toBe('clear');
+    for (const weather of ['snow', 'rain'] as const) {
+      chooseFirstWeather(run, weather);
+      expect(firstWeather(run)).toBe(weather);
+      expect(startsIn()).toBe(weather);
+    }
+    // The Thunder Drum brings its own Storm, but another weather can be chosen later.
+    gainRelic(run, 'thunderDrum');
+    expect(startsIn()).toBe('storm');
+    chooseFirstWeather(run, 'clear');
+    expect(startsIn()).toBe('clear');
   });
 });

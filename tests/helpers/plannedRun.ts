@@ -13,7 +13,7 @@ import {
   buyRelic,
   buySky,
   canInfuse,
-  chartSky,
+  chooseFirstWeather,
   currentNode,
   infuseCard,
   relicsLeft,
@@ -29,6 +29,7 @@ import { ACTS, LAST_ACT, getAct } from '../../src/data/acts';
 import { RARE_POOL, REWARD_POOL } from '../../src/data/cards';
 import type { EventOption, EventOutcome } from '../../src/data/events';
 import { levelRule } from '../../src/data/levels';
+import { bestFirstWeather } from './firstWeather';
 import { FightModel } from './fightModel';
 import trained from './fightModel.json';
 import type { RunPolicy } from './smartplay';
@@ -159,7 +160,7 @@ export function plannedPolicy(model: FightModel, options: PlanOptions = PLAN): R
     const chance = RARE_CHANCE.fight[Math.min(run.act, 3) - 1] ?? 0;
     const card = (cardGain(run, rng, REWARD_POOL) * (1 - chance) + cardGain(run, rng, RARE_POOL) * chance) * options.lasting;
     const relic = relicGain(run, rng) * options.lasting;
-    const infuse = Math.max(0, bestInfusion(run).gain, bestChart(run).gain) * options.lasting;
+    const infuse = Math.max(0, bestInfusion(run).gain) * options.lasting;
     const worth = (range: readonly [number, number]) => ((range[0] + range[1]) / 2) * options.gold;
     const healing = Math.ceil((run.maxHp * (levelRule(run.levels, 'restHeal') ?? 30)) / 100);
     // A shop turns gold into something better than it is worth anywhere else.
@@ -252,10 +253,10 @@ export function plannedPolicy(model: FightModel, options: PlanOptions = PLAN): R
     visitRest(run, rng) {
       const value = ahead(run, rng);
       const infusion = bestInfusion(run);
-      const chart = bestChart(run);
+      const weather = bestFirstWeather(run, rng);
       const healed = value(run.hp + restHealAmount(run)) - value(run.hp);
-      if (healed >= Math.max(infusion.gain, chart.gain, 0) * options.lasting) rest(run);
-      else if (chart.item !== undefined && chart.gain > infusion.gain) chartSky(run, chart.item);
+      if (healed >= Math.max(infusion.gain, weather.gain, 0) * options.lasting) rest(run);
+      else if (weather.item && weather.gain > infusion.gain) chooseFirstWeather(run, weather.item);
       else if (infusion.item) infuseCard(run, infusion.item.index, infusion.item.element);
     },
 

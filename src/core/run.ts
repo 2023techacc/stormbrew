@@ -5,13 +5,12 @@ import { EVENT_IDS, eventInAct } from '../data/events';
 import { RECIPES } from '../data/recipes';
 import { BOSS_RELIC_POOL, RELIC_POOL, STARTING_RELICS, getRelic } from '../data/relics';
 import { SKY_POOL, STARTING_SKY, getSkyCard } from '../data/sky';
-import { COMBAT_RULES, LADDER_IDS, NO_LEVELS, SKY_LOCK_LEVEL, levelRule, validLevels, type Levels } from '../data/levels';
+import { COMBAT_RULES, NO_LEVELS, levelRule, validLevels, type Levels } from '../data/levels';
 import { t } from '../i18n';
-import { weatherName } from '../i18n/content';
-import { BASE_ELEMENTS, createCombat, potionCapacity } from './combat';
+import { BASE_ELEMENTS, createCombat, firstWeatherOf, potionCapacity } from './combat';
 import { MAP_FLOORS, generateMap, reachableNodes, type MapNode, type MapState } from './map';
 import { Rng } from './rng';
-import type { CombatEvent, CombatState, DeckCard, ElementId, RecipeDef } from './types';
+import type { CombatEvent, CombatState, DeckCard, ElementId, RecipeDef, WeatherId } from './types';
 
 export const PLAYER_MAX_HP = 80;
 export const STARTING_GOLD = 50;
@@ -129,6 +128,8 @@ export interface RunState {
   potions: string[];
   /** The sky deck: weather cards the forecast is drawn from in every fight. */
   sky: string[];
+  /** The weather fights start in, once chosen at a rest site (otherwise Clear, or what a relic says). */
+  firstWeather?: WeatherId;
   map: MapState;
   /** The node the player is on, or null before the first move. */
   nodeId: string | null;
@@ -265,6 +266,7 @@ export function startFight(run: RunState): { state: CombatState; events: CombatE
     seed,
     deck: run.deck,
     enemies,
+    startWeather: run.firstWeather,
     enemyHpBonus: levelRule(run.levels, node.type === 'boss' ? 'bossHp' : isEliteFight(run, node) ? 'eliteHp' : 'enemyHp'),
     enemyDamageBonus: run.act >= 2 ? levelRule(run.levels, 'enemyDamage') : undefined,
     rules: {
@@ -558,18 +560,17 @@ export function skyRemovalBlocked(run: RunState, index: number): string | null {
   const id = run.sky[index];
   if (run.sky.length <= MIN_SKY) return t('err.minSky', { n: MIN_SKY });
   if (id === undefined) return t('err.noWeather');
-  const { weather } = getSkyCard(id);
-  const locked = LADDER_IDS.some((ladder) => ladder === weather && run.levels[ladder] >= SKY_LOCK_LEVEL);
-  const last = run.sky.filter((other) => getSkyCard(other).weather === weather).length === 1;
-  return locked && last ? t('err.skyLocked', { weather: weatherName(weather), n: SKY_LOCK_LEVEL }) : null;
+  return null;
 }
 
-/** Rest site option: take a weather card out of the sky deck. */
-export function chartSky(run: RunState, index: number): ShopResult {
-  const reason = skyRemovalBlocked(run, index);
-  if (reason) return { ok: false, reason };
-  run.sky.splice(index, 1);
-  return { ok: true };
+/** Rest site option: from now on, fights start in this weather (until another is chosen). */
+export function chooseFirstWeather(run: RunState, weather: WeatherId): void {
+  run.firstWeather = weather;
+}
+
+/** The weather the next fight starts in, or null if it is drawn from the sky (Cloud Seed). */
+export function firstWeather(run: RunState): WeatherId | null {
+  return firstWeatherOf(run.firstWeather, run.relics);
 }
 
 /** Removes a card from the deck, once per shop visit. */
@@ -605,6 +606,8 @@ export function heal(run: RunState, amount: number): number {
  */
 export function gainRelic(run: RunState, id: string): void {
   run.relics.push(getRelic(id).id);
+  // Its Storm replaces a weather chosen earlier.
+  if (id === 'thunderDrum') delete run.firstWeather;
   if (id === 'heartyStew') {
     run.maxHp += HEARTY_STEW_MAX_HP;
     run.hp += HEARTY_STEW_MAX_HP;

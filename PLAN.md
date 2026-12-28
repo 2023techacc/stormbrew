@@ -493,9 +493,8 @@ The rules are in `src/data/levels.ts`:
   drink it in the boss fight. **Rain 9** doesn't touch potions and Flask cards.
 - **Slush** costs 1 and does nothing, but playing it takes it out of the fight. It is only in the fight, never in the
   run's deck.
-- **No dodging**: from level 3 of a weather, the last card of that weather
-  can't leave your sky deck, at rest sites or in events. Below that, clearing
-  it from your sky is a fair answer.
+- **Dodging is allowed**: a weather can be cleared from the sky deck at any level. It
+  costs an event and hardly helps (§12.22), so there is no lock any more.
 - **Rain you bring yourself** doesn't wash out the cauldron (Rain 3), and the
   forecast shows the sky's rain coming, so you can brew first.
 - **In fights** the weather's text includes the rules that change it ("At most
@@ -738,7 +737,7 @@ is fun in a single fight on a phone, the rest is adding content.
 | Weather ↔ brewing | Exposure: out in the open, the weather drops its element (Rain → Water, Storm → Spark, Heatwave → Fire, Snow → Frost) into your cauldron each turn |
 | Identity | Built A (Exposure), B (enemy cauldrons), C (Sky Deck), D (Distilling: 2 an act and 1 an elite, see §12.20) |
 | Sludge | Friendly: a failed brew gives 2 Block |
-| Act 1 structure | 10-floor branching map (4 lanes, paths never cross): fights, elites, events, rest sites, shops, then the boss. HP carries over (no free heal); rest sites heal 30%, Infuse or chart the sky |
+| Act 1 structure | 10-floor branching map (4 lanes, paths never cross): fights, elites, events, rest sites, shops, then the boss. HP carries over (no free heal); rest sites heal 30%, Infuse or set the weather fights start in |
 | Difficulty | A strong computer player wins about 60% of runs and random play never wins (§12). Healing brews are small (Tonic heals 2, Thaw 3, Downpour 3) and capped at 8 HP a fight, so fights can't be dragged out to heal |
 | Rewards | Fights: 12–18 gold + pick 1 of 3 cards; elites: 28–35 gold + a relic + a card. Now and then a card is rare, more often after elites and in later acts; after an act's boss all three are (§5.7). Start with 50 gold |
 | Shops | 2 common cards (40–55 gold) and 1 rare (70–85), 2 relics (110–140), a potion, a weather card and one card removal (60) per visit |
@@ -853,7 +852,7 @@ it is (cost).
   brew. Watching an enemy brew teaches you the recipe.
 - **C. The Sky Deck**: the forecast is drawn from your weather cards. You start
   with one of each basic weather; shops sell more (Monsoon, Squall, Heat Dome,
-  Deep Freeze, Calm, or basics), rest sites can **chart the sky** to remove one,
+  Deep Freeze, Calm, or basics), rest sites set the weather fights **start** in (§12.22),
   the Storm Caller shuffles Storms into your sky, and *Scatter Clouds* replaces
   the next forecast. (Special weathers like Dry Storm or Aurora are for later.)
 - **D. Distilling**: every recipe brewed in a fight (by you or an enemy) can be
@@ -1688,3 +1687,39 @@ or brewing something else, did less.
 
 Rain 10 got easier again with it: 41% of runs for the heuristic player (37% on the same seeds
 before), against 87% getting past Act 1 (80%).
+
+### 12.22 The weather fights start in, instead of charting the sky
+
+Taking a weather card out of the sky at a rest site was almost never worth it: the planned
+player did it in 1% of rests without levels and never with all at 8. Swapping a card for another
+weather, or adding the best of three, did no better (4% at most). The reason: fights start in Clear, the
+sky's first weather comes on turn 4, and any card or enemy that changes the weather starts
+that count again. **81-84% of fights without levels end before the sky brings anything** (62-66% with
+all at 8).
+
+So rest sites now set the **weather fights start in**, until another is chosen. A deck built for a
+weather loses 2 to 3 HP a fight less that way (all at 8: Storm 2, Rain 5, Snow 6, but Heatwave
+2 *more*). In whole runs the planned player chose it in 30% of rests without levels and 17% with all
+at 8, and its wins stayed within the error (98 against 100%, 52 against 48.5%, and 12 against 16% with all at 9).
+The Thunder Drum's Storm replaces an earlier choice.
+
+The lock on a weather's last card (from level 3) is gone: a player who spent every rest on dodging the
+one weather with 10 levels won as often as before, or up to 5 points less.
+
+**Weather cards removed in shops**: tested, not built. Even three cards fewer changed the HP lost in a fight by
+less than 1. Free of charge the planned player removed 3 a run without levels and 2 with all at 8, and won
+no more (100 against 100%, 51 against 55%).
+
+**Are the weathers balanced?** HP lost a fight in Acts 2 and 3, decks of one weather's cards starting
+in that weather (±1 or so):
+
+| | Storm | Heatwave | Rain | Snow | Clear | Random cards, Clear |
+|---|---|---|---|---|---|---|
+| No levels | 7.2 | 5.5 | 4.7 | 4.1 | 13.6 | 14.9 |
+| All at 8 | 21.3 | 30.5 | 26.7 | 22.8 | 33.4 | 46.4 |
+
+And what starting in a weather saves a deck of random cards, against Clear: Snow 2.8, Rain 1.6, Storm 1.4,
+Heatwave 0 (all at 8: 4.1 / 2.0 / 2.1 / -8.5). So a Clear deck is much the weakest, Snow is the
+weather that suits everyone, and with levels Heatwave is one to stay out of.
+
+One ladder at 10, heuristic player (2000 runs each, ±2): Storm 30%, Rain 40%, Heatwave 25%, Snow 31%. Rain is still the easy one.

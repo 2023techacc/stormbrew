@@ -9,8 +9,8 @@ import {
   buyRelic,
   buySky,
   canInfuse,
-  chartSky,
-  MIN_SKY,
+  chooseFirstWeather,
+  firstWeather,
   createRun,
   currentNode,
   enterNode,
@@ -45,6 +45,7 @@ import type { Grimoire } from '../core/grimoire';
 import { recordRun, type Records } from '../core/records';
 import { makeRunSave, type RunSave } from '../core/save';
 import type { CombatState, ElementId } from '../core/types';
+import { WEATHER_IDS } from '../core/weather';
 import { getCard } from '../data/cards';
 import { distilledRecipe } from '../data/distilled';
 import type { Levels } from '../data/levels';
@@ -65,6 +66,8 @@ import {
   relicText,
   skyName,
   skyText,
+  weatherEffect,
+  weatherName,
 } from '../i18n/content';
 import { cardFace, showCombat } from './combatView';
 import { esc, fitCards } from './dom';
@@ -292,10 +295,12 @@ export function showRun(root: HTMLElement, options: RunViewOptions): void {
       if (d.action === 'infuse') return go({ name: 'rest', step: 'pickCard' }, t('run.pickInfuse'));
       if (d.action === 'chart') return go({ name: 'rest', step: 'pickSky' }, t('run.pickChart'));
       if (d.skyIndex !== undefined && screen.step === 'pickSky') {
-        const name = skyName(run.sky[Number(d.skyIndex)] ?? 'clear');
-        const result = chartSky(run, Number(d.skyIndex));
-        sound(result, 'weather');
-        return result.ok ? go({ name: 'map' }, t('run.skyGone', { name })) : go(screen, result.reason);
+        const weather = WEATHER_IDS[Number(d.skyIndex)];
+        const ok = weather !== undefined && weather !== firstWeather(run);
+        sound({ ok }, 'weather');
+        if (!ok) return go(screen, t('err.sameWeather'));
+        chooseFirstWeather(run, weather);
+        return go({ name: 'map' }, t('run.firstWeather', { name: weatherName(weather) }));
       }
       if (d.action === 'back') return go({ name: 'rest', step: 'choose' });
       if (d.deckIndex !== undefined && screen.step === 'pickCard') {
@@ -573,7 +578,14 @@ function renderRest(run: RunState, step: 'choose' | 'pickCard' | 'pickElement' |
     return `
       <h2>${ICONS.sky} ${esc(t('rest.chart'))}</h2>
       <p class="muted small">${esc(t('rest.chartText'))}</p>
-      ${skyList(run.sky, (i) => `data-sky-index="${i}"`)}
+      <section class="shop-relics">
+        ${WEATHER_IDS.map(
+          (id, i) => `<button class="shop-relic ${id === firstWeather(run) ? 'sold' : ''}" data-sky-index="${i}">
+            <span class="relic-icon">${WEATHERS[id].icon}</span>
+            <span class="recipe-body"><strong>${esc(weatherName(id))}</strong> ${esc(id === firstWeather(run) ? t('rest.weatherNow') : weatherEffect(id))}</span>
+          </button>`,
+        ).join('')}
+      </section>
       ${backButton()}
     `;
   }
@@ -609,7 +621,7 @@ function renderRest(run: RunState, step: 'choose' | 'pickCard' | 'pickElement' |
     <span class="title-buttons">
       <button class="primary-button" data-action="rest" ${heal > 0 ? '' : 'disabled'}>${esc(t('rest.heal', { n: heal }))}</button>
       <button class="secondary-button" data-action="infuse">${esc(t('rest.infuse'))}</button>
-      <button class="secondary-button" data-action="chart" ${run.sky.length > MIN_SKY ? '' : 'disabled'}>
+      <button class="secondary-button" data-action="chart">
         ${ICONS.sky} ${esc(t('rest.chart'))}
       </button>
     </span>
@@ -796,6 +808,7 @@ function skyList(sky: readonly string[], attrs: (index: number) => string): stri
 }
 
 function renderSky(run: RunState): string {
+  const first = firstWeather(run);
   return `
     <span class="overlay" data-action="close">
       <span class="recipe-panel" role="dialog" aria-label="${esc(t('run.sky'))}" data-action="none">
@@ -804,6 +817,7 @@ function renderSky(run: RunState): string {
           <button class="text-button" data-action="close">${esc(t('common.close'))}</button>
         </span>
         <span class="recipe-rules">${esc(t('sky.rules'))}</span>
+        <span class="recipe-rules">${esc(first ? t('sky.first', { name: weatherName(first) }) : t('sky.firstDrawn'))} ${first ? WEATHERS[first].icon : ''}</span>
         <span class="deck-scroll">${skyList(run.sky, () => 'data-action="none"')}</span>
       </span>
     </span>

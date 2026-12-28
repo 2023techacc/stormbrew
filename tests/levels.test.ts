@@ -7,7 +7,6 @@ import {
   PLAYER_MAX_HP,
   STARTING_GOLD,
   availableNodes,
-  chartSky,
   createRun,
   enterNode,
   finishFight,
@@ -193,18 +192,6 @@ describe('weather levels', () => {
     expect(state.player.energy).toBe(state.player.maxEnergy - 1);
     nextTurnIn(state, 'clear');
     expect(state.player.energy).toBe(state.player.maxEnergy);
-  });
-
-  it('the last card of a weather at level 3 stays in the sky deck', () => {
-    const chart = (rain: number, sky: string[]) => {
-      const run = createRun(1, at({ rain }));
-      run.sky = sky;
-      return chartSky(run, 0).ok;
-    };
-    expect(chart(2, ['rain', 'clear', 'snow'])).toBe(true);
-    expect(chart(3, ['rain', 'clear', 'snow'])).toBe(false);
-    expect(chart(3, ['rain', 'monsoon', 'snow'])).toBe(true);
-    expect(chart(3, ['snow', 'rain', 'clear'])).toBe(true);
   });
 
   it("a fight's weather text matches its rules", () => {

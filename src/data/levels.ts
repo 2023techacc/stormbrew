@@ -115,12 +115,6 @@ export const LADDERS = {
   ],
 } as const satisfies Record<LadderId, readonly { id: string; amount: number }[]>;
 
-/**
- * From this level up, the last card of a ladder's weather can't leave your sky
- * deck, so a level's weather can't be dodged by clearing it from the sky.
- */
-export const SKY_LOCK_LEVEL = 3;
-
 export type LevelRuleId = (typeof LADDERS)[LadderId][number]['id'];
 
 export interface LevelRule {
