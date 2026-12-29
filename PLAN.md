@@ -1946,3 +1946,15 @@ replaces it). Won, %:
   ladder takes back about half of Snow's lead; Rain's and Storm's don't touch their own weather's.
 - Storm is a little better than Clear, or no different.
 - The planned player wins 97 to 100% with only Storm at 10 whatever the weather, so that says nothing about the weathers.
+
+**What each weather gives and costs.** The same runs again (heuristic player, Storm 10, 1,600 runs, ±3), with one part of the first
+weather switched off in turns 1 to 3. What each part adds to the wins, in points:
+
+| | Rain | Storm | Heatwave | Snow |
+|---|---|---|---|---|
+| Catching its element | +34 | +19 | +13.5 | +36 |
+| What else it does for you | none | +5 (lightning hits enemies) | +3 (enemies burn) | +9 (Block stays) |
+| What it does to you | fire is weaker (not measured) | −7 (lightning hits you) | −13 (you burn) | not measured |
+| All of it, against Clear | +26 | +8 | +4 | +37 |
+
+The two weathers that hurt you also have the weaker elements: even without their harm (+15 and +17) they stay behind Rain and Snow.
