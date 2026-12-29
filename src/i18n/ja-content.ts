@@ -263,7 +263,7 @@ export const JA_CONTENT: ContentTable = {
     umbrella: { name: '傘', text: '物陰にいると、ターン開始時にブロック4を得る。' },
     windChime: { name: '風鈴', text: '天候が変わるたび、カードを1枚引く。' },
     dewcatcher: { name: '露受け', text: '天候が大釜に元素を落とすたび、ブロック2を得る。' },
-    cloudSeed: { name: '雲の種', text: '戦闘が晴れではなく、天候デッキから引いた天候で始まる。' },
+    cloudSeed: { name: '雲の種', text: '戦闘前に、天候を2つではなく3つから選ぶ。' },
     emberCharm: { name: '火種のお守り', text: '火傷を与えるたび、さらに1与える。' },
     frostCharm: { name: '霜のお守り', text: '脱力を与えるたび、さらに1与える。' },
     kiln: { name: '窯', text: '猛暑のとき、毎ターンエナジーを1多く得る。' },
@@ -283,7 +283,7 @@ export const JA_CONTENT: ContentTable = {
       name: '底なしのフラスコ',
       text: 'ポーションを2つ多く持てる。戦闘開始時にランダムなポーションを1つ得る。',
     },
-    thunderDrum: { name: '雷太鼓', text: '戦闘が嵐で始まる。嵐のとき、毎ターンエナジーを1多く得て、雷は敵にだけ落ちる。' },
+    thunderDrum: { name: '雷太鼓', text: '戦闘前に選べる天候に必ず嵐がある。嵐のとき、毎ターンエナジーを1多く得て、雷は敵にだけ落ちる。' },
   },
 
   acts: {

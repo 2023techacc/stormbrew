@@ -40,26 +40,21 @@ export function skyWeather(cardId: string): WeatherId {
 
 /**
  * The fight's first weather starts on turn 1; the forecast is drawn from the
- * sky deck. `start: 'sky'` draws the first weather from the sky too.
+ * sky deck.
  */
 export function createWeather(
   rng: Rng,
-  start: WeatherId | 'sky' = 'clear',
+  start: WeatherId = 'clear',
   sky: readonly string[] = STARTING_SKY,
 ): WeatherState {
   const weather: WeatherState = {
-    current: 'clear',
-    currentCard: 'clear',
+    current: start,
+    currentCard: start,
     forecast: [],
     nextChangeTurn: 1 + WEATHER_INTERVAL,
     skyPile: rng.shuffle(sky),
     skyDeck: [...sky],
   };
-  if (start === 'sky') advanceWeather(weather, rng, 1);
-  else {
-    weather.current = start;
-    weather.currentCard = start;
-  }
   fillForecast(weather, rng);
   return weather;
 }

@@ -207,6 +207,7 @@ How elements improve your deck between fights:
   used) turn an in-fight brew into a **Potion** that you can keep and use in a
   later fight. This is the only way to make potions yourself; potions can also
   drop as rewards or be bought in shops.
+- Rest sites can **Tune** a card with a weather bonus: it then gets the bonus in every weather (§12.36).
 - Rest sites can **Infuse** a card (permanently add an element to it) instead
   of upgrading it.
 
@@ -315,7 +316,7 @@ Strength over a fight.
 - **Sun Stone**: Heatwave never gives you Burn.
 - **Umbrella**: under cover, gain 4 Block at the start of your turn.
 - **Dewcatcher**: whenever the weather drops an element into your cauldron, gain 2 Block.
-- **Cloud Seed**: fights start in a weather from your sky instead of Clear.
+- **Cloud Seed**: choose from 3 weathers before each fight instead of 2.
 - **Alembic**: Sludge becomes a random brew of two base elements.
 - **Healing Herb**: heal 6 HP after each fight you win.
 - **Lucky Coin**: gain 10 extra gold from each fight.
@@ -415,7 +416,7 @@ have a catch):
 - **Philosopher's Stone**: +1 energy each turn; draw 1 card less each turn.
 - **Grand Grimoire**: whenever you brew, draw a card and gain 1 Block.
 - **Bottomless Flask**: carry 2 more potions; start each fight with a random potion.
-- **Thunder Drum**: fights start in a Storm; in a Storm, +1 energy each turn and
+- **Thunder Drum**: one of the weathers before each fight is always a Storm; in a Storm, +1 energy each turn and
   lightning only hits enemies.
 
 Part 2 of Milestone 10 added rare cards, relics, recipes, potions and events
@@ -473,34 +474,33 @@ The rules are in `src/data/levels.ts`:
 | Level | ⛈️ Storm: enemies, recovery | 🌧️ Rain: supplies | ☀️ Heatwave: your body | 🌨️ Snow: your cards |
 |---|---|---|---|---|
 | 1 | Elites +15% HP | Fights give 35% less gold | 5 less max HP | Enemies start with 5 Block |
-| 2 | Start with 30 less gold | Potions drop 75% less often | A Heatwave gives you 1 more Burn each turn | Rare cards 50% less often in rewards |
-| 3 | Normal enemies +15% HP | When the sky or an enemy brings Rain, lose your 2 oldest elements | In the open in a Heatwave, cards and brews give 2 less Block | In Snow, play at most 4 cards a turn |
-| 4 | Resting heals 25%, not 30% | Rain puts out all Burn on enemies | Start fights with 1 Burn | Draw 1 card fewer on turn 1 |
-| 5 | Shops charge 20% more | In Rain, enemies recover 2 HP each turn | 1 less energy on turn 1 | 1 card fewer in card rewards |
-| 6 | Bosses +10% HP | Shops sell 1 relic fewer | Heatwaves don't burn enemies | When Snow starts, enemies gain 6 Block |
-| 7 | From Act 2, enemy hits deal 1 more | Beating an act's boss washes away your gold and potions | In the open in a Heatwave, your Burn doesn't wear off | 1 Slush card (which does nothing) joins every fight |
-| 8 | Recover only 70% of your missing HP between acts | End a turn in the open in Rain and your oldest element washes away | From Act 2, each brew in a Heatwave gives you 1 Burn | From Act 2, enemies gain 1 Block each turn |
-| 9 | Heal at most 5 HP in a fight, not 8 | From Act 2, your brews deal 5 less damage | Your Burn costs 1 more HP each turn | Start with 1 more Strike |
-| 10 | Each elite or boss attack costs at least 1 HP, even when blocked | On a turn that starts with new weather, catch no element | Each turn in the open in a Heatwave gives you 1 Weak | Each turn in the open in Snow, draw 1 card fewer |
+| 2 | Start with 30 less gold | Potions drop 75% less often | Every 5 turns, 1 Burn | Rare cards 50% less often in rewards |
+| 3 | Normal enemies +15% HP | On a turn that starts with new weather, catch no element | The first Block you gain each turn is 1 less | Play at most 5 cards a turn |
+| 4 | Resting heals 25%, not 30% | Burn on enemies wears off 1 faster | Start fights with 1 Burn | Draw 1 card fewer on turn 1 |
+| 5 | Shops charge 20% more | Enemies recover 1 HP each turn | 1 less energy on turn 1 | 1 card fewer in card rewards |
+| 6 | Bosses +10% HP | Shops sell 1 relic fewer | Every 4 turns, 1 Weak | Every 3 turns, enemies gain 3 Block |
+| 7 | From Act 2, enemy hits deal 1 more | Beating an act's boss washes away your gold and potions | A turn in which an elite or boss costs you HP gives 1 Burn | 1 Slush card (which does nothing) joins every fight |
+| 8 | Recover only 70% of your missing HP between acts | Every 3 turns, your oldest element washes away | From Act 2, each brew after the first in a turn gives you 1 Burn | From Act 2, enemies gain 1 Block each turn |
+| 9 | Heal at most 5 HP in a fight, not 8 | From Act 2, your brews deal 5 less damage | Every 5 turns, 1 less energy | Start with 1 more Strike |
+| 10 | Each elite or boss attack costs at least 1 HP, even when blocked | When the sky or an enemy changes the weather, lose your oldest element | Reshuffling the discard pile costs 1 HP | Every 4 turns, draw 1 card fewer |
 
 - **No clashes**: every rule changes its own number, so no rule replaces or
   multiplies another, whatever the mix.
 - **The top levels** (6–10) are for strong play. The ones that wear you down
   the most wait for Act 2 (Rain 7 and 9, Heatwave 8, Snow 8) or for elites and bosses
   (Storm 10), so a mix isn't lost in the first act.
-- **Always an answer**: a rule about a weather can be avoided by taking cover
-  (Rain 8, Heatwave 3, 7 and 10, Snow 10) or by planning around it, not only
-  endured.
+- **In every weather**: the ladders are named after weathers for what they wear down, but no rule asks for one.
+  Rules for one weather only said to stay out of it (§12.35, §12.36). Several come round every few turns instead,
+  so you can see them coming.
 - **Rain 7** leaves what the boss itself gives you; spend the rest at a shop, or
   drink it in the boss fight. **Rain 9** doesn't touch potions and Flask cards.
 - **Slush** costs 1 and does nothing, but playing it takes it out of the fight. It is only in the fight, never in the
   run's deck.
 - **Dodging is allowed**: a weather can be cleared from the sky deck at any level. It
   costs an event and hardly helps (§12.22), so there is no lock any more.
-- **Rain you bring yourself** doesn't wash out the cauldron (Rain 3), and the
-  forecast shows the sky's rain coming, so you can brew first.
-- **In fights** the weather's text includes the rules that change it ("At most
-  4 cards a turn"), and 📋 next to your name lists every rule.
+- **Weather you bring yourself** doesn't wash out the cauldron (Rain 10), and the
+  forecast shows the sky's change coming, so you can brew first.
+- **In fights**, 📋 next to your name lists every rule.
 - **Unlocking**: the first win opens level 1 on every ladder. After that,
   winning on a ladder's highest open level opens its next; one win can open
   levels on several ladders.
@@ -739,7 +739,7 @@ is fun in a single fight on a phone, the rest is adding content.
 | Weather ↔ brewing | Exposure: out in the open, the weather drops its element (Rain → Water, Storm → Spark, Heatwave → Fire, Snow → Frost) into your cauldron each turn |
 | Identity | Built A (Exposure), B (enemy cauldrons), C (Sky Deck), D (Distilling: 2 an act and 1 an elite, see §12.20) |
 | Sludge | Friendly: a failed brew gives 2 Block |
-| Act 1 structure | 10-floor branching map (4 lanes, paths never cross): fights, elites, events, rest sites, shops, then the boss. HP carries over (no free heal); rest sites heal 30%, Infuse or set the weather fights start in |
+| Act 1 structure | 10-floor branching map (4 lanes, paths never cross): fights, elites, events, rest sites, shops, then the boss. HP carries over (no free heal); rest sites heal 30%, Infuse or tune a card |
 | Difficulty | A strong computer player wins about 60% of runs and random play never wins (§12). Healing brews are small (Tonic heals 2, Thaw 3, Downpour 3) and capped at 8 HP a fight, so fights can't be dragged out to heal |
 | Rewards | Fights: 12–18 gold + pick 1 of 3 cards; elites: 28–35 gold + a relic + a card. Now and then a card is rare, more often after elites and in later acts; after an act's boss all three are (§5.7). Start with 50 gold |
 | Shops | 2 common cards (40–55 gold) and 1 rare (70–85), 2 relics (110–140), a potion, a weather card and one card removal (60) per visit |
@@ -854,7 +854,7 @@ it is (cost).
   brew. Watching an enemy brew teaches you the recipe.
 - **C. The Sky Deck**: the forecast is drawn from your weather cards. You start
   with one of each basic weather; shops sell more (Monsoon, Squall, Heat Dome,
-  Deep Freeze, Calm, or basics), rest sites set the weather fights **start** in (§12.22),
+  Deep Freeze, Calm, or basics), each fight offers two weathers to **start** in (§12.36),
   the Storm Caller shuffles Storms into your sky, and *Scatter Clouds* replaces
   the next forecast. (Special weathers like Dry Storm or Aurora are for later.)
 - **D. Distilling**: every recipe brewed in a fight (by you or an enemy) can be
@@ -2067,3 +2067,30 @@ another 6 to 12 (Rain's 2 to 9).
 
 So overall rules alone don't bring more weathers into a run; a choice of two does, at no cost in wins. A Heatwave is still almost never chosen
 (0 to 2%), with or without its rules.
+
+### 12.36 A choice of two weathers, rules for every weather, and tuning a card
+
+**In the game:** before each fight you choose the weather it starts in from two, never the last fight's. The map shows them. The Cloud
+Seed offers three, the Thunder Drum always a Storm. The 12 level rules that only counted in one weather are replaced (§5.8).
+
+**The next fight in any weather, at a rest site: tested, not built.** It saves 0.4 HP (751 fights, ±0.7), once, where resting heals about 20.
+Best of two is already nearly as good as best of five. Holding that weather all fight, or an element or two more with it, adds nothing;
+2 energy more on the first turn saves 3.4, once. What lasts, HP saved in each fight to come (all at 8, planned player's decks, 1,202 fights):
+
+| Tune one card | Infuse one | Copy one | Remove one |
+|---|---|---|---|
+| **2.8 ±0.9** (a random one that can be) | 1.8 ±0.6 | 1.5 ±0.9 | 1.1 ±0.8 |
+
+So rest sites **tune** a card: its weather bonus works in every weather. It fits fights that keep changing weather. 38% of the measured decks
+had no card with a bonus; then there is nothing to tune. The planned player tunes in 16% of rests with all at 8 and 30 to 50% with fewer levels.
+
+**The new rules.** Heuristic player, one ladder at 10 (1,200 runs, ±3): Storm 73.5, Rain 74, Snow 64, Heatwave 50% (it was 5 to 75% before, depending
+on the weather runs started in). No levels: 97%. A first version of the Heatwave ladder won 7%, since more Burn and Burn that hurts more
+multiplied again, so no rule makes Burn hurt more now.
+
+All at 8 the first version won 18% (215 runs, ±5; 83% before the change), since nothing about the rules can be dodged any more. Each of ten rules cost
+about 2 HP a fight. Losing an element to new weather and HP to reshuffling were the heavy ones and moved to level 10, the washing away, the Burn and
+the guard were eased: **39.5%** (215 runs, ±6.5), 3.8 starting weathers a run (2.0 before).
+
+Taken when offered, all at 8: Snow 87, Rain 79, Storm 56, **Heatwave 48**, Clear 0%. Heatwave was never chosen before; now Clear is the one nobody wants.
+The planned player was trained again (129,000 fights, R2 0.79) and weighs all five weathers for each choice; it doesn't know tuned cards, so it values one as 1.5 infusions.

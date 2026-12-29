@@ -28,12 +28,12 @@ const dummy = (s: CombatState, index = 0) => {
 describe('attuned cards', () => {
   it('get their bonus only in their weather', () => {
     const s = newCombat(['frostbite', 'frostbite']);
-    expect(isAttuned('frostbite', 'clear')).toBe(false);
+    expect(isAttuned({ uid: 0, defId: 'frostbite' }, 'clear')).toBe(false);
     play(s, 'frostbite', 0);
     expect(dummy(s).hp).toBe(DUMMY_HP - 9);
     expect(dummy(s).statuses.weak).toBeUndefined();
     s.weather.current = 'snow';
-    expect(isAttuned('frostbite', 'snow')).toBe(true);
+    expect(isAttuned({ uid: 0, defId: 'frostbite' }, 'snow')).toBe(true);
     play(s, 'frostbite', 0);
     expect(dummy(s).statuses.weak).toBe(2);
   });

@@ -7,8 +7,9 @@
  * The rules that wear you down the most wait for Act 2 (see startFight in
  * core/run.ts) or for elites and bosses, so that ladders can be combined.
  *
- * A rule about a weather should leave you an answer: taking cover, or waiting
- * for another weather.
+ * Rules hold in every weather: rules for one weather only said to stay out of
+ * it (PLAN §12.35). Several come round every few turns, so you can see them
+ * coming and play around them.
  *
  * No two rules change the same number, on any ladder, so every mix works: Storm
  * is about the enemies' strength and your recovery, Rain about supplies, the
@@ -52,66 +53,66 @@ export const LADDERS = {
     { id: 'fightGold', amount: 35 },
     /** Fights drop potions this % less often. */
     { id: 'potionDrops', amount: 75 },
-    /** When the sky or an enemy brings Rain, you lose this many of your oldest elements. */
-    { id: 'rainSpill', amount: 2 },
-    /** In Rain, all Burn on enemies goes out before it hurts them. */
-    { id: 'rainDouse', amount: 1 },
-    /** In Rain, enemies recover this much HP at the start of each of your turns. */
-    { id: 'rainHeal', amount: 2 },
+    /** You catch no element from the sky on a turn that starts with new weather. */
+    { id: 'lateCatch', amount: 1 },
+    /** Burn on enemies goes down by this much more each turn. */
+    { id: 'burnFades', amount: 1 },
+    /** Enemies recover this much HP at the start of each of your turns. */
+    { id: 'enemyHeal', amount: 1 },
     /** Shops sell this many fewer relics. */
     { id: 'shopRelics', amount: 1 },
     /** Beating an act's boss washes away your gold and potions (what the boss gives you, you keep). */
     { id: 'bossFlood', amount: 1 },
-    /** Ending a turn in the open in Rain washes away this many of your oldest elements. */
-    { id: 'rainWash', amount: 1 },
+    /** Ending every turn of this number (3, 6, 9...) washes away your oldest element. */
+    { id: 'washTurn', amount: 3 },
     /** From Act 2, your brews hit for this much less. Potions and Flask cards aren't watered down. */
     { id: 'brewDamage', amount: 5 },
-    /** You catch no element from the sky on a turn that starts with new weather. */
-    { id: 'lateCatch', amount: 1 },
+    /** When the sky or an enemy changes the weather, you lose this many of your oldest elements. */
+    { id: 'skySpill', amount: 1 },
   ],
   heatwave: [
     /** You have this much less max HP. */
     { id: 'maxHp', amount: 5 },
-    /** A Heatwave gives you this much more Burn each turn. */
-    { id: 'heatBurn', amount: 1 },
-    /** In the open in a Heatwave, each time a card, brew or potion gives you Block, it gives this much less. */
-    { id: 'heatBlock', amount: 2 },
+    /** Every turn of this number (5, 10...) starts with 1 Burn for you. */
+    { id: 'burnTurn', amount: 5 },
+    /** The first Block a card, brew or potion gives you each turn is this much less. */
+    { id: 'firstBlock', amount: 1 },
     /** You start each fight with this much Burn. */
     { id: 'startBurn', amount: 1 },
     /** You have this much less energy on the first turn of each fight. */
     { id: 'firstEnergy', amount: 1 },
-    /** Heatwaves don't burn enemies. */
-    { id: 'heatEnemies', amount: 1 },
-    /** In the open in a Heatwave, your Burn doesn't wear off. */
-    { id: 'burnStays', amount: 1 },
-    /** From Act 2, each brew in a Heatwave gives you this much Burn. */
-    { id: 'heatBrew', amount: 1 },
-    /** Burn costs you this much more HP each turn. */
-    { id: 'burnDamage', amount: 1 },
-    /** Each turn you start in the open in a Heatwave gives you this much Weak. */
-    { id: 'heatWeak', amount: 1 },
+    /** Every turn of this number (4, 8...) starts with 1 Weak for you. */
+    { id: 'weakTurn', amount: 4 },
+    /** Against elites and bosses, a turn in which their attacks cost you HP gives you this much Burn. */
+    { id: 'woundBurn', amount: 1 },
+    /** From Act 2, each brew after the first in a turn gives you this much Burn. */
+    { id: 'brewBurn', amount: 1 },
+    /** Every turn of this number (5, 10...) starts with 1 energy less. */
+    { id: 'tiredTurn', amount: 5 },
+    /** Shuffling your discard pile back into your deck costs you this much HP (never your last). */
+    { id: 'shuffleHp', amount: 1 },
   ],
   snow: [
     /** Enemies start each fight with this much Block. */
     { id: 'startBlock', amount: 5 },
     /** Card rewards are rare this % less often. */
     { id: 'rareCards', amount: 50 },
-    /** In Snow, you can play at most this many cards a turn. */
-    { id: 'snowPlays', amount: 4 },
+    /** You can play at most this many cards a turn. */
+    { id: 'maxPlays', amount: 5 },
     /** You draw this many fewer cards on the first turn of each fight. */
     { id: 'firstDraw', amount: 1 },
     /** Card rewards offer this many fewer cards. */
     { id: 'rewardCards', amount: 1 },
-    /** When Snow starts, enemies gain this much Block. */
-    { id: 'snowfall', amount: 6 },
+    /** Every GUARD_TURN turns (3, 6, 9...), enemies gain this much Block. */
+    { id: 'guardWave', amount: 3 },
     /** Each fight, this many Slush cards (which do nothing, and leave the fight when played) are shuffled into your deck. */
     { id: 'slush', amount: 1 },
     /** From Act 2, enemies gain this much Block at the start of each of your turns. */
     { id: 'enemyGuard', amount: 1 },
     /** Your starting deck has this many more Strikes. */
     { id: 'startStrikes', amount: 1 },
-    /** Each turn you start in the open in Snow, you draw this many fewer cards. */
-    { id: 'snowDraw', amount: 1 },
+    /** Every turn of this number (4, 8...), you draw 1 card fewer. */
+    { id: 'drawTurn', amount: 4 },
   ],
 } as const satisfies Record<LadderId, readonly { id: string; amount: number }[]>;
 
@@ -143,7 +144,7 @@ export function validLevels(levels: Readonly<Levels>): boolean {
 
 /** The rules that work during a fight; the others change the run around it. */
 export const COMBAT_RULES = [
-  'healCap', 'chip', 'rainSpill', 'rainDouse', 'rainHeal', 'rainWash', 'brewDamage', 'lateCatch',
-  'heatBurn', 'heatBlock', 'startBurn', 'firstEnergy', 'heatEnemies', 'burnStays', 'heatBrew', 'burnDamage', 'heatWeak',
-  'startBlock', 'snowPlays', 'firstDraw', 'snowfall', 'slush', 'enemyGuard', 'snowDraw',
+  'healCap', 'chip', 'skySpill', 'burnFades', 'enemyHeal', 'washTurn', 'brewDamage', 'lateCatch',
+  'burnTurn', 'firstBlock', 'startBurn', 'firstEnergy', 'shuffleHp', 'woundBurn', 'brewBurn', 'tiredTurn', 'weakTurn',
+  'startBlock', 'maxPlays', 'firstDraw', 'guardWave', 'slush', 'enemyGuard', 'drawTurn',
 ] as const satisfies readonly LevelRuleId[];

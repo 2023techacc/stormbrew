@@ -239,6 +239,7 @@ export const ICONS = {
   spoiled: '🤢',
   grimoire: '📕',
   codex: '🗂️',
+  tuned: '🎵',
   deck: '🂠',
   hunter: '🎯',
   settings: '⚙️',

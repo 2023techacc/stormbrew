@@ -545,7 +545,8 @@ function renderCard(state: CombatState, card: CardInstance, selected: boolean, d
     style: drawOrder >= 0 ? `--i: ${drawOrder}` : undefined,
     weak: !!state.player.statuses.weak,
     infusion: card.infusion,
-    attuned: isAttuned(def.id, state.weather.current),
+    tuned: card.tuned,
+    attuned: isAttuned(card, state.weather.current),
   });
 }
 
@@ -590,6 +591,8 @@ export function cardFace(
     attrs?: string;
     weak?: boolean;
     infusion?: ElementId | undefined;
+    /** Its Attuned bonus works in every weather. */
+    tuned?: boolean | undefined;
     note?: string;
     /** The card's Attuned bonus is active (it glows in the weather's color). */
     attuned?: boolean;
@@ -609,12 +612,13 @@ export function cardFace(
   return `
     <button class="card ${infusion ? 'infused' : ''} ${options.attuned ? 'attuned' : ''} ${rare ? 'rare' : ''} ${options.className ?? ''}" ${options.attrs ?? ''}
       style="--card-color: ${CARD_KIND_COLORS[def.kind]}${rare ? `; --rare-color: ${RARE_COLOR}` : ''}${attunedTo ? `; --attuned-color: ${WEATHERS[attunedTo].color}` : ''}${options.style ? `; ${options.style}` : ''}"
-      aria-label="${esc(aria)}${rare ? ` ${esc(t('card.rare'))}` : ''}${options.attuned ? ` ${esc(t('card.attunedNow'))}` : ''}">
+      aria-label="${esc(aria)}${rare ? ` ${esc(t('card.rare'))}` : ''}${options.tuned ? ` ${esc(t('card.tuned'))}` : ''}${options.attuned ? ` ${esc(t('card.attunedNow'))}` : ''}">
       ${rare ? `<span class="card-rarity" title="${esc(t('card.rare'))}">${ICONS.rare}</span>` : ''}
       <span class="card-cost">${def.cost}</span>
       ${element ? `<span class="card-element" style="--chip-color: ${ELEMENTS[element].color}">${ELEMENTS[element].icon}</span>` : ''}
       ${attunedTo && !element ? `<span class="card-element card-attuned" style="--chip-color: ${WEATHERS[attunedTo].color}" title="${esc(t('card.attunedTo', { weather: weatherName(attunedTo) }))}">${WEATHERS[attunedTo].icon}</span>` : ''}
       ${infusion ? `<span class="card-infusion" style="--chip-color: ${ELEMENTS[infusion].color}" title="${esc(t('card.infused'))}">${ELEMENTS[infusion].icon}</span>` : ''}
+      ${options.tuned ? `<span class="card-tuned" title="${esc(t('card.tuned'))}">${ICONS.tuned}</span>` : ''}
       <span class="card-name" style="--name-em: ${longestWordEm(name).toFixed(2)}">${esc(name)}</span>
       <span class="card-icon">${cardIcon(def)}</span>
       <span class="card-text">${richText(item, weather, options.weak)}${esc(infusionText)}</span>
@@ -777,7 +781,7 @@ function renderForecast(state: CombatState): string {
         <span class="forecast-icon">${WEATHERS[current].icon}</span>
         <span class="forecast-text">
           <strong>${esc(skyName(state.weather.currentCard))}</strong>
-          <small>${esc(weatherEffect(current, state.rules))}</small>
+          <small>${esc(weatherEffect(current))}</small>
         </span>
       </span>
       ${
@@ -867,7 +871,7 @@ function describeEvents(state: CombatState, events: CombatEvent[]): string {
           : event.cause === 'enemy'
             ? t('ev.weatherEnemy', { enemy: actingEnemy, weather })
             : t('ev.weatherPlayer', { weather });
-      messages.push(`${WEATHERS[event.to].icon} ${what} ${weatherEffect(event.to, state.rules)}`);
+      messages.push(`${WEATHERS[event.to].icon} ${what} ${weatherEffect(event.to)}`);
     } else if (event.type === 'potion') {
       messages.push(`${ICONS.potion} ${t('ev.potion', { name: recipeName(event.recipeId) })}`);
     } else if (event.type === 'potionGained') {
@@ -901,8 +905,6 @@ function describeEvents(state: CombatState, events: CombatEvent[]): string {
       messages.push(t('ev.caught', { weather: weatherName(state.weather.current), ...element(event.element) }));
     } else if (event.type === 'washAway') {
       messages.push(t('ev.washAway', element(event.element)));
-    } else if (event.type === 'doused') {
-      messages.push(t('ev.doused', { enemy: enemy(event.index) }));
     } else if (event.type === 'spill') {
       messages.push(t('ev.spill', element(event.element)));
     } else if (event.type === 'exposure') {

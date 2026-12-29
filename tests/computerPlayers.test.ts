@@ -14,7 +14,7 @@ import { ACTS } from '../src/data/acts';
 const DECK = ['strike', 'strike', 'defend', 'defend', 'gatherEmber', 'gatherDew', 'gatherStone', 'stir', 'scatterClouds', 'summonRain', 'pilfer', 'kindle'];
 
 const fight = (seed: number, enemies = ['cinderImp', 'mireWitch']): CombatState =>
-  createCombat({ seed, deck: DECK, enemies, playerHp: 60, playerMaxHp: 80, potions: ['tonic'], rules: { rainHeal: 1 } }).state;
+  createCombat({ seed, deck: DECK, enemies, playerHp: 60, playerMaxHp: 80, potions: ['tonic'], rules: { enemyHeal: 1 } }).state;
 
 describe('copying a fight', () => {
   it('gives the same as structuredClone, and playing the copy leaves the original alone', () => {
@@ -66,7 +66,7 @@ describe('the expert player', () => {
 describe('the fight model', () => {
   const model = new FightModel(trained);
   const total = (run: Parameters<FightModel['guess']>[0], tier: string[][], hp = 60) =>
-    model.guess(run, tier, [hp]).flat().reduce((sum, g) => sum + g.hpLost + 100 * g.risk, 0) / tier.length;
+    model.guess(run, 'clear', tier, [hp]).flat().reduce((sum, g) => sum + g.hpLost + 100 * g.risk, 0) / tier.length;
 
   it('knows every encounter, and that bosses are worse than ordinary fights', () => {
     const run = createRun(1);
@@ -87,10 +87,12 @@ describe('the fight model', () => {
   });
 
   it('makes choices that win more, even without the expert in fights', () => {
-    const wins = (planned: boolean) => {
+    // Without levels both win nearly every run; with these, the fights won before losing tell them apart.
+    const levels = { storm: 5, rain: 5, heatwave: 5, snow: 5 };
+    const fightsWon = (planned: boolean) => {
       const policy = planned ? trainedPolicy() : undefined;
-      return Array.from({ length: 24 }, (_, i) => smartRun(300 + i, undefined, smartTurn, policy).stats.won).filter(Boolean).length;
+      return Array.from({ length: 10 }, (_, i) => smartRun(300 + i, levels, smartTurn, policy).run.fightsWon).reduce((a, b) => a + b, 0);
     };
-    expect(wins(true)).toBeGreaterThan(wins(false));
+    expect(fightsWon(true)).toBeGreaterThan(fightsWon(false));
   }, 120_000);
 });

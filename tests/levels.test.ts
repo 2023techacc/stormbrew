@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { HAND_SIZE, brewEffects, playCard, HEALING_PER_FIGHT, healingLimit, endTurn, setWeather, usePotion } from '../src/core/combat';
+import { HAND_SIZE, brewEffects, drawCards, playCard, HEALING_PER_FIGHT, healingLimit, endTurn, setWeather, usePotion } from '../src/core/combat';
 import { BOSS_ID, type MapNode } from '../src/core/map';
 import { MAX_RECENT, createRecords, parseRecords, recordRun, suggestedLevels, unlockedLevels } from '../src/core/records';
 import {
@@ -24,7 +24,6 @@ import { RARE_POOL, REWARD_POOL } from '../src/data/cards';
 import { ENEMIES } from '../src/data/enemies';
 import { getRecipe } from '../src/data/recipes';
 import { LADDERS, LADDER_IDS, NO_LEVELS, activeRules, levelRule, maxLevel, type Levels } from '../src/data/levels';
-import { weatherEffect } from '../src/i18n/content';
 import { enemyHp } from './helpers/data';
 
 /** Puts a node of this type next to the player and walks there. */
@@ -167,26 +166,20 @@ describe('weather levels', () => {
     expect(potions(2)).toBeGreaterThan(0);
   });
 
-  it('Rain: rain helps the enemies, and only rain', () => {
-    const wet = fightAt({ rain: 5 });
-    const events = nextTurnIn(wet, 'rain');
-    expect(wet.weather.current).toBe('rain');
-    expect(wet.enemies[0]?.hp).toBe(502);
-    expect(events).toContainEqual({ type: 'enemyHeal', index: 0, amount: 2 });
-    const dry = fightAt({ rain: 5 });
-    nextTurnIn(dry, 'clear');
-    expect(dry.enemies[0]?.hp).toBe(500);
+  it('Rain: enemies recover HP each turn, in any weather', () => {
+    for (const weather of ['rain', 'clear'] as const) {
+      const state = fightAt({ rain: 5 });
+      const events = nextTurnIn(state, weather);
+      expect(state.enemies[0]?.hp).toBe(501);
+      expect(events).toContainEqual({ type: 'enemyHeal', index: 0, amount: 1 });
+    }
+    const before = fightAt({ rain: 4 });
+    nextTurnIn(before, 'rain');
+    expect(before.enemies[0]?.hp).toBe(500);
   });
 
-  it('Heatwave: less max HP, more Burn, and a slow start to fights', () => {
+  it('Heatwave: less max HP, and a slow start to fights', () => {
     expect(createRun(1, at({ heatwave: 1 }))).toMatchObject({ hp: PLAYER_MAX_HP - 5, maxHp: PLAYER_MAX_HP - 5 });
-    const burnAfter = (heatwave: number) => {
-      const state = fightAt({ heatwave });
-      nextTurnIn(state, 'heatwave');
-      return [state.player.statuses.burn, state.enemies[0]?.statuses.burn];
-    };
-    expect(burnAfter(1)).toEqual([1, 1]);
-    expect(burnAfter(2)).toEqual([2, 1]);
     const state = fightAt({ heatwave: 5 });
     expect(state.player.statuses.burn).toBe(1);
     expect(state.player.energy).toBe(state.player.maxEnergy - 1);
@@ -194,12 +187,31 @@ describe('weather levels', () => {
     expect(state.player.energy).toBe(state.player.maxEnergy);
   });
 
-  it("a fight's weather text matches its rules", () => {
-    expect(weatherEffect('snow')).toBe('Block does not wear off.');
-    expect(weatherEffect('snow', fightAt({ snow: 3 }).rules)).toContain('At most 4 cards');
-    expect(weatherEffect('heatwave', fightAt({ heatwave: 6 }).rules)).toMatch(/You: \+1.*Enemies: no Burn.*Block −2/);
-    expect(weatherEffect('rain', fightAt({ rain: 7 }).rules)).toMatch(/goes out.*recover 2 HP/);
-    expect(weatherEffect('rain', fightAt({ rain: 2 }).rules)).toBe(weatherEffect('rain'));
+  /** What happens to you as this turn starts, with nothing else going on. */
+  const turnStart = (levels: Partial<Levels>, turn: number) => {
+    const state = fightAt(levels);
+    calm(state);
+    setWeather(state, 'clear', 'player');
+    Object.assign(state.player, { statuses: {}, block: 500 });
+    Object.assign(state.weather, { nextChangeTurn: 99 });
+    for (const enemy of state.enemies) Object.assign(enemy, { block: 0, defId: 'trainingDummy' });
+    state.turn = turn - 1;
+    endTurn(state);
+    const { burn = 0, weak = 0 } = state.player.statuses;
+    return { burn, weak, energy: state.player.energy - state.player.maxEnergy, hand: state.hand.length - HAND_SIZE, guard: state.enemies[0]?.block };
+  };
+
+  it('Heatwave and Snow: some rules come round every few turns, in any weather', () => {
+    const none = { burn: 0, weak: 0, energy: 0, hand: 0, guard: 0 };
+    expect(turnStart({ heatwave: 1 }, 5)).toEqual(none);
+    expect(turnStart({ heatwave: 2 }, 4)).toEqual(none);
+    expect(turnStart({ heatwave: 2 }, 5)).toEqual({ ...none, burn: 1 });
+    expect(turnStart({ heatwave: 9 }, 5)).toEqual({ ...none, burn: 1, energy: -1 });
+    expect(turnStart({ heatwave: 6 }, 8)).toEqual({ ...none, weak: 1 });
+    expect(turnStart({ snow: 5 }, 3)).toEqual(none);
+    expect(turnStart({ snow: 6 }, 3)).toEqual({ ...none, guard: 3 });
+    expect(turnStart({ snow: 9 }, 4)).toEqual(none);
+    expect(turnStart({ snow: 10 }, 4)).toEqual({ ...none, hand: -1 });
   });
 
   it('Snow: Block for the enemies, and fewer cards', () => {
@@ -244,26 +256,26 @@ describe('weather levels', () => {
     expect(state.player.hp).toBe(PLAYER_MAX_HP - 1);
   });
 
-  it('Rain: fewer relics in shops, and the oldest element washes away each turn', () => {
+  it('Rain: fewer relics in shops, and the oldest element washes away every third turn', () => {
     const relics = (rain: number) => {
       const run = createRun(2, at({ rain }));
       placeAt(run, 'shop');
       return run.shop?.relics.length;
     };
     expect([relics(5), relics(6)]).toEqual([2, 1]);
-    const cauldronAfter = (rain: number, weather: WeatherId, exposed: boolean) => {
+    const cauldronAfter = (rain: number, turn: number) => {
       const state = fightAt({ rain });
       calm(state);
-      setWeather(state, weather, 'player');
-      state.player.exposed = exposed;
+      Object.assign(state.weather, { nextChangeTurn: 99 });
+      state.turn = turn;
+      state.player.exposed = false;
       state.cauldron = ['fire', 'earth'];
       const washed = endTurn(state).filter((e) => e.type === 'washAway');
       return [washed.length, state.cauldron[0]];
     };
-    expect(cauldronAfter(8, 'rain', true)).toEqual([1, 'earth']);
-    expect(cauldronAfter(8, 'rain', false)).toEqual([0, 'fire']);
-    expect(cauldronAfter(8, 'clear', true)).toEqual([0, 'fire']);
-    expect(cauldronAfter(7, 'rain', true)).toEqual([0, 'fire']);
+    expect(cauldronAfter(8, 3)).toEqual([1, 'earth']);
+    expect(cauldronAfter(8, 2)).toEqual([0, 'fire']);
+    expect(cauldronAfter(7, 3)).toEqual([0, 'fire']);
   });
 
   it('Rain: an act boss washes away gold and potions, but not its own rewards', () => {
@@ -287,6 +299,7 @@ describe('weather levels', () => {
       run.act = act;
       placeAt(run, 'fight');
       const { state } = startFight(run);
+      state.weather.current = 'clear';
       calm(state);
       state.enemies.splice(1);
       const enemy = Object.assign(state.enemies[0] ?? {}, { hp: 300, maxHp: 300, block: 0 }) as { hp: number };
@@ -313,97 +326,99 @@ describe('weather levels', () => {
       expect(state.weather.current).toBe(changes ? 'rain' : 'snow');
       return state.cauldron.length;
     };
-    expect([caught(9, true), caught(10, true), caught(10, false)]).toEqual([1, 0, 1]);
+    expect([caught(2, true), caught(3, true), caught(3, false)]).toEqual([1, 0, 1]);
   });
 
-  it('Rain: rain you did not bring washes out two elements', () => {
+  it('Rain: weather you did not bring washes out your oldest element', () => {
     const cauldronAfter = (rain: number, bring: (state: CombatState) => void) => {
       const state = fightAt({ rain });
       calm(state);
+      setWeather(state, 'clear', 'player');
       state.player.exposed = false;
       state.cauldron = ['fire', 'earth', 'fire'];
       bring(state);
-      expect(state.weather.current).toBe('rain');
+      expect(state.weather.current).toBe('snow');
       return state.cauldron;
     };
     const bySky = (state: CombatState) => {
-      Object.assign(state.weather, { nextChangeTurn: state.turn + 1, forecast: ['rain', 'clear'] });
+      Object.assign(state.weather, { nextChangeTurn: state.turn + 1, forecast: ['snow', 'clear'] });
       endTurn(state);
     };
-    expect(cauldronAfter(2, bySky)).toEqual(['fire', 'earth', 'fire']);
-    expect(cauldronAfter(3, bySky)).toEqual(['fire']);
-    expect(cauldronAfter(3, (state) => setWeather(state, 'rain', 'enemy'))).toEqual(['fire']);
-    expect(cauldronAfter(3, (state) => setWeather(state, 'rain', 'player'))).toEqual(['fire', 'earth', 'fire']);
+    expect(cauldronAfter(9, bySky)).toEqual(['fire', 'earth', 'fire']);
+    expect(cauldronAfter(10, bySky)).toEqual(['earth', 'fire']);
+    expect(cauldronAfter(10, (state) => setWeather(state, 'snow', 'enemy'))).toEqual(['earth', 'fire']);
+    expect(cauldronAfter(10, (state) => setWeather(state, 'snow', 'player'))).toEqual(['fire', 'earth', 'fire']);
   });
 
-  it('Rain: puts out Burn on enemies', () => {
-    const lost = (rain: number, weather: WeatherId) => {
+  it('Rain: Burn on enemies wears off faster, yours does not', () => {
+    const burnAfter = (rain: number) => {
       const state = fightAt({ rain });
       calm(state);
-      setWeather(state, weather, 'player');
+      setWeather(state, 'clear', 'player');
       Object.assign(state.enemies[0] ?? {}, { hp: 300, maxHp: 300, statuses: { burn: 7 } });
-      const doused = endTurn(state).some((e) => e.type === 'doused');
-      expect(doused).toBe(rain >= 4 && weather === 'rain');
-      return 300 - (state.enemies[0]?.hp ?? 0);
+      Object.assign(state.player, { block: 500, statuses: { burn: 4 } });
+      endTurn(state);
+      return [300 - (state.enemies[0]?.hp ?? 0), state.enemies[0]?.statuses.burn, state.player.statuses.burn];
     };
-    expect([lost(3, 'rain'), lost(4, 'rain'), lost(4, 'clear')]).toEqual([7, 0, 7]);
+    expect(burnAfter(3)).toEqual([7, 6, 3]);
+    expect(burnAfter(4)).toEqual([7, 5, 3]);
   });
 
-  it('Heatwave: less Block in the open, and enemies do not burn', () => {
-    const block = (heatwave: number, weather: WeatherId, exposed: boolean) => {
+  it('Heatwave: the first Block each turn is less, and shuffling costs HP but never the last', () => {
+    const blocks = (heatwave: number) => {
       const state = fightAt({ heatwave });
-      setWeather(state, weather, 'player');
-      state.player.exposed = exposed;
-      state.hand = [{ uid: 999, defId: 'defend' }];
-      playCard(state, 999);
-      return state.player.block;
+      state.player.energy = 9;
+      state.hand = [900, 901].map((uid) => ({ uid, defId: 'defend' }));
+      return [900, 901].map((uid) => (playCard(state, uid), state.player.block));
     };
-    expect([block(2, 'heatwave', true), block(3, 'heatwave', true)]).toEqual([5, 3]);
-    expect([block(3, 'heatwave', false), block(3, 'clear', true)]).toEqual([5, 5]);
-    const enemyBurn = (heatwave: number) => {
+    expect([blocks(2), blocks(3)]).toEqual([[5, 10], [4, 9]]);
+    const hpAfterShuffle = (heatwave: number, hp: number) => {
       const state = fightAt({ heatwave });
-      nextTurnIn(state, 'heatwave');
-      return [state.enemies[0]?.statuses.burn ?? 0, state.player.statuses.burn];
+      state.player.hp = hp;
+      state.discardPile.push(...state.drawPile);
+      state.drawPile = [];
+      drawCards(state, 1);
+      return state.player.hp;
     };
-    expect(enemyBurn(5)[0]).toBe(1);
-    expect(enemyBurn(6)[0]).toBe(0);
-    expect(enemyBurn(6)[1]).toBeGreaterThan(0);
+    expect([hpAfterShuffle(9, 20), hpAfterShuffle(10, 20), hpAfterShuffle(10, 1)]).toEqual([20, 19, 1]);
   });
 
-  it('Heatwave: Burn stays on you, only in the open in a Heatwave', () => {
-    const burnAfter = (heatwave: number, weather: WeatherId, exposed = true) => {
-      const state = fightAt({ heatwave });
-      setWeather(state, weather, 'player');
-      state.player.exposed = exposed;
-      state.player.statuses.burn = 5;
-      const caught = endTurn(state).filter((e) => e.type === 'status' && e.target.side === 'player' && e.status === 'burn');
-      return (state.player.statuses.burn ?? 0) - caught.reduce((sum, e) => sum + ('amount' in e ? e.amount : 0), 0);
+  it('Heatwave: hits from elites and bosses burn you, unless Block stops them', () => {
+    const burn = (heatwave: number, type: MapNode['type'], block: number) => {
+      const run = createRun(5, at({ heatwave }));
+      placeAt(run, type);
+      const { state } = startFight(run);
+      state.enemies = [{ ...(state.enemies[0] as CombatState['enemies'][number]), defId: 'cinderImp', cauldron: [], moveIndex: 0 }];
+      setWeather(state, 'clear', 'player');
+      Object.assign(state.player, { statuses: {}, block });
+      endTurn(state);
+      return state.player.statuses.burn ?? 0;
     };
-    expect([burnAfter(6, 'heatwave'), burnAfter(7, 'heatwave')]).toEqual([4, 5]);
-    expect([burnAfter(7, 'heatwave', false), burnAfter(7, 'clear')]).toEqual([4, 4]);
+    expect([burn(6, 'elite', 0), burn(7, 'elite', 0), burn(7, 'elite', 500), burn(7, 'fight', 0)]).toEqual([0, 1, 0, 0]);
   });
 
-  it('Heatwave: from Act 2, brewing in a Heatwave burns you', () => {
-    const burn = (act: number, weather: WeatherId) => {
+  it('Heatwave: from Act 2, each brew after the first in a turn burns you', () => {
+    const burn = (act: number) => {
       const run = createRun(5, at({ heatwave: 8 }));
       run.act = act;
       placeAt(run, 'fight');
       const { state } = startFight(run);
       state.player.statuses = {};
-      setWeather(state, weather, 'player');
-      state.cauldron = ['earth', 'earth'];
-      state.hand = [{ uid: 999, defId: 'stir' }];
-      expect(playCard(state, 999).ok).toBe(true);
-      return state.player.statuses.burn ?? 0;
+      return [900, 901, 902].map((uid) => {
+        state.cauldron = ['earth', 'earth'];
+        state.hand = [{ uid, defId: 'stir' }];
+        state.player.energy = 9;
+        expect(playCard(state, uid).ok).toBe(true);
+        return state.player.statuses.burn ?? 0;
+      });
     };
-    expect([burn(1, 'heatwave'), burn(2, 'heatwave'), burn(2, 'clear')]).toEqual([0, 1, 0]);
+    expect([burn(1), burn(2)]).toEqual([[0, 0, 0], [0, 1, 2]]);
   });
 
-  it('Snow: a limit on cards a turn, and Block for the enemies when it starts', () => {
-    const plays = (snow: number, weather: WeatherId) => {
+  it('Snow: a limit on cards a turn', () => {
+    const plays = (snow: number) => {
       const state = fightAt({ snow });
       calm(state);
-      setWeather(state, weather, 'player');
       const playAll = () => {
         state.player.energy = 9;
         state.hand = Array.from({ length: 6 }, (_, i) => ({ uid: 900 + i, defId: 'defend' }));
@@ -413,33 +428,7 @@ describe('weather levels', () => {
       endTurn(state);
       return [first, playAll()];
     };
-    expect(plays(2, 'snow')).toEqual([6, 6]);
-    expect(plays(3, 'snow')).toEqual([4, 4]);
-    expect(plays(3, 'clear')).toEqual([6, 6]);
-    const gained = (snow: number) => {
-      const state = fightAt({ snow });
-      const before = state.enemies[0]?.block ?? 0;
-      setWeather(state, 'snow', 'player');
-      setWeather(state, 'snow', 'player');
-      return (state.enemies[0]?.block ?? 0) - before;
-    };
-    expect([gained(5), gained(6)]).toEqual([0, 6]);
-  });
-
-  it('Heatwave: Burn hurts more, and the open makes you Weak', () => {
-    const after = (heatwave: number, exposed: boolean) => {
-      const state = fightAt({ heatwave });
-      state.enemies.forEach((e) => Object.assign(e, { defId: 'cinderImp', cauldron: [] }));
-      setWeather(state, 'heatwave', 'player');
-      Object.assign(state.player, { exposed, block: 500, statuses: { burn: 2 } });
-      const events = endTurn(state);
-      const burned = events.find((e) => e.type === 'damage' && e.source === 'burn' && e.target.side === 'player');
-      return [burned && 'amount' in burned ? burned.amount : 0, state.player.statuses.weak ?? 0];
-    };
-    expect(after(8, true)).toEqual([2, 0]);
-    expect(after(9, true)).toEqual([3, 0]);
-    expect(after(10, true)).toEqual([3, 1]);
-    expect(after(10, false)).toEqual([3, 0]);
+    expect([plays(2), plays(3)]).toEqual([[6, 6], [5, 5]]);
   });
 
   it('Snow: from Act 2, enemies keep their guard up', () => {
@@ -468,22 +457,9 @@ describe('weather levels', () => {
     expect([...state.hand, ...state.discardPile].some((c) => c.uid === 999)).toBe(false);
   });
 
-  it('Snow: one more Strike to start with, and a card fewer in the open', () => {
+  it('Snow: one more Strike to start with', () => {
     const strikes = (snow: number) => createRun(1, at({ snow })).deck.filter((c) => c.id === 'strike').length;
     expect(strikes(9)).toBe(strikes(8) + 1);
-    const drawn = (snow: number, weather: WeatherId, exposed: boolean) => {
-      const state = fightAt({ snow });
-      // An enemy that doesn't change the weather.
-      state.enemies.forEach((e) => Object.assign(e, { defId: 'cinderImp', cauldron: [] }));
-      setWeather(state, weather, 'player');
-      state.player.exposed = exposed;
-      endTurn(state);
-      return state.hand.length;
-    };
-    expect(drawn(10, 'snow', true)).toBe(HAND_SIZE - 1);
-    expect(drawn(10, 'snow', false)).toBe(HAND_SIZE);
-    expect(drawn(10, 'clear', true)).toBe(HAND_SIZE);
-    expect(drawn(9, 'snow', true)).toBe(HAND_SIZE);
   });
 
   it('leave fights at level 0 as they were', () => {
@@ -500,6 +476,11 @@ describe('weather levels', () => {
     expect(load(old, 6)?.version).toBe(SAVE_VERSION);
     expect(load(old, 6)?.run.levels).toEqual(NO_LEVELS);
     expect(load({ ...old, stormLevel: 3 }, 7)?.run.levels).toEqual(at({ storm: 3 }));
+    // Version 9 runs started every fight in one weather, chosen at a rest site.
+    const { weatherChoices: __, ...fixed } = createRun(4);
+    const run = load({ ...fixed, firstWeather: 'snow' }, 9)?.run;
+    expect(run?.weatherChoices).toHaveLength(2);
+    expect(run).not.toHaveProperty('firstWeather');
   });
 });
 

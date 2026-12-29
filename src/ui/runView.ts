@@ -9,8 +9,7 @@ import {
   buyRelic,
   buySky,
   canInfuse,
-  chooseFirstWeather,
-  firstWeather,
+  canTune,
   createRun,
   currentNode,
   enterNode,
@@ -22,6 +21,7 @@ import {
   runFloor,
   startFight,
   startNextAct,
+  tuneCard,
   takeBossRelic,
   type FightRewards,
   type RunScreen,
@@ -44,8 +44,8 @@ import {
 import type { Grimoire } from '../core/grimoire';
 import { recordRun, type Records } from '../core/records';
 import { makeRunSave, type RunSave } from '../core/save';
-import type { CombatState, ElementId } from '../core/types';
-import { WEATHER_IDS } from '../core/weather';
+import type { CombatState, ElementId, WeatherId } from '../core/types';
+import { WEATHER_ELEMENTS } from '../core/brewing';
 import { getCard } from '../data/cards';
 import { distilledRecipe } from '../data/distilled';
 import type { Levels } from '../data/levels';
@@ -144,6 +144,8 @@ export function showRun(root: HTMLElement, options: RunViewOptions): void {
     const body =
       screen.name === 'map'
         ? renderMap(run)
+        : screen.name === 'weather'
+        ? renderWeatherChoice(run)
         : screen.name === 'reward'
           ? renderReward(run, screen.rewards)
           : screen.name === 'bossRelic'
@@ -157,7 +159,7 @@ export function showRun(root: HTMLElement, options: RunViewOptions): void {
     // Picking a card from the deck, or shopping: the screen is exactly the phone's height, and the deck (or the
     // shop's stock) scrolls inside it when it doesn't fit.
     const fills =
-      (screen.name === 'rest' && screen.step === 'pickCard') ||
+      (screen.name === 'rest' && (screen.step === 'pickCard' || screen.step === 'pickTuned')) ||
       (screen.name === 'event' && screen.step === 'pickCard') ||
       screen.name === 'shop';
     root.innerHTML = `
@@ -184,8 +186,8 @@ export function showRun(root: HTMLElement, options: RunViewOptions): void {
     showCombat(root, { state, label, levels: run.levels, grimoire, onFinished: afterFight, onExit, onChange: persist });
   };
 
-  const startNodeFight = (node: MapNode) => {
-    const { state } = startFight(run);
+  const startNodeFight = (node: MapNode, weather: WeatherId) => {
+    const { state } = startFight(run, weather);
     const elite = node.type === 'elite' || node.type === 'event';
     const floor = runFloor(run, node);
     showFight(state, node.type === 'boss' ? t('fight.boss') : t(elite ? 'fight.eliteFloor' : 'fight.floor', { floor }));
@@ -208,10 +210,7 @@ export function showRun(root: HTMLElement, options: RunViewOptions): void {
     if (result.next === 'pickCard' || result.next === 'pickSky' || result.next === 'pickReward') {
       return go({ name: 'event', step: result.next }, result.message);
     }
-    const node = currentNode(run);
-    if (!node) return go({ name: 'map' });
-    root.onclick = null;
-    startNodeFight(node);
+    go({ name: 'weather' });
   };
 
   const afterFight = (combat: CombatState) => {
@@ -235,7 +234,7 @@ export function showRun(root: HTMLElement, options: RunViewOptions): void {
 
   const onClick = (event: MouseEvent) => {
     const el = (event.target as HTMLElement).closest<HTMLElement>(
-      '[data-action],[data-node],[data-relic],[data-potion-info],[data-reward],[data-boss-relic],[data-deck-index],[data-element],[data-buy-card],[data-buy-relic],[data-buy-potion],[data-buy-sky],[data-sky-index],[data-event-option],[data-event-card]',
+      '[data-action],[data-node],[data-relic],[data-potion-info],[data-reward],[data-boss-relic],[data-deck-index],[data-element],[data-buy-card],[data-buy-relic],[data-buy-potion],[data-buy-sky],[data-sky-index],[data-weather],[data-event-option],[data-event-card]',
     );
     if (!el) return;
     const d = el.dataset;
@@ -260,8 +259,16 @@ export function showRun(root: HTMLElement, options: RunViewOptions): void {
       if (node.type === 'rest') return go({ name: 'rest', step: 'choose' });
       if (node.type === 'shop') return go({ name: 'shop', removing: false });
       if (node.type === 'event') return go({ name: 'event', step: 'choose' });
+      return go({ name: 'weather' });
+    }
+
+    if (screen.name === 'weather') {
+      const weather = run.weatherChoices.find((id) => id === d.weather);
+      const node = currentNode(run);
+      if (!weather || !node) return;
+      playSfx('weather');
       root.onclick = null;
-      return startNodeFight(node);
+      return startNodeFight(node, weather);
     }
 
     if (screen.name === 'bossRelic') {
@@ -293,15 +300,7 @@ export function showRun(root: HTMLElement, options: RunViewOptions): void {
       }
       if (d.action) playSfx('tap');
       if (d.action === 'infuse') return go({ name: 'rest', step: 'pickCard' }, t('run.pickInfuse'));
-      if (d.action === 'chart') return go({ name: 'rest', step: 'pickSky' }, t('run.pickChart'));
-      if (d.skyIndex !== undefined && screen.step === 'pickSky') {
-        const weather = WEATHER_IDS[Number(d.skyIndex)];
-        const ok = weather !== undefined && weather !== firstWeather(run);
-        sound({ ok }, 'weather');
-        if (!ok) return go(screen, t('err.sameWeather'));
-        chooseFirstWeather(run, weather);
-        return go({ name: 'map' }, t('run.firstWeather', { name: weatherName(weather) }));
-      }
+      if (d.action === 'tune') return go({ name: 'rest', step: 'pickTuned' }, t('run.pickTune'));
       if (d.action === 'back') return go({ name: 'rest', step: 'choose' });
       if (d.deckIndex !== undefined && screen.step === 'pickCard') {
         const index = Number(d.deckIndex);
@@ -310,6 +309,15 @@ export function showRun(root: HTMLElement, options: RunViewOptions): void {
         sound({ ok }, 'tap');
         if (!ok) return go(screen, t('err.alreadyInfused'));
         return go({ name: 'rest', step: 'pickElement', deckIndex: index }, t('run.pickElement'));
+      }
+      if (d.deckIndex !== undefined && screen.step === 'pickTuned') {
+        const index = Number(d.deckIndex);
+        const card = run.deck[index];
+        const ok = !!card && canTune(card);
+        sound({ ok }, 'weather');
+        if (!ok) return go(screen, t('err.cannotTune'));
+        tuneCard(run, index);
+        return go({ name: 'map' }, t('run.tuned', { name: cardName(getCard(card.id)) }));
       }
       if (d.element && screen.step === 'pickElement' && screen.deckIndex !== undefined) {
         const card = run.deck[screen.deckIndex];
@@ -496,6 +504,7 @@ function renderMap(run: RunState): string {
       // How to move, until the first move of the run (whoever plays with levels has won before).
       !levels && run.act === 1 && run.nodeId === null ? ` · ${esc(t('map.hint'))}` : ''
     }</p>
+    <p class="muted small">${esc(t('map.weathers'))} ${run.weatherChoices.map((id) => `<span title="${esc(weatherName(id))}">${WEATHERS[id].icon}</span>`).join(' ')}</p>
     <section class="map" style="--rows: ${rows}">
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lines.join('')}</svg>
       ${buttons.join('')}
@@ -532,6 +541,29 @@ function renderDistilling(run: RunState, choices: readonly string[]): string {
   return `
     <p class="distill-title">${ICONS.cauldron} ${esc(t('reward.distill', { n: run.distills }))}</p>
     <section class="reward-cards distill-cards">${choices.map((id) => rewardCard(id, 'data-distill')).join('')}</section>
+  `;
+}
+
+/** Choosing the weather a fight starts in: what each does, what it drops, and how many of your cards like it. */
+function renderWeatherChoice(run: RunState): string {
+  const node = currentNode(run);
+  return `
+    <h2>${node ? nodeIcon(node.type === 'event' ? 'elite' : node.type, run.act) : ''} ${esc(t('weather.choose'))}</h2>
+    <p class="muted small">${esc(t('weather.chooseText'))}</p>
+    <section class="shop-relics">
+      ${run.weatherChoices
+        .map((id) => {
+          const element = WEATHER_ELEMENTS[id];
+          const suited = run.deck.filter((card) => !card.tuned && getCard(card.id).attuned?.weather === id).length;
+          return `<button class="shop-relic" data-weather="${id}">
+            <span class="relic-icon">${WEATHERS[id].icon}</span>
+            <span class="recipe-body"><strong>${esc(weatherName(id))}</strong> ${esc(weatherEffect(id))}
+              ${element ? `<br>${esc(t('weather.drops', { icon: ELEMENTS[element].icon }))}` : ''}
+              ${suited ? `<br>${ICONS.deck} ${esc(t('weather.suited', { n: suited }))}` : ''}</span>
+          </button>`;
+        })
+        .join('')}
+    </section>
   `;
 }
 
@@ -573,22 +605,7 @@ function renderBossRelic(rewards: FightRewards): string {
   `;
 }
 
-function renderRest(run: RunState, step: 'choose' | 'pickCard' | 'pickElement' | 'pickSky', deckIndex?: number): string {
-  if (step === 'pickSky') {
-    return `
-      <h2>${ICONS.sky} ${esc(t('rest.chart'))}</h2>
-      <p class="muted small">${esc(t('rest.chartText'))}</p>
-      <section class="shop-relics">
-        ${WEATHER_IDS.map(
-          (id, i) => `<button class="shop-relic ${id === firstWeather(run) ? 'sold' : ''}" data-sky-index="${i}">
-            <span class="relic-icon">${WEATHERS[id].icon}</span>
-            <span class="recipe-body"><strong>${esc(weatherName(id))}</strong> ${esc(id === firstWeather(run) ? t('rest.weatherNow') : weatherEffect(id))}</span>
-          </button>`,
-        ).join('')}
-      </section>
-      ${backButton()}
-    `;
-  }
+function renderRest(run: RunState, step: 'choose' | 'pickCard' | 'pickElement' | 'pickTuned', deckIndex?: number): string {
   if (step === 'pickCard') {
     return `
       <h2>${NODE_ICONS.rest} ${esc(t('rest.infuseTitle'))}</h2>
@@ -596,6 +613,17 @@ function renderRest(run: RunState, step: 'choose' | 'pickCard' | 'pickElement' |
       ${deckGrid(run, (i) => {
         const card = run.deck[i];
         return card && canInfuse(card) ? '' : 'unplayable';
+      })}
+      ${backButton()}
+    `;
+  }
+  if (step === 'pickTuned') {
+    return `
+      <h2>${ICONS.tuned} ${esc(t('rest.tuneTitle'))}</h2>
+      <p class="muted small">${esc(t('rest.tuneText'))}</p>
+      ${deckGrid(run, (i) => {
+        const card = run.deck[i];
+        return card && canTune(card) ? '' : 'unplayable';
       })}
       ${backButton()}
     `;
@@ -621,9 +649,10 @@ function renderRest(run: RunState, step: 'choose' | 'pickCard' | 'pickElement' |
     <span class="title-buttons">
       <button class="primary-button" data-action="rest" ${heal > 0 ? '' : 'disabled'}>${esc(t('rest.heal', { n: heal }))}</button>
       <button class="secondary-button" data-action="infuse">${esc(t('rest.infuse'))}</button>
-      <button class="secondary-button" data-action="chart">
-        ${ICONS.sky} ${esc(t('rest.chart'))}
-      </button>
+      <button class="secondary-button" data-action="tune" ${run.deck.some(canTune) ? '' : 'disabled'}>${ICONS.tuned} ${esc(t('rest.tune'))}</button>
+    </span>
+    <p class="muted small">${esc(t(run.deck.some(canTune) ? 'rest.tuneText' : 'rest.tuneNone'))}</p>
+    <span>
     </span>
   `;
 }
@@ -763,6 +792,7 @@ function deckGrid(run: RunState, extraClass: (index: number) => string): string 
             attrs: `data-deck-index="${i}"`,
             className: extraClass(i),
             infusion: card.infusion,
+            tuned: card.tuned,
           }),
         )
         .join('')}
@@ -781,7 +811,7 @@ function renderDeck(run: RunState): string {
         <span class="deck-scroll">
           <span class="card-grid">
             ${run.deck
-              .map((card) => cardFace(getCard(card.id), 'clear', { attrs: 'data-action="none"', infusion: card.infusion }))
+              .map((card) => cardFace(getCard(card.id), 'clear', { attrs: 'data-action="none"', infusion: card.infusion, tuned: card.tuned }))
               .join('')}
           </span>
         </span>
@@ -808,7 +838,6 @@ function skyList(sky: readonly string[], attrs: (index: number) => string): stri
 }
 
 function renderSky(run: RunState): string {
-  const first = firstWeather(run);
   return `
     <span class="overlay" data-action="close">
       <span class="recipe-panel" role="dialog" aria-label="${esc(t('run.sky'))}" data-action="none">
@@ -817,7 +846,6 @@ function renderSky(run: RunState): string {
           <button class="text-button" data-action="close">${esc(t('common.close'))}</button>
         </span>
         <span class="recipe-rules">${esc(t('sky.rules'))}</span>
-        <span class="recipe-rules">${esc(first ? t('sky.first', { name: weatherName(first) }) : t('sky.firstDrawn'))} ${first ? WEATHERS[first].icon : ''}</span>
         <span class="deck-scroll">${skyList(run.sky, () => 'data-action="none"')}</span>
       </span>
     </span>

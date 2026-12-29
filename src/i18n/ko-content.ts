@@ -264,7 +264,7 @@ export const KO_CONTENT: ContentTable = {
     umbrella: { name: '우산', text: '엄폐 중이면 턴을 시작할 때 방어도를 4 얻습니다.' },
     windChime: { name: '풍경', text: '날씨가 바뀔 때마다 카드를 1장 뽑습니다.' },
     dewcatcher: { name: '이슬받이', text: '날씨가 가마솥에 원소를 떨어뜨릴 때마다 방어도를 2 얻습니다.' },
-    cloudSeed: { name: '구름 씨앗', text: '전투가 맑음 대신 하늘 덱에서 뽑은 날씨로 시작합니다.' },
+    cloudSeed: { name: '구름 씨앗', text: '전투 전에 날씨 2개 대신 3개 중에서 고릅니다.' },
     emberCharm: { name: '불씨 부적', text: '화상을 부여할 때마다 1 더 부여합니다.' },
     frostCharm: { name: '서리 부적', text: '약화를 부여할 때마다 1 더 부여합니다.' },
     kiln: { name: '가마', text: '폭염이면 매 턴 에너지를 1 더 얻습니다.' },
@@ -284,7 +284,7 @@ export const KO_CONTENT: ContentTable = {
       name: '바닥없는 플라스크',
       text: '포션을 2개 더 가질 수 있습니다. 전투를 시작할 때 무작위 포션을 하나 얻습니다.',
     },
-    thunderDrum: { name: '천둥 북', text: '전투가 폭풍 속에서 시작됩니다. 폭풍일 때 매 턴 에너지를 1 더 얻고, 번개가 적에게만 떨어집니다.' },
+    thunderDrum: { name: '천둥 북', text: '전투 전에 고르는 날씨에 항상 폭풍이 있습니다. 폭풍일 때 매 턴 에너지를 1 더 얻고, 번개가 적에게만 떨어집니다.' },
   },
 
   acts: {

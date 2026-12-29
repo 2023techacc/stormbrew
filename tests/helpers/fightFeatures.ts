@@ -1,4 +1,4 @@
-import { firstWeather, type RunState } from '../../src/core/run';
+import type { RunState } from '../../src/core/run';
 import type { CardDef, DeckCard, Effect, ElementId, WeatherId } from '../../src/core/types';
 import { ACTS } from '../../src/data/acts';
 import { CARDS, getCard } from '../../src/data/cards';
@@ -92,7 +92,6 @@ export const FEATURE_NAMES: readonly string[] = [
   ...WEATHERS.map((id) => `sky:${id}`),
   'skyTurns',
   ...WEATHERS.map((id) => `first:${id}`),
-  'first:sky',
   'firstSuits',
   'potions',
   'hp',
@@ -109,10 +108,10 @@ const at = (name: string): number => {
 const TRAITS_AT = at(`trait:${TRAITS[0]}`);
 export const HP_AT = at('hp');
 
-export type RunLike = Pick<RunState, 'deck' | 'relics' | 'potions' | 'sky' | 'firstWeather' | 'hp' | 'maxHp' | 'levels'>;
+export type RunLike = Pick<RunState, 'deck' | 'relics' | 'potions' | 'sky' | 'hp' | 'maxHp' | 'levels'>;
 
-/** A run's features without the enemies: add those with `withEnemies`. */
-export function runFeatures(run: RunLike): Float64Array {
+/** A run's features without the enemies, for a fight that starts in this weather: add the enemies with `withEnemies`. */
+export function runFeatures(run: RunLike, first: WeatherId): Float64Array {
   const x = new Float64Array(FEATURE_NAMES.length);
   const add = (i: number, amount: number) => {
     x[i] = (x[i] ?? 0) + amount;
@@ -126,10 +125,9 @@ export function runFeatures(run: RunLike): Float64Array {
     if (card.infusion) add(at(`infused:${card.infusion}`), share);
   }
   for (const id of run.relics) add(at(`relic:${id}`), 1);
-  const first = firstWeather(run);
-  add(at(`first:${first ?? 'sky'}`), 1);
+  add(at(`first:${first}`), 1);
   // How much of the deck does more in the weather fights start in.
-  if (first) add(at('firstSuits'), run.deck.filter((card) => suitedTo(card.id) === first).length * share);
+  add(at('firstSuits'), run.deck.filter((card) => suitedTo(card.id) === first).length * share);
   for (const id of run.sky) {
     const card = getSkyCard(id);
     add(at(`sky:${card.weather}`), (card.turns / 3) * (5 / run.sky.length));

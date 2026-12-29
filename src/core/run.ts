@@ -7,7 +7,8 @@ import { BOSS_RELIC_POOL, RELIC_POOL, STARTING_RELICS, getRelic } from '../data/
 import { SKY_POOL, STARTING_SKY, getSkyCard } from '../data/sky';
 import { COMBAT_RULES, NO_LEVELS, levelRule, validLevels, type Levels } from '../data/levels';
 import { t } from '../i18n';
-import { BASE_ELEMENTS, createCombat, firstWeatherOf, potionCapacity } from './combat';
+import { WEATHER_IDS } from './weather';
+import { BASE_ELEMENTS, createCombat, potionCapacity } from './combat';
 import { MAP_FLOORS, generateMap, reachableNodes, type MapNode, type MapState } from './map';
 import { Rng } from './rng';
 import type { CombatEvent, CombatState, DeckCard, ElementId, RecipeDef, WeatherId } from './types';
@@ -109,6 +110,9 @@ export interface ShopState {
   removalUsed: boolean;
 }
 
+/** How many weathers there are to choose from for a fight's first one. */
+const WEATHER_CHOICES = 2;
+
 /**
  * A run through three acts: in each, pick a path up the map to the boss. HP,
  * gold, the deck and relics carry over. Plain data so it can be saved as JSON.
@@ -128,8 +132,10 @@ export interface RunState {
   potions: string[];
   /** The sky deck: weather cards the forecast is drawn from in every fight. */
   sky: string[];
-  /** The weather fights start in, once chosen at a rest site (otherwise Clear, or what a relic says). */
-  firstWeather?: WeatherId;
+  /** The weathers to choose from for the next fight's first one (see rollWeathers). */
+  weatherChoices: WeatherId[];
+  /** The weather the last fight started in: the next choices leave it out. */
+  lastWeather?: WeatherId;
   map: MapState;
   /** The node the player is on, or null before the first move. */
   nodeId: string | null;
@@ -168,11 +174,13 @@ export interface FightRewards {
  */
 export type RunScreen =
   | { name: 'map' }
+  /** Choosing the weather the fight at this spot starts in. */
+  | { name: 'weather' }
   | { name: 'combat'; label: string }
   | { name: 'reward'; rewards: FightRewards }
   /** Choosing a boss relic, before the rest of an act boss's rewards. */
   | { name: 'bossRelic'; rewards: FightRewards }
-  | { name: 'rest'; step: 'choose' | 'pickCard' | 'pickElement' | 'pickSky'; deckIndex?: number }
+  | { name: 'rest'; step: 'choose' | 'pickCard' | 'pickElement' | 'pickTuned'; deckIndex?: number }
   | { name: 'shop'; removing: boolean }
   | { name: 'event'; step: 'choose' | 'pickCard' | 'pickSky' | 'pickReward' }
   | { name: 'over' };
@@ -182,7 +190,7 @@ export function createRun(seed: number, levels: Readonly<Levels> = NO_LEVELS): R
   const maxHp = PLAYER_MAX_HP - (levelRule(levels, 'maxHp') ?? 0);
   const rng = new Rng(seed);
   const map = generateMap(rng);
-  return {
+  const run: RunState = {
     rngState: rng.getState(),
     levels: { ...levels },
     act: 1,
@@ -193,6 +201,7 @@ export function createRun(seed: number, levels: Readonly<Levels> = NO_LEVELS): R
     relics: [...STARTING_RELICS],
     potions: [],
     sky: [...STARTING_SKY],
+    weatherChoices: [],
     map,
     nodeId: null,
     visited: [],
@@ -201,6 +210,21 @@ export function createRun(seed: number, levels: Readonly<Levels> = NO_LEVELS): R
     distills: DISTILLS_PER_ACT,
     seenEvents: [],
   };
+  rollWeathers(run);
+  return run;
+}
+
+/**
+ * Draws the weathers the next fight can start in: two different ones, neither the last fight's. The
+ * Cloud Seed offers one more, and the Thunder Drum always has a Storm among them.
+ */
+export function rollWeathers(run: RunState): void {
+  const count = run.relics.includes('cloudSeed') ? WEATHER_CHOICES + 1 : WEATHER_CHOICES;
+  const pool = withRng(run, (rng) => rng.shuffle(WEATHER_IDS.filter((id) => id !== run.lastWeather)));
+  if (run.relics.includes('thunderDrum')) pool.sort((a, b) => Number(b === 'storm') - Number(a === 'storm'));
+  if (run.relics.includes('thunderDrum') && !pool.includes('storm')) pool.unshift('storm');
+  const chosen = pool.slice(0, count);
+  run.weatherChoices = WEATHER_IDS.filter((id) => chosen.includes(id));
 }
 
 export function currentNode(run: RunState): MapNode | undefined {
@@ -247,11 +271,13 @@ function isEliteFight(run: RunState, node: MapNode | undefined): boolean {
   return node?.type === 'elite' || (node?.type === 'event' && run.event?.fight === true);
 }
 
-/** Starts the fight at the current node (fight, elite, boss, or an event's fight). */
-export function startFight(run: RunState): { state: CombatState; events: CombatEvent[] } {
+/** Starts the fight at the current node (fight, elite, boss, or an event's fight) in one of the weathers on offer. */
+export function startFight(run: RunState, weather: WeatherId | undefined = run.weatherChoices[0]): { state: CombatState; events: CombatEvent[] } {
   const node = currentNode(run);
   const fightNode = node?.type === 'fight' || node?.type === 'elite' || node?.type === 'boss';
   if (!node || (!fightNode && !isEliteFight(run, node))) throw new Error('Not at a fight');
+  if (!weather || !run.weatherChoices.includes(weather)) throw new Error(`${weather} is not on offer`);
+  run.lastWeather = weather;
   const encounters = getAct(run.act).encounters;
   const tier =
     node.type === 'boss'
@@ -266,15 +292,16 @@ export function startFight(run: RunState): { state: CombatState; events: CombatE
     seed,
     deck: run.deck,
     enemies,
-    startWeather: run.firstWeather,
+    startWeather: weather,
     enemyHpBonus: levelRule(run.levels, node.type === 'boss' ? 'bossHp' : isEliteFight(run, node) ? 'eliteHp' : 'enemyHp'),
     enemyDamageBonus: run.act >= 2 ? levelRule(run.levels, 'enemyDamage') : undefined,
     rules: {
       ...Object.fromEntries(COMBAT_RULES.map((id) => [id, levelRule(run.levels, id)])),
       chip: node.type === 'boss' || isEliteFight(run, node) ? levelRule(run.levels, 'chip') : undefined,
+      woundBurn: node.type === 'boss' || isEliteFight(run, node) ? levelRule(run.levels, 'woundBurn') : undefined,
       enemyGuard: run.act >= 2 ? levelRule(run.levels, 'enemyGuard') : undefined,
       brewDamage: run.act >= 2 ? levelRule(run.levels, 'brewDamage') : undefined,
-      heatBrew: run.act >= 2 ? levelRule(run.levels, 'heatBrew') : undefined,
+      brewBurn: run.act >= 2 ? levelRule(run.levels, 'brewBurn') : undefined,
     },
     playerHp: run.hp,
     playerMaxHp: run.maxHp,
@@ -311,6 +338,7 @@ export function finishFight(
     run.status = 'won';
     return none;
   }
+  rollWeathers(run);
 
   const elite = isEliteFight(run, node);
   delete run.event;
@@ -475,6 +503,18 @@ export function infuseCard(
   card.infusion = element;
 }
 
+/** Whether a rest site can tune this card: it needs an Attuned bonus. */
+export function canTune(card: DeckCard): boolean {
+  return getCard(card.id).attuned !== undefined && !card.tuned;
+}
+
+/** Tuning a card makes its Attuned bonus work in every weather. */
+export function tuneCard(run: RunState, deckIndex: number): void {
+  const card = run.deck[deckIndex];
+  if (!card || !canTune(card)) throw new Error('That card cannot be tuned');
+  card.tuned = true;
+}
+
 // ---------- Shops ----------
 
 function createShop(run: RunState): ShopState {
@@ -563,16 +603,6 @@ export function skyRemovalBlocked(run: RunState, index: number): string | null {
   return null;
 }
 
-/** Rest site option: from now on, fights start in this weather (until another is chosen). */
-export function chooseFirstWeather(run: RunState, weather: WeatherId): void {
-  run.firstWeather = weather;
-}
-
-/** The weather the next fight starts in, or null if it is drawn from the sky (Cloud Seed). */
-export function firstWeather(run: Pick<RunState, 'firstWeather' | 'relics'>): WeatherId | null {
-  return firstWeatherOf(run.firstWeather, run.relics);
-}
-
 /** Removes a card from the deck, once per shop visit. */
 export function removeCard(run: RunState, deckIndex: number): ShopResult {
   if (!run.shop || run.shop.removalUsed) return { ok: false, reason: t('err.removalUsed') };
@@ -606,8 +636,7 @@ export function heal(run: RunState, amount: number): number {
  */
 export function gainRelic(run: RunState, id: string): void {
   run.relics.push(getRelic(id).id);
-  // Its Storm replaces a weather chosen earlier.
-  if (id === 'thunderDrum') delete run.firstWeather;
+  if (id === 'thunderDrum' || id === 'cloudSeed') rollWeathers(run);
   if (id === 'heartyStew') {
     run.maxHp += HEARTY_STEW_MAX_HP;
     run.hp += HEARTY_STEW_MAX_HP;

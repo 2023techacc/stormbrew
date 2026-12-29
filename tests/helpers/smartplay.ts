@@ -33,6 +33,7 @@ import {
   takeBossRelic,
   type RunState,
 } from '../../src/core/run';
+import type { WeatherId } from '../../src/core/types';
 import type { CardDef, CombatEvent, CombatState, Effect, LastingId } from '../../src/core/types';
 import { blockPersists } from '../../src/core/weather';
 import { getCard } from '../../src/data/cards';
@@ -194,7 +195,7 @@ export function candidates(s: CombatState): Action[] {
   const actions: Action[] = [];
   const seen = new Set<string>();
   for (const card of s.hand) {
-    const key = `${card.defId}/${card.infusion ?? ''}`;
+    const key = `${card.defId}/${card.infusion ?? ''}/${card.tuned ?? ''}`;
     if (seen.has(key) || cannotPlayReason(s, card) !== null) continue;
     seen.add(key);
     for (const target of cardNeedsTarget(s, card) ? living : [undefined]) actions.push({ kind: 'card', uid: card.uid, target });
@@ -448,6 +449,14 @@ function pickBossRelic(ids: readonly string[], rng: Rng): string | undefined {
   return best;
 }
 
+/** How good each weather is for any deck, against one card made for it (PLAN §12.31). */
+const START_VALUE: Record<WeatherId, number> = { clear: 0, rain: 2, storm: 1, heatwave: 0.5, snow: 3 };
+
+function pickWeather(run: RunState): WeatherId | undefined {
+  const value = (weather: WeatherId) => START_VALUE[weather] + run.deck.filter((card) => getCard(card.id).attuned?.weather === weather).length;
+  return [...run.weatherChoices].sort((a, b) => value(b) - value(a))[0];
+}
+
 /** Everything a player decides outside fights. */
 export interface RunPolicy {
   pickNode: (run: RunState, rng: Rng) => string | undefined;
@@ -457,6 +466,8 @@ export interface RunPolicy {
   /** The card to take; `distilled` are the ones that cost a distill (none when there are none left). */
   pickReward: (run: RunState, choices: readonly string[], rng: Rng, distilled?: readonly string[]) => string | undefined;
   pickBossRelic: (run: RunState, ids: readonly string[], rng: Rng) => string | undefined;
+  /** Which of the run's weather choices the fight at hand starts in. */
+  pickWeather: (run: RunState, tier: 'fight' | 'elite' | 'boss') => WeatherId | undefined;
 }
 
 /** How much better than the best card a brew has to be to use a distill on it now, unless more would be wasted. */
@@ -475,6 +486,7 @@ export const HEURISTIC_POLICY: RunPolicy = {
     return gain > (run.distills >= MAX_DISTILLS ? 0 : SAVED_DISTILL) ? brew : card;
   },
   pickBossRelic: (_, ids, rng) => pickBossRelic(ids, rng),
+  pickWeather: (run) => pickWeather(run),
 };
 
 /** Plays a whole run, with the heuristic player unless told otherwise. */
@@ -513,7 +525,7 @@ export function smartRun(
     else if (node.type === 'event' && !playEvent(run, grimoire, policy.events(run, rng))) continue;
     else {
       if (node.type === 'boss') stats.hpAtBoss.push(run.hp);
-      const { state } = startFight(run);
+      const { state } = startFight(run, policy.pickWeather(run, node.type === 'boss' ? 'boss' : node.type === 'fight' ? 'fight' : 'elite'));
       stats.fights.push(smartFight(state, playTurn));
       const rewards = finishFight(run, state);
       const relic = rewards.bossRelics ? policy.pickBossRelic(run, rewards.bossRelics, rng) : undefined;

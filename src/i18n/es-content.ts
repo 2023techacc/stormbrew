@@ -266,7 +266,7 @@ export const ES_CONTENT: ContentTable = {
     umbrella: { name: 'Paraguas', text: 'A cubierto, obtienes 4 de Bloqueo al empezar tu turno.' },
     windChime: { name: 'Carillón de viento', text: 'Cuando cambia el clima, robas 1 carta.' },
     dewcatcher: { name: 'Atrapa-rocío', text: 'Cuando el clima echa un elemento a tu caldero, obtienes 2 de Bloqueo.' },
-    cloudSeed: { name: 'Semilla de nube', text: 'Cada combate empieza con un clima de tu cielo.' },
+    cloudSeed: { name: 'Semilla de nube', text: 'Antes de cada combate eliges entre 3 climas en vez de 2.' },
     emberCharm: { name: 'Amuleto de brasas', text: 'Cuando aplicas Quemadura, aplicas 1 más.' },
     frostCharm: { name: 'Amuleto de escarcha', text: 'Cuando aplicas Débil, aplicas 1 más.' },
     kiln: { name: 'Horno', text: 'Con Ola de calor, ganas 1 de energía extra cada turno.' },
@@ -286,7 +286,7 @@ export const ES_CONTENT: ContentTable = {
       name: 'Frasco sin fondo',
       text: 'Llevas 2 pociones más. Empiezas cada combate con una poción al azar.',
     },
-    thunderDrum: { name: 'Tambor del trueno', text: 'Los combates empiezan con Tormenta. En Tormenta ganas 1 de energía extra cada turno y los rayos solo alcanzan a los enemigos.' },
+    thunderDrum: { name: 'Tambor del trueno', text: 'Antes de cada combate siempre puedes elegir Tormenta. En Tormenta ganas 1 de energía extra cada turno y los rayos solo alcanzan a los enemigos.' },
   },
 
   acts: {

@@ -98,10 +98,11 @@ export interface RecipeDef {
   cardText?: string;
 }
 
-/** A card in the run's deck. An infused card also adds its element when played. */
+/** A card in the run's deck. An infused card also adds its element when played; a tuned one is Attuned in every weather. */
 export interface DeckCard {
   id: string;
   infusion?: ElementId;
+  tuned?: true;
 }
 
 /** A specific copy of a card in a fight. `uid` tells duplicate copies apart. */
@@ -109,6 +110,7 @@ export interface CardInstance {
   uid: number;
   defId: string;
   infusion?: ElementId;
+  tuned?: true;
 }
 
 export interface EnemyMove {
@@ -209,33 +211,37 @@ export type CombatRules = Partial<
   Record<
     | 'healCap'
     | 'chip'
-    | 'rainSpill'
-    | 'rainDouse'
-    | 'rainHeal'
-    | 'rainWash'
+    | 'skySpill'
+    | 'burnFades'
+    | 'enemyHeal'
+    | 'washTurn'
     | 'brewDamage'
     | 'lateCatch'
-    | 'heatBurn'
-    | 'heatBlock'
+    | 'burnTurn'
+    | 'firstBlock'
     | 'startBurn'
     | 'firstEnergy'
-    | 'heatEnemies'
-    | 'burnStays'
-    | 'heatBrew'
-    | 'burnDamage'
-    | 'heatWeak'
+    | 'shuffleHp'
+    | 'woundBurn'
+    | 'brewBurn'
+    | 'tiredTurn'
+    | 'weakTurn'
     | 'startBlock'
-    | 'snowPlays'
+    | 'maxPlays'
     | 'firstDraw'
-    | 'snowfall'
+    | 'guardWave'
     | 'slush'
     | 'enemyGuard'
-    | 'snowDraw',
+    | 'drawTurn',
     number | undefined
   >
 >;
 
 export interface CombatState {
+  /** Brews made this turn, for a level rule. */
+  brews?: number;
+  /** Whether a card, brew or potion gave you Block this turn, for a level rule. */
+  blocked?: boolean;
   /** Missing in fights saved before weather levels. */
   rules?: CombatRules;
   player: PlayerState;
@@ -279,7 +285,6 @@ export type CombatEvent =
   /** An element went into the cauldron (from a card, or caught from the weather). */
   | { type: 'element'; element: ElementId; fromWeather?: boolean }
   /** Rain put out an enemy's Burn (a weather level rule). */
-  | { type: 'doused'; index: number }
   /** An element washed out of the cauldron at the end of the turn (a weather level rule). */
   | { type: 'washAway'; element: ElementId }
   /** A weather element was lost because the cauldron was full. */

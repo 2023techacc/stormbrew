@@ -262,7 +262,7 @@ export const ZH_CONTENT: ContentTable = {
     umbrella: { name: '雨伞', text: '隐蔽时，回合开始时获得4点格挡。' },
     windChime: { name: '风铃', text: '每当天气改变，抽1张牌。' },
     dewcatcher: { name: '集露网', text: '每当天气把元素落入你的坩埚，获得2点格挡。' },
-    cloudSeed: { name: '云种', text: '战斗开始时的天气从你的天气牌组中抽取，而不是晴天。' },
+    cloudSeed: { name: '云种', text: '战斗前从3种天气中选择，而不是2种。' },
     emberCharm: { name: '余烬护符', text: '每当你给予灼烧，额外给予1层。' },
     frostCharm: { name: '冰霜护符', text: '每当你给予虚弱，额外给予1层。' },
     kiln: { name: '窑炉', text: '热浪时，每回合额外获得1点能量。' },
@@ -279,7 +279,7 @@ export const ZH_CONTENT: ContentTable = {
     philosophersStone: { name: '贤者之石', text: '每回合额外获得1点能量。每回合少抽1张牌。' },
     grandGrimoire: { name: '大魔导书', text: '每次调制时，抽1张牌并获得1点格挡。' },
     bottomlessFlask: { name: '无底烧瓶', text: '可以多带2瓶药水。每场战斗开始时获得一瓶随机药水。' },
-    thunderDrum: { name: '雷鼓', text: '战斗在风暴中开始。风暴时，每回合额外获得1点能量，闪电只会击中敌人。' },
+    thunderDrum: { name: '雷鼓', text: '战斗前可选的天气中总有风暴。风暴时，每回合额外获得1点能量，闪电只会击中敌人。' },
   },
 
   acts: {

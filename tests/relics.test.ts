@@ -182,15 +182,6 @@ describe('relics', () => {
     expect(s.cauldron).toEqual(['water']);
     expect(s.player.block).toBe(DEWCATCHER_BLOCK);
   });
-
-  it('Cloud Seed starts fights in a weather from your sky', () => {
-    expect(newCombat(['cloudSeed'], { sky: ['rain'] }).weather.current).toBe('rain');
-    // With a mixed sky, it never starts Clear skies when another weather is there.
-    for (let seed = 0; seed < 10; seed++) {
-      expect(newCombat(['cloudSeed'], { seed }).weather.current).not.toBe('clear');
-    }
-    expect(newCombat([]).weather.current).toBe('clear');
-  });
 });
 
 describe('infused cards', () => {

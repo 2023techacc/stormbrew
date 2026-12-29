@@ -1289,6 +1289,21 @@ button {
   box-shadow: 0 0 0 2px rgb(255 255 255 / 0.35) inset;
 }
 
+/* A tuned card: its weather bonus works in every weather. */
+.card-tuned {
+  position: absolute;
+  bottom: -8px;
+  left: -8px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 2px solid #e8c35a;
+  border-radius: 50%;
+  background: #1b2233;
+  font-size: 0.7rem;
+}
+
 .card-infusion {
   position: absolute;
   bottom: -8px;
@@ -1434,6 +1449,13 @@ button {
 
 .event-option:disabled {
   opacity: 0.5;
+}
+
+/* The two or three weathers to start a fight in: a big choice, so big buttons. */
+.shop-relic[data-weather] {
+  min-height: 72px;
+  padding: 10px 12px;
+  font-size: 0.85rem;
 }
 
 .relic-icon {

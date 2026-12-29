@@ -1,3 +1,4 @@
+import type { WeatherId } from '../../src/core/types';
 import { FEATURE_NAMES, HP_AT, enemiesFeature, runFeatures, type RunLike } from './fightFeatures';
 
 /** A trained model as tests/training/trainFights.py writes it: a small neural network. */
@@ -45,9 +46,9 @@ export class FightModel {
     this.later = [rows(data.w2, data.b2), rows(data.w3, data.b3)];
   }
 
-  /** What each of these encounters would cost this run, starting them with each of these HP. */
-  guess(run: RunLike, encounters: readonly (readonly string[])[], hps: readonly number[] = [run.hp]): FightGuess[][] {
-    const x = runFeatures(run);
+  /** What each of these encounters would cost this run in this weather, starting them with each of these HP. */
+  guess(run: RunLike, weather: WeatherId, encounters: readonly (readonly string[])[], hps: readonly number[] = [run.hp]): FightGuess[][] {
+    const x = runFeatures(run, weather);
     x[HP_AT] = 0;
     // The run's part of the first layer is the same for every encounter and HP.
     const base = Float64Array.from(this.data.b1);

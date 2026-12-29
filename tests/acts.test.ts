@@ -198,9 +198,8 @@ describe('boss relics in fights', () => {
     expect(s.potions).toHaveLength(1);
   });
 
-  it('the Thunder Drum: fights start in a Storm that gives energy and spares you', () => {
-    const s = newCombat({ relics: ['thunderDrum'], enemies: ['trainingDummy'] });
-    expect(s.weather.current).toBe('storm');
+  it('the Thunder Drum: a Storm gives energy and spares you', () => {
+    const s = newCombat({ relics: ['thunderDrum'], enemies: ['trainingDummy'], startWeather: 'storm' });
     expect(s.player.energy).toBe(PLAYER_MAX_ENERGY + 1);
     const events = endTurn(s);
     const bolts = events.filter((e) => e.type === 'damage' && e.source === 'lightning');
