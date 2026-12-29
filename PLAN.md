@@ -1926,3 +1926,23 @@ First weather at the end of 200 runs with all at 8, before and now: Clear (not c
 and 10%, Storm 2 and 0%, Heatwave never. Decks that start in Snow have 0.84 cards for it (0.33 before), nearly all Frostbite; decks that start in
 Rain 0.67 (1.14 before, but only 14 and 20 runs). They won 98% (Snow) and 90% (Rain) against 62% for Clear, which isn't a fair comparison: runs that end early never
 got to choose.
+
+### 12.31 The five first weathers compared
+
+The same runs played with each weather as the first one from the first fight on (never changed at a rest site; the Thunder Drum still
+replaces it). Won, %:
+
+| Player and levels | Clear | Rain | Storm | Heatwave | Snow |
+|---|---|---|---|---|---|
+| Planned, all at 8 (400 runs, ±5) | 71 | 87 | 70 | 29 | 90 |
+| Heuristic, no levels (800, ±3) | 77 | 91 | 84.5 | 81 | 96 |
+| Heuristic, Storm 10 (800, ±3.5) | 28.5 | 52 | 32 | 27 | 64 |
+| Heuristic, Rain 10 | 33 | 57 | 41 | 33 | 76 |
+| Heuristic, Heatwave 10 | 22 | 51 | 29 | 1 | 61 |
+| Heuristic, Snow 10 | 23 | 52 | 34 | 29 | 37 |
+
+- Snow and Rain are far better to start in than the others, for both players. Rain stays ahead even with Rain at 10.
+- Heatwave is about as good as Clear, until the Heatwave ladder's rules, most of which only count in a Heatwave, make it a trap. Snow's
+  ladder takes back about half of Snow's lead; Rain's and Storm's don't touch their own weather's.
+- Storm is a little better than Clear, or no different.
+- The planned player wins 97 to 100% with only Storm at 10 whatever the weather, so that says nothing about the weathers.
