@@ -87,12 +87,12 @@ describe('the fight model', () => {
   });
 
   it('makes choices that win more, even without the expert in fights', () => {
-    // Without levels both win nearly every run; with these, the fights won before losing tell them apart.
+    // Without levels both win nearly every run. The heuristic one is quick, so its win rate (about 1 in 10) comes from many runs.
     const levels = { storm: 5, rain: 5, heatwave: 5, snow: 5 };
-    const fightsWon = (planned: boolean) => {
+    const winRate = (runs: number, planned: boolean) => {
       const policy = planned ? trainedPolicy() : undefined;
-      return Array.from({ length: 10 }, (_, i) => smartRun(300 + i, levels, smartTurn, policy).run.fightsWon).reduce((a, b) => a + b, 0);
+      return Array.from({ length: runs }, (_, i) => smartRun(300 + i, levels, smartTurn, policy).stats.won).filter(Boolean).length / runs;
     };
-    expect(fightsWon(true)).toBeGreaterThan(fightsWon(false));
-  }, 120_000);
+    expect(winRate(12, true)).toBeGreaterThan(winRate(200, false));
+  }, 240_000);
 });
