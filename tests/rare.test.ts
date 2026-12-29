@@ -5,10 +5,10 @@ import {
   MAX_POTIONS,
   NOON_SUN_DAMAGE,
   OPEN_SKY_BLOCK,
-  HEARTH_BLOCK,
+  HEARTH_DAMAGE,
   RISING_TIDE_DAMAGE,
   STEADY_HANDS_BLOCK,
-  THUNDERHEAD_BLOCK,
+  THUNDERHEAD_DAMAGE,
   createCombat,
   endTurn,
   playCard,
@@ -286,30 +286,33 @@ describe('cards for Rain, Clear skies, potions and catching the sky', () => {
     expect(lost(s)).toEqual([RISING_TIDE_DAMAGE * 3, RISING_TIDE_DAMAGE * 3]);
   });
 
-  it('Hearth gives Block for each Fire, added or caught', () => {
-    const s = newCombat(['hearth', 'twinEmbers', 'gatherStone', ...filler()], two);
+  it('Hearth makes attack cards hit burning enemies harder, in any weather', () => {
+    const s = newCombat(['hearth', 'hearth', 'strike', 'strike', 'strike'], two);
     play(s, 'hearth');
-    s.cauldron = [];
-    play(s, 'twinEmbers');
-    play(s, 'gatherStone'); // Earth: only the card's own 4 Block
-    expect(s.player.block).toBe(HEARTH_BLOCK * 2 + 4);
-    s.cauldron = [];
-    s.weather.current = 'heatwave';
-    nextTurn(s);
-    expect(s.player.block).toBe(HEARTH_BLOCK);
+    play(s, 'strike', 0);
+    const plain = lost(s)[0] ?? 0;
+    enemy(s, 0).statuses.burn = 1;
+    play(s, 'strike', 0);
+    expect(lost(s)[0]).toBe(plain * 2 + HEARTH_DAMAGE);
+    play(s, 'hearth'); // two of them stack
+    play(s, 'strike', 0);
+    expect(lost(s)[0]).toBe(plain * 3 + HEARTH_DAMAGE * 3);
   });
 
-  it('Thunderhead gives Block for each attack in a Storm, also one that brings it', () => {
-    const s = newCombat(['thunderhead', 'thunderhead', 'strike', 'callLightning', 'summonRain'], two);
+  it('Thunderhead strikes every enemy for each energy left when a turn ends in a Storm', () => {
+    const s = newCombat(['thunderhead', ...filler()], two);
     play(s, 'thunderhead');
-    s.player.energy = 9;
-    play(s, 'strike', 0);
-    expect(s.player.block).toBe(0); // Clear
-    play(s, 'callLightning', 0);
-    expect(s.player.block).toBe(THUNDERHEAD_BLOCK);
-    play(s, 'thunderhead'); // not an attack; two of them stack
-    play(s, 'strike', 0);
-    expect(s.player.block).toBe(THUNDERHEAD_BLOCK * 3);
+    s.player.energy = 2;
+    endTurn(s); // Clear
+    expect(lost(s)).toEqual([0, 0]);
+    s.weather.current = 'storm';
+    s.player.exposed = false;
+    s.player.energy = 2;
+    const hits = endTurn(s).filter((e) => e.type === 'damage' && e.target.side === 'enemy' && e.source !== 'lightning');
+    expect(hits.map((e) => e.type === 'damage' && e.amount)).toEqual([THUNDERHEAD_DAMAGE * 2, THUNDERHEAD_DAMAGE * 2]);
+    s.weather.current = 'storm';
+    s.player.energy = 0;
+    expect(endTurn(s).some((e) => e.type === 'lastingEffect')).toBe(false);
   });
 
   it('Noon Sun hits every enemy each turn, only in Clear skies, and can win the fight', () => {

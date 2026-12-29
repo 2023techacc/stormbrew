@@ -69,8 +69,10 @@ export const RISING_TIDE_DAMAGE = 4;
 export const NOON_SUN_DAMAGE = 15;
 /** Open Sky's Block for each element the weather drops (it also draws a card). */
 export const OPEN_SKY_BLOCK = 3;
-export const THUNDERHEAD_BLOCK = 4;
-export const HEARTH_BLOCK = 3;
+/** Thunderhead's damage to every enemy for each energy left at the end of a turn in a Storm. */
+export const THUNDERHEAD_DAMAGE = 12;
+/** What Hearth adds to each hit of an attack card on a burning enemy, in any weather. */
+export const HEARTH_DAMAGE = 8;
 export const SKY_LADLE_DAMAGE = 4;
 export const UMBRELLA_BLOCK = 4;
 export const DEWCATCHER_BLOCK = 2;
@@ -316,7 +318,6 @@ export function playCard(state: CombatState, uid: number, targetIndex?: number):
   state.hand = state.hand.filter((c) => c.uid !== uid);
   state.played = (state.played ?? 0) + 1;
   const events = applyEffects(state, effects, target, def.kind === 'attack');
-  if (def.kind === 'attack') events.push(...thunderheads(state));
   // Discard after resolving, so a card that draws can't draw itself. A Lasting card leaves the fight instead.
   if (def.kind !== 'power' && !def.once) state.discardPile.push(card);
   updateStatus(state);
@@ -332,6 +333,8 @@ export function endTurn(state: CombatState): CombatEvent[] {
   const events: CombatEvent[] = [];
   const before = state.weather.current;
 
+  events.push(...thunderheads(state));
+  if (state.status !== 'playing') return events;
   state.discardPile.push(...state.hand);
   state.hand = [];
   if (!canTakeCover(state)) state.player.exposed = true;
@@ -426,9 +429,10 @@ export function playerAttackDamage(
   return state.player.statuses.weak ? Math.floor(modified * WEAK_MULTIPLIER) : modified;
 }
 
-/** What a Heatwave adds to each hit of an attack card on this enemy: brews and potions get nothing. */
+/** What a Heatwave and Hearth add to each hit of an attack card on this enemy: brews and potions get nothing. */
 function frenzy(state: CombatState, enemy: EnemyState, attackCard: boolean): number {
-  return attackCard && state.weather.current === 'heatwave' && enemy.statuses.burn ? HEATWAVE_FRENZY : 0;
+  if (!attackCard || !enemy.statuses.burn) return 0;
+  return (state.weather.current === 'heatwave' ? HEATWAVE_FRENZY : 0) + HEARTH_DAMAGE * lastingCount(state, 'hearth');
 }
 
 /**
@@ -487,23 +491,15 @@ function damageAll(state: CombatState, amount: number): CombatEvent[] {
   return events;
 }
 
-/** Thunderhead: every attack you play in a Storm (one the attack brought counts) gives Block. */
+/** Thunderhead: ending a turn in a Storm, the energy you have left strikes every enemy. */
 function thunderheads(state: CombatState): CombatEvent[] {
-  const count = lastingCount(state, 'thunderhead');
-  if (count === 0 || state.status !== 'playing' || state.weather.current !== 'storm') return [];
-  const amount = THUNDERHEAD_BLOCK * count;
-  gainBlock(state.player, amount);
-  return [{ type: 'lastingEffect', card: 'thunderhead' }, { type: 'block', target: { side: 'player' }, amount }];
+  const damage = THUNDERHEAD_DAMAGE * lastingCount(state, 'thunderhead') * state.player.energy;
+  if (damage <= 0 || state.weather.current !== 'storm') return [];
+  return [{ type: 'lastingEffect', card: 'thunderhead' }, ...damageAll(state, damage)];
 }
 
-/** Rising Tide: every 💧 that goes into the cauldron hits all enemies. Hearth: every 🔥 gives Block. */
+/** Rising Tide: every 💧 that goes into the cauldron hits all enemies. */
 function elementAdded(state: CombatState, element: ElementId): CombatEvent[] {
-  const hearths = element === 'fire' ? lastingCount(state, 'hearth') : 0;
-  if (hearths > 0) {
-    const amount = HEARTH_BLOCK * hearths;
-    gainBlock(state.player, amount);
-    return [{ type: 'lastingEffect', card: 'hearth' }, { type: 'block', target: { side: 'player' }, amount }];
-  }
   const tides = element === 'water' ? lastingCount(state, 'risingTide') : 0;
   if (tides === 0 || state.status !== 'playing') return [];
   return [{ type: 'lastingEffect', card: 'risingTide' }, ...damageAll(state, RISING_TIDE_DAMAGE * tides)];

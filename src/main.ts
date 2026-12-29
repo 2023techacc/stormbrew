@@ -4,6 +4,7 @@ import { SANDBOX_ENEMIES, createSandbox } from './core/sandbox';
 import type { RunSave } from './core/save';
 import type { Levels } from './data/levels';
 import { langTag, setLanguage, type Lang } from './i18n';
+import { showCodex } from './ui/codexView';
 import { showCombat } from './ui/combatView';
 import { setVibrationEnabled } from './ui/haptics';
 import { showRun } from './ui/runView';
@@ -50,6 +51,7 @@ function goToTitle(): void {
     onNewRun: newRun,
     onSandbox: () => startSandbox(0),
     onGrimoire: () => showGrimoire(root, grimoire, goToTitle),
+    onCodex: () => showCodex(root, goToTitle),
     onRecords: () => showRecords(root, records, goToTitle),
     onSettings: () =>
       showSettings(root, {

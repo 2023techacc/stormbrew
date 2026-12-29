@@ -25,6 +25,7 @@ export interface TitleActions {
   onNewRun: () => void;
   onSandbox: () => void;
   onGrimoire: () => void;
+  onCodex: () => void;
   onRecords: () => void;
   onSettings: () => void;
 }
@@ -51,7 +52,10 @@ export function showTitle(root: HTMLElement, actions: TitleActions): void {
           <button class="${actions.onContinue ? 'secondary-button' : 'primary-button'}" data-action="new-run">
             ${esc(t(confirmNewRun ? 'title.confirmNewRun' : 'title.newRun'))}
           </button>
-          <button class="secondary-button" data-action="grimoire">${ICONS.grimoire} ${esc(t('title.grimoire'))}</button>
+          <span class="title-pair">
+            <button class="secondary-button" data-action="grimoire">${ICONS.grimoire} ${esc(t('title.grimoire'))}</button>
+            <button class="secondary-button" data-action="codex">${ICONS.codex} ${esc(t('title.codex'))}</button>
+          </span>
           <span class="title-row">
             <button class="text-button" data-action="sandbox">${esc(t('title.sandbox'))}</button>
             <button class="text-button" data-action="records">${ICONS.records} ${esc(t('title.records'))}</button>
@@ -75,6 +79,7 @@ export function showTitle(root: HTMLElement, actions: TitleActions): void {
       } else actions.onNewRun();
     } else if (action === 'sandbox') actions.onSandbox();
     else if (action === 'grimoire') actions.onGrimoire();
+    else if (action === 'codex') actions.onCodex();
     else if (action === 'records') actions.onRecords();
     else if (action === 'settings') actions.onSettings();
   };

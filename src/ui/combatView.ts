@@ -35,6 +35,7 @@ import type {
   RecipeDef,
   CombatEvent,
   CombatState,
+  EnemyMove,
   EnemyState,
   LastingId,
   UnitRef,
@@ -452,19 +453,7 @@ function renderEnemy(
   const attackWeather = move.weather ?? weather;
   const block = enemyMoveBlock(move, attackWeather);
   // A hunter's dive shows its bonus while you're out in the open.
-  const hunting = exposed && move.exposedBonus ? ICONS.hunter : '';
-  const hits = (move.hits ?? 1) > 1 ? `×${move.hits}` : '';
-  const intentParts = [
-    move.weather ? WEATHERS[move.weather].icon : '',
-    move.shatter ? ICONS.shatter : '',
-    move.damage
-      ? `${ICONS.attack} ${enemyAttackDamage(enemy, move, attackWeather, exposed)}${hits}${move.element === 'fire' ? ICONS.burn : ''}${hunting}`
-      : '',
-    block ? `${ICONS.block} ${block}` : '',
-    move.heal ? `${ICONS.heal} ${move.heal}` : '',
-    move.status ? `${ICONS[move.status.status]} ${move.status.amount}` : '',
-    move.stealElement ? ICONS.steal : '',
-  ].filter(Boolean);
+  const intentParts = moveIcons(move, enemyAttackDamage(enemy, move, attackWeather, exposed), block, exposed);
   // A brew fills up at the end of this turn: show its damage in the intent too.
   const brewing = enemyBrewPreview(enemy);
   const brewDamage = brewing?.effects.find((e) => e.type === 'damage');
@@ -804,6 +793,20 @@ function renderForecast(state: CombatState): string {
       }
     </button>
   `;
+}
+
+/** An enemy's move as icons and numbers. */
+export function moveIcons(move: EnemyMove, damage: number, block: number, exposed: boolean): string[] {
+  const hits = (move.hits ?? 1) > 1 ? `×${move.hits}` : '';
+  return [
+    move.weather ? WEATHERS[move.weather].icon : '',
+    move.shatter ? ICONS.shatter : '',
+    move.damage ? `${ICONS.attack} ${damage}${hits}${move.element === 'fire' ? ICONS.burn : ''}${exposed && move.exposedBonus ? ICONS.hunter : ''}` : '',
+    block ? `${ICONS.block} ${block}` : '',
+    move.heal ? `${ICONS.heal} ${move.heal}` : '',
+    move.status ? `${ICONS[move.status.status]} ${move.status.amount}` : '',
+    move.stealElement ? ICONS.steal : '',
+  ].filter(Boolean);
 }
 
 /** What standing out (or taking cover) means in the current weather. */

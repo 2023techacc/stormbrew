@@ -436,8 +436,8 @@ Part 2 of Milestone 10 added rare cards, relics, recipes, potions and events
   - **Steady Hands** (1): every brew also gives 4 Block.
   - **Sky Harvest** (1): gain 6 Block; from then on, out in the open, you catch the weather's element
     twice each turn.
-  - **Thunderhead** (1): in Storm, every attack you play gives 4 Block.
-  - **Hearth** (1): every 🔥 that goes into your cauldron gives 3 Block.
+  - **Thunderhead** (0): ending a turn in Storm, each energy you have left deals 12 to ALL.
+  - **Hearth** (0): attack cards deal 8 more to burning enemies, in any weather.
 - **The other rares**: *Perfect Brew* (1: brew, and it works twice),
   *Lightning Storm* (2: Storm, 18 to ALL, add ⚡⚡), *Sunbreak* (0: Clear, +1 energy),
   *Hoarfrost* (1: gain 4 Block, then double your Block, add ❄️) and *Avalanche* (1: damage equal to your
@@ -2024,3 +2024,21 @@ More damage or Burn alone hardly helps (Lightning Storm with 22 to ALL -1.4); el
 Wins with each first weather, points above Clear, heuristic player with Storm at 10 (1,200 runs, ±4): Rain +27.5, Snow +39, Storm +17,
 Heatwave +21.5. Without levels (800, ±3): +10, +12, +5, +9.5. With Heatwave at 10 it wins 3% of runs started in one. Planned player all at 8
 (200 runs, ±6, not trained on this): Clear 81, Rain 92.5, Storm 83, Heatwave 41, Snow 96.5%. The game got easier: Clear was 74% in 12.32.
+
+### 12.34 Thunderhead, Hearth, the codex, and why Heatwave levels hurt
+
+**Thunderhead** and **Hearth** gave Block, against 12.33, and saved about nothing. They were measured in decks with six Storm or seven
+Heatwave cards added (HP saved a fight by one copy, 1,978 and 2,072 fights, ±0.4): as they were 0.6 and 0.4. Thunderhead: 1 energy a turn -0.8, a bolt for each attack
+-0.1, the first attack each turn draws 2 0.5, each energy left deals 14 to ALL 0.1; **at cost 0 with 12 to ALL 0.8**. Hearth: attacks add 2 Burn -1.4,
+5 damage to ALL for each 🔥 -0.2, a card for each 🔥 -0.4, burning enemies take 8 more from attack cards 0.0; **at cost 0 1.0**. A Lasting card that does nothing the
+turn it is played costs too much at 1 energy. Thunderhead is the first card that uses the energy you have left; there is no card that
+spends all of it.
+
+**Codex** (title screen, `src/ui/codexView.ts`): every card (by group and weather), relic, brew, enemy and weather, nothing hidden for now. To unlock
+things later, hide them there; the Grimoire still fills up by brewing.
+
+**Heatwave levels.** Without them starting in a Heatwave is worth about 24 points over Clear (Storm 10), with Heatwave at 10 it wins 3.5% against 34%
+(600 runs, ±4). No single rule does it: with only one of the eight rules about heat or Burn it wins 87 to 94% (95% with none), and leaving any
+one of them out of level 10 wins 4 to 9%. They multiply: more Burn a turn (2), Burn that stays (7) and Burn that hurts more (9) turn three turns in the open from
+3 HP into 53 (9 under cover), since Burn is paid again every turn until it wears off. Leaving those three out wins 18%. Level 6 also stops Heatwaves from burning enemies, which
+takes away what the Heatwave gives attack cards.
