@@ -47,7 +47,7 @@ export const ja: Record<MessageKey, string> = {
   'weather.clear.effect': '効果なし。',
   'weather.rain.effect': '火のダメージ−25%。',
   'weather.storm.effect': 'ラウンド終了時、雷がランダムな対象に{bolt}ダメージ。自分に当たると次のターンのエナジー+{charge}。',
-  'weather.heatwave.effect': '火のダメージ+25%。毎ターン全員が火傷{burn}を負う。火傷した敵の攻撃ダメージ-{fatigue}。',
+  'weather.heatwave.effect': '火のダメージ+25%。毎ターン全員が火傷{burn}を負う。火傷した敵へのアタックカードのダメージ+{frenzy}。',
   'weather.snow.effect': 'ブロックが消えない。',
   'element.fire': '火',
   'element.water': '水',

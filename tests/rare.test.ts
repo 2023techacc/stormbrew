@@ -130,14 +130,13 @@ describe('new common cards', () => {
     expect(s.player.block).toBe(16);
   });
 
-  it('Heat Shimmer hits every enemy, and gives Block in a Heatwave', () => {
+  it('Heat Shimmer hits every enemy, twice in a Heatwave', () => {
     const s = newCombat(['heatShimmer', ...filler()], { enemies: ['trainingDummy', 'trainingDummy'] });
     s.weather.current = 'heatwave';
     play(s, 'heatShimmer');
     for (const e of s.enemies) {
-      expect(e.hp).toBe(DUMMY_HP - Math.floor(amount('heatShimmer', 'damage') * 1.25)); // fire, +25% in a Heatwave
+      expect(e.hp).toBe(DUMMY_HP - Math.floor(amount('heatShimmer', 'damage') * 1.25) - Math.floor(8 * 1.25)); // fire, +25% in a Heatwave
     }
-    expect(s.player.block).toBe(6);
   });
 
   it('Hailstones hits three times', () => {
@@ -216,26 +215,29 @@ describe('Lasting cards', () => {
 });
 
 describe('cards that do more in their own weather', () => {
+  /** The energy and cards the card gives, and what it leaves in the cauldron. */
   const after = (id: string, startWeather: 'storm' | 'heatwave' | 'clear') => {
-    const s = newCombat([id, ...filler()], { startWeather });
+    const s = newCombat([id, ...filler(9)], { startWeather });
     s.cauldron = []; // what the weather dropped
-    const block = s.player.block;
+    toHand(s, id);
+    const { energy } = s.player;
+    const cards = s.hand.length;
     play(s, id, 0);
-    return [s.player.block - block, s.cauldron];
+    return [s.player.energy - energy + 1, s.hand.length - cards + 1, s.cauldron];
   };
-  it('Forked Lightning and Static Shock in Storm', () => {
-    expect(after('forkedLightning', 'storm')).toEqual([8, []]);
-    expect(after('forkedLightning', 'clear')).toEqual([0, []]);
-    expect(after('staticShock', 'storm')).toEqual([4, ['spark']]);
-    expect(after('staticShock', 'clear')).toEqual([0, []]);
+  it('Forked Lightning, Static Shock and Static Charge in Storm', () => {
+    expect(after('forkedLightning', 'storm')).toEqual([1, 0, ['spark']]);
+    expect(after('forkedLightning', 'clear')).toEqual([0, 0, []]);
+    expect(after('staticShock', 'storm')).toEqual([1, 1, ['spark']]);
+    expect(after('staticShock', 'clear')).toEqual([0, 0, []]);
+    expect(after('staticCharge', 'storm')).toEqual([1, 2, ['spark']]);
+    expect(after('staticCharge', 'clear')).toEqual([0, 1, ['spark']]);
   });
-  it('Twin Embers, Sunstrike and Ember Bolt in a Heatwave', () => {
-    expect(after('twinEmbers', 'heatwave')).toEqual([6, ['fire', 'fire']]);
-    expect(after('twinEmbers', 'clear')).toEqual([0, ['fire', 'fire']]);
-    expect(after('sunstrike', 'heatwave')).toEqual([4, ['fire']]);
-    expect(after('sunstrike', 'clear')).toEqual([0, ['fire']]);
-    expect(after('emberBolt', 'heatwave')).toEqual([0, ['fire']]);
-    expect(after('emberBolt', 'clear')).toEqual([0, []]);
+  it('Twin Embers and Ember Bolt in a Heatwave', () => {
+    expect(after('twinEmbers', 'heatwave')).toEqual([1, 1, ['fire', 'fire']]);
+    expect(after('twinEmbers', 'clear')).toEqual([0, 0, ['fire', 'fire']]);
+    expect(after('emberBolt', 'heatwave')).toEqual([0, 0, ['fire']]);
+    expect(after('emberBolt', 'clear')).toEqual([0, 0, []]);
   });
 });
 
@@ -304,10 +306,10 @@ describe('cards for Rain, Clear skies, potions and catching the sky', () => {
     play(s, 'strike', 0);
     expect(s.player.block).toBe(0); // Clear
     play(s, 'callLightning', 0);
-    expect(s.player.block).toBe(3 + THUNDERHEAD_BLOCK); // 3 from Call Lightning
+    expect(s.player.block).toBe(THUNDERHEAD_BLOCK);
     play(s, 'thunderhead'); // not an attack; two of them stack
     play(s, 'strike', 0);
-    expect(s.player.block).toBe(3 + THUNDERHEAD_BLOCK * 3);
+    expect(s.player.block).toBe(THUNDERHEAD_BLOCK * 3);
   });
 
   it('Noon Sun hits every enemy each turn, only in Clear skies, and can win the fight', () => {
@@ -388,8 +390,8 @@ describe('rare cards', () => {
     const s = newCombat(['lightningStorm', ...filler()], { enemies: ['trainingDummy', 'trainingDummy'] });
     play(s, 'lightningStorm');
     expect(s.weather.current).toBe('storm');
-    expect([enemy(s, 0).hp, enemy(s, 1).hp]).toEqual([DUMMY_HP - 16, DUMMY_HP - 16]);
-    expect(s.player.block).toBe(8);
+    expect([enemy(s, 0).hp, enemy(s, 1).hp]).toEqual([DUMMY_HP - 18, DUMMY_HP - 18]);
+    expect(s.cauldron).toEqual(['spark', 'spark']);
   });
 
   it('Sunbreak clears the sky and gives energy', () => {

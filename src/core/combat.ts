@@ -25,7 +25,7 @@ import type {
 } from './types';
 import {
   HEATWAVE_BURN,
-  HEATWAVE_FATIGUE,
+  HEATWAVE_FRENZY,
   STORM_BOLT_DAMAGE,
   STORM_CHARGE,
   addToSky,
@@ -315,7 +315,7 @@ export function playCard(state: CombatState, uid: number, targetIndex?: number):
   state.player.energy -= def.cost;
   state.hand = state.hand.filter((c) => c.uid !== uid);
   state.played = (state.played ?? 0) + 1;
-  const events = applyEffects(state, effects, target);
+  const events = applyEffects(state, effects, target, def.kind === 'attack');
   if (def.kind === 'attack') events.push(...thunderheads(state));
   // Discard after resolving, so a card that draws can't draw itself. A Lasting card leaves the fight instead.
   if (def.kind !== 'power' && !def.once) state.discardPile.push(card);
@@ -426,6 +426,11 @@ export function playerAttackDamage(
   return state.player.statuses.weak ? Math.floor(modified * WEAK_MULTIPLIER) : modified;
 }
 
+/** What a Heatwave adds to each hit of an attack card on this enemy: brews and potions get nothing. */
+function frenzy(state: CombatState, enemy: EnemyState, attackCard: boolean): number {
+  return attackCard && state.weather.current === 'heatwave' && enemy.statuses.burn ? HEATWAVE_FRENZY : 0;
+}
+
 /**
  * How much an enemy's attack will hit for: its bonuses (Attuned, against a
  * player out in the open, and from the weather levels), then weather, then Weak.
@@ -434,9 +439,7 @@ export function enemyAttackDamage(enemy: EnemyState, move: EnemyMove, weather: W
   const attuned = move.attuned?.weather === weather ? (move.attuned.damage ?? 0) : 0;
   const hunting = playerExposed ? (move.exposedBonus ?? 0) : 0;
   const amount = modifyDamage((move.damage ?? 0) + attuned + hunting + (enemy.damageBonus ?? 0), move.element, weather);
-  const dealt = enemy.statuses.weak ? Math.floor(amount * WEAK_MULTIPLIER) : amount;
-  // The heat wears out whoever is burning in it.
-  return weather === 'heatwave' && enemy.statuses.burn ? Math.max(0, dealt - HEATWAVE_FATIGUE) : dealt;
+  return enemy.statuses.weak ? Math.floor(amount * WEAK_MULTIPLIER) : amount;
 }
 
 /** How much Block an enemy's move gives it in this weather. */
@@ -706,8 +709,8 @@ function conditionHolds(state: CombatState, when: EffectCondition, target?: numb
   return when === 'brewer' || !enemy.spoiled;
 }
 
-/** Applies card or brew effects in order. `target` is the chosen enemy, if any. */
-function applyEffects(state: CombatState, effects: readonly Effect[], target?: number): CombatEvent[] {
+/** Applies card or brew effects in order. `target` is the chosen enemy, if any; `attackCard` is whether an attack card has them. */
+function applyEffects(state: CombatState, effects: readonly Effect[], target?: number, attackCard = false): CombatEvent[] {
   const events: CombatEvent[] = [];
   const targets = (all?: boolean): number[] => {
     if (all) return state.enemies.flatMap((e, i) => (isAlive(e) ? [i] : []));
@@ -723,7 +726,7 @@ function applyEffects(state: CombatState, effects: readonly Effect[], target?: n
       case 'damage':
         for (const index of targets(effect.all)) {
           const enemy = state.enemies[index] as EnemyState;
-          const amount = playerAttackDamage(state, effect.amount, effect.element);
+          const amount = playerAttackDamage(state, effect.amount, effect.element) + frenzy(state, enemy, attackCard);
           const { blocked, hpLost } = dealDamage(enemy, amount);
           events.push({ type: 'damage', target: { side: 'enemy', index }, amount: hpLost, blocked });
         }
@@ -807,7 +810,7 @@ function applyEffects(state: CombatState, effects: readonly Effect[], target?: n
         const [index] = targets(false);
         const enemy = index === undefined ? undefined : state.enemies[index];
         if (!enemy || index === undefined || count === 0) break;
-        const { blocked, hpLost } = dealDamage(enemy, playerAttackDamage(state, effect.amount * count, undefined));
+        const { blocked, hpLost } = dealDamage(enemy, playerAttackDamage(state, effect.amount * count, undefined) + frenzy(state, enemy, attackCard));
         events.push({ type: 'damage', target: { side: 'enemy', index }, amount: hpLost, blocked });
         updateStatus(state);
         break;
@@ -815,7 +818,7 @@ function applyEffects(state: CombatState, effects: readonly Effect[], target?: n
       case 'potionDamage':
         for (const index of targets(false)) {
           const enemy = state.enemies[index] as EnemyState;
-          const amount = playerAttackDamage(state, effect.amount + effect.each * state.potions.length, undefined);
+          const amount = playerAttackDamage(state, effect.amount + effect.each * state.potions.length, undefined) + frenzy(state, enemy, attackCard);
           const { blocked, hpLost } = dealDamage(enemy, amount);
           events.push({ type: 'damage', target: { side: 'enemy', index }, amount: hpLost, blocked });
         }
@@ -847,7 +850,7 @@ function applyEffects(state: CombatState, effects: readonly Effect[], target?: n
         }
         break;
       case 'if':
-        if (conditionHolds(state, effect.when, target)) events.push(...applyEffects(state, effect.effects, target));
+        if (conditionHolds(state, effect.when, target)) events.push(...applyEffects(state, effect.effects, target, attackCard));
         break;
       case 'lasting':
         state.lasting[effect.card] = lastingCount(state, effect.card) + 1;
@@ -863,7 +866,7 @@ function applyEffects(state: CombatState, effects: readonly Effect[], target?: n
       case 'blockDamage':
         for (const index of targets(false)) {
           const enemy = state.enemies[index] as EnemyState;
-          const { blocked, hpLost } = dealDamage(enemy, playerAttackDamage(state, state.player.block, undefined));
+          const { blocked, hpLost } = dealDamage(enemy, playerAttackDamage(state, state.player.block, undefined) + frenzy(state, enemy, attackCard));
           events.push({ type: 'damage', target: { side: 'enemy', index }, amount: hpLost, blocked });
         }
         updateStatus(state);

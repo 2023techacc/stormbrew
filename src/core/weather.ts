@@ -19,8 +19,8 @@ export const STORM_BOLT_DAMAGE = 5;
 /** Lightning that strikes you gives you this much energy next turn. */
 export const STORM_CHARGE = 1;
 export const HEATWAVE_BURN = 1;
-/** In a Heatwave, each hit from a burning enemy deals this much less. */
-export const HEATWAVE_FATIGUE = 2;
+/** In a Heatwave, each hit from an attack card deals this much more to a burning enemy. */
+export const HEATWAVE_FRENZY = 5;
 
 export const WEATHER_IDS: readonly WeatherId[] = ['clear', 'rain', 'storm', 'heatwave', 'snow'];
 

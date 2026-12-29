@@ -50,7 +50,7 @@ export const es: Record<MessageKey, string> = {
   'weather.clear.effect': 'Sin efecto.',
   'weather.rain.effect': 'Daño de fuego −25 %.',
   'weather.storm.effect': 'Al final de cada ronda, un rayo golpea a alguien al azar: {bolt} de daño. Si es a ti: +{charge} de energía el próximo turno.',
-  'weather.heatwave.effect': 'Daño de fuego +25 %. Todos reciben {burn} de Quemadura cada turno. Los enemigos con Quemadura golpean con {fatigue} menos.',
+  'weather.heatwave.effect': 'Daño de fuego +25 %. Todos reciben {burn} de Quemadura cada turno. Cartas de ataque: +{frenzy} de daño a enemigos con Quemadura.',
   'weather.snow.effect': 'El Bloqueo no desaparece.',
   'element.fire': 'Fuego',
   'element.water': 'Agua',

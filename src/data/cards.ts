@@ -123,11 +123,11 @@ export const CARDS: Record<string, CardDef> = {
     target: 'enemy',
     effects: [
       { type: 'setWeather', weather: 'heatwave' },
-      { type: 'damage', amount: 7, element: 'fire' },
+      { type: 'damage', amount: 9, element: 'fire' },
       { type: 'addElement', element: 'fire' },
-      { type: 'block', amount: 3 },
+      { type: 'applyStatus', status: 'burn', amount: 3 },
     ],
-    text: 'Weather: Heatwave. Deal {damage}. Add 🔥. 3 Block.',
+    text: 'Weather: Heatwave. Deal {damage}. Add 🔥. Apply 3 Burn.',
   },
   callLightning: {
     id: 'callLightning',
@@ -137,11 +137,10 @@ export const CARDS: Record<string, CardDef> = {
     target: 'enemy',
     effects: [
       { type: 'setWeather', weather: 'storm' },
-      { type: 'damage', amount: 8, element: 'spark' },
+      { type: 'damage', amount: 14, element: 'spark' },
       { type: 'addElement', element: 'spark' },
-      { type: 'block', amount: 3 },
     ],
-    text: 'Weather: Storm. Deal {damage}. Add ⚡. 3 Block.',
+    text: 'Weather: Storm. Deal {damage}. Add ⚡.',
   },
   firstFrost: {
     id: 'firstFrost',
@@ -196,8 +195,8 @@ export const CARDS: Record<string, CardDef> = {
       { type: 'addElement', element: 'fire' },
       { type: 'addElement', element: 'fire' },
     ],
-    attuned: { weather: 'heatwave', effects: [{ type: 'block', amount: 6 }] },
-    text: 'Add 🔥🔥. In Heatwave: 6 Block.',
+    attuned: { weather: 'heatwave', effects: [{ type: 'energy', amount: 1 }, { type: 'draw', amount: 1 }] },
+    text: 'Add 🔥🔥. In Heatwave: 1 energy, draw 1.',
   },
   deluge: {
     id: 'deluge',
@@ -300,8 +299,8 @@ export const CARDS: Record<string, CardDef> = {
     kind: 'attack',
     target: 'enemy',
     effects: [{ type: 'damage', amount: 10, element: 'fire' }, { type: 'addElement', element: 'fire' }],
-    attuned: { weather: 'heatwave', effects: [{ type: 'applyStatus', status: 'burn', amount: 4 }, { type: 'block', amount: 4 }] },
-    text: 'Deal {damage}. Add 🔥. In Heatwave: 4 Burn, 4 Block.',
+    attuned: { weather: 'heatwave', effects: [{ type: 'damage', amount: 8, element: 'fire' }] },
+    text: 'Deal {damage}. Add 🔥. In Heatwave: hit again for 8.',
   },
   staticShock: {
     id: 'staticShock',
@@ -312,9 +311,9 @@ export const CARDS: Record<string, CardDef> = {
     effects: [{ type: 'damage', amount: 9, element: 'spark' }],
     attuned: {
       weather: 'storm',
-      effects: [{ type: 'energy', amount: 1 }, { type: 'addElement', element: 'spark' }, { type: 'block', amount: 4 }],
+      effects: [{ type: 'energy', amount: 1 }, { type: 'addElement', element: 'spark' }, { type: 'draw', amount: 1 }],
     },
-    text: 'Deal {damage}. In Storm: 1 energy, add ⚡, 4 Block.',
+    text: 'Deal {damage}. In Storm: 1 energy, add ⚡, draw 1.',
   },
   undertow: {
     id: 'undertow',
@@ -322,9 +321,9 @@ export const CARDS: Record<string, CardDef> = {
     cost: 1,
     kind: 'attack',
     target: 'enemy',
-    effects: [{ type: 'damage', amount: 9, element: 'water' }, { type: 'block', amount: 2 }],
+    effects: [{ type: 'damage', amount: 9, element: 'water' }, { type: 'addElement', element: 'water' }],
     attuned: { weather: 'rain', effects: [{ type: 'draw', amount: 2 }] },
-    text: 'Deal {damage}. Gain 2 Block. In Rain: draw 2.',
+    text: 'Deal {damage}. Add 💧. In Rain: draw 2.',
   },
   clarity: {
     id: 'clarity',
@@ -382,12 +381,12 @@ export const CARDS: Record<string, CardDef> = {
     cost: 1,
     kind: 'skill',
     target: 'self',
-    attuned: { weather: 'storm', effects: [{ type: 'block', amount: 8 }] },
+    attuned: { weather: 'storm', effects: [{ type: 'energy', amount: 1 }, { type: 'draw', amount: 1 }] },
     effects: [
       { type: 'addElement', element: 'spark' },
       { type: 'draw', amount: 1 },
     ],
-    text: 'Add ⚡. Draw 1. In Storm: 8 Block.',
+    text: 'Add ⚡. Draw 1. In Storm: 1 energy, draw 1 more.',
   },
   rime: {
     id: 'rime',
@@ -463,9 +462,10 @@ export const CARDS: Record<string, CardDef> = {
     effects: [
       { type: 'setWeather', weather: 'rain' },
       { type: 'damage', amount: 12, element: 'water', all: true },
-      { type: 'block', amount: 4 },
+      { type: 'addElement', element: 'water' },
+      { type: 'addElement', element: 'water' },
     ],
-    text: 'Weather: Rain. Deal {damage} to ALL. Gain 4 Block.',
+    text: 'Weather: Rain. Deal {damage} to ALL. Add 💧💧.',
   },
 
   // More commons (Milestone 10).
@@ -489,8 +489,8 @@ export const CARDS: Record<string, CardDef> = {
     kind: 'attack',
     target: 'enemy',
     effects: [{ type: 'damage', amount: 10, element: 'spark' }],
-    attuned: { weather: 'storm', effects: [{ type: 'damage', amount: 6, element: 'spark', all: true }, { type: 'block', amount: 8 }] },
-    text: 'Deal {damage}. In Storm: 6 to ALL, 8 Block.',
+    attuned: { weather: 'storm', effects: [{ type: 'damage', amount: 6, element: 'spark', all: true }, { type: 'energy', amount: 1 }, { type: 'addElement', element: 'spark' }] },
+    text: 'Deal {damage}. In Storm: 6 to ALL, 1 energy, add ⚡.',
   },
   whisk: {
     id: 'whisk',
@@ -527,8 +527,8 @@ export const CARDS: Record<string, CardDef> = {
     kind: 'attack',
     target: 'self',
     effects: [{ type: 'damage', amount: 8, element: 'fire', all: true }, { type: 'addElement', element: 'fire' }],
-    attuned: { weather: 'heatwave', effects: [{ type: 'block', amount: 6 }] },
-    text: 'Deal {damage} to ALL. Add 🔥. In Heatwave: 6 Block.',
+    attuned: { weather: 'heatwave', effects: [{ type: 'damage', amount: 8, element: 'fire', all: true }] },
+    text: 'Deal {damage} to ALL. Add 🔥. In Heatwave: hit ALL again for 8.',
   },
   hailstones: {
     id: 'hailstones',
@@ -658,10 +658,11 @@ export const CARDS: Record<string, CardDef> = {
     rarity: 'rare',
     effects: [
       { type: 'setWeather', weather: 'storm' },
-      { type: 'damage', amount: 16, element: 'spark', all: true },
-      { type: 'block', amount: 8 },
+      { type: 'damage', amount: 18, element: 'spark', all: true },
+      { type: 'addElement', element: 'spark' },
+      { type: 'addElement', element: 'spark' },
     ],
-    text: 'Weather: Storm. Deal {damage} to ALL. Gain 8 Block.',
+    text: 'Weather: Storm. Deal {damage} to ALL. Add ⚡⚡.',
   },
   sunbreak: {
     id: 'sunbreak',

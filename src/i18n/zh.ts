@@ -47,7 +47,7 @@ export const zh: Record<MessageKey, string> = {
   'weather.clear.effect': '无效果。',
   'weather.rain.effect': '火焰伤害−25%。',
   'weather.storm.effect': '每轮结束时，闪电随机击中一个单位，造成{bolt}点伤害。击中你时：下回合能量+{charge}。',
-  'weather.heatwave.effect': '火焰伤害+25%。所有单位每回合获得{burn}层灼烧。灼烧的敌人攻击伤害-{fatigue}。',
+  'weather.heatwave.effect': '火焰伤害+25%。所有单位每回合获得{burn}层灼烧。攻击牌对灼烧的敌人伤害+{frenzy}。',
   'weather.snow.effect': '格挡不会消失。',
   'element.fire': '火',
   'element.water': '水',

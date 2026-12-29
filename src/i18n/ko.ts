@@ -45,7 +45,7 @@ export const ko: Record<MessageKey, string> = {
   'weather.clear.effect': '효과 없음.',
   'weather.rain.effect': '화염 피해 −25%.',
   'weather.storm.effect': '라운드가 끝날 때마다 번개가 무작위 대상에게 피해를 {bolt} 줍니다. 내가 맞으면 다음 턴 에너지 +{charge}.',
-  'weather.heatwave.effect': '화염 피해 +25%. 매 턴 모두가 화상을 {burn} 입습니다. 화상 입은 적의 공격 피해 -{fatigue}.',
+  'weather.heatwave.effect': '화염 피해 +25%. 매 턴 모두가 화상을 {burn} 입습니다. 공격 카드가 화상 입은 적에게 피해를 {frenzy} 더 줍니다.',
   'weather.snow.effect': '방어도가 사라지지 않습니다.',
   'element.fire': '불',
   'element.water': '물',

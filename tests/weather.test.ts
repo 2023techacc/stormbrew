@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { createCombat, endTurn, enemyAttackDamage, playCard, setWeather, type CombatSetup } from '../src/core/combat';
+import { createCombat, endTurn, playCard, setWeather, type CombatSetup } from '../src/core/combat';
 import { Rng } from '../src/core/rng';
 import type { CombatState, WeatherId } from '../src/core/types';
 import {
-  HEATWAVE_FATIGUE,
+  HEATWAVE_FRENZY,
   STORM_BOLT_DAMAGE,
   STORM_CHARGE,
   MIN_BROUGHT_TURNS,
@@ -214,16 +214,22 @@ describe('weather effects', () => {
     expect(s.player.energy).toBe(s.player.maxEnergy);
   });
 
-  it('burning enemies hit for less, but only in a Heatwave', () => {
-    const s = newCombat({ enemies: ['cinderImp'] });
-    const [enemy] = s.enemies;
-    if (!enemy) throw new Error('no enemy');
-    const hit = { name: 'hit', damage: 10 };
-    expect(enemyAttackDamage(enemy, hit, 'heatwave')).toBe(10);
-    enemy.statuses.burn = 1;
-    expect(enemyAttackDamage(enemy, hit, 'heatwave')).toBe(10 - HEATWAVE_FATIGUE);
-    expect(enemyAttackDamage(enemy, hit, 'clear')).toBe(10);
-    expect(enemyAttackDamage(enemy, { ...hit, damage: 1 }, 'heatwave')).toBe(0);
+  it('attack cards hit burning enemies harder in a Heatwave; brews do not', () => {
+    const lost = (weather: WeatherId, burn: number, id = 'strike') => {
+      const s = newCombat({ enemies: ['trainingDummy'], deck: [{ id }] });
+      lockWeather(s, weather);
+      s.cauldron = ['earth', 'spark']; // Stir brews it
+      const [enemy] = s.enemies;
+      if (!enemy) throw new Error('no enemy');
+      enemy.statuses.burn = burn;
+      const before = enemy.hp;
+      const [card] = s.hand;
+      if (card) playCard(s, card.uid, 0);
+      return before - enemy.hp;
+    };
+    expect(lost('heatwave', 1) - lost('heatwave', 0)).toBe(HEATWAVE_FRENZY);
+    expect(lost('clear', 1)).toBe(lost('clear', 0));
+    expect(lost('heatwave', 1, 'stir')).toBe(lost('heatwave', 0, 'stir'));
   });
 
   it('the Storm Caller calls a Storm and is never hit by its lightning', () => {

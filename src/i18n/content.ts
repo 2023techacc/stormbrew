@@ -1,5 +1,5 @@
 import type { CombatRules, CardDef, ElementId, WeatherId } from '../core/types';
-import { HEATWAVE_BURN, HEATWAVE_FATIGUE, STORM_BOLT_DAMAGE, STORM_CHARGE } from '../core/weather';
+import { HEATWAVE_BURN, HEATWAVE_FRENZY, STORM_BOLT_DAMAGE, STORM_CHARGE } from '../core/weather';
 import { ELEMENT_ICONS, distilledKind, distilledRecipe } from '../data/distilled';
 import { getAct } from '../data/acts';
 import { getEnemy } from '../data/enemies';
@@ -104,7 +104,7 @@ export function weatherEffect(weather: WeatherId, rules: CombatRules = {}): stri
     bolt: STORM_BOLT_DAMAGE,
     charge: STORM_CHARGE,
     burn: HEATWAVE_BURN,
-    fatigue: HEATWAVE_FATIGUE,
+    frenzy: HEATWAVE_FRENZY,
   });
   if (weather === 'rain') return effect + rule('rainDouse') + rule('rainHeal');
   if (weather === 'heatwave') return effect + rule('heatBurn') + rule('heatEnemies') + rule('heatBlock');

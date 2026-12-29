@@ -48,7 +48,7 @@ export const en = {
   'weather.clear.effect': 'No effect.',
   'weather.rain.effect': 'Fire damage −25%.',
   'weather.storm.effect': 'End of each round: lightning hits a random unit for {bolt}. If it hits you: +{charge} energy next turn.',
-  'weather.heatwave.effect': 'Fire damage +25%. Everyone gains {burn} Burn each turn. Burning enemies hit for {fatigue} less.',
+  'weather.heatwave.effect': 'Fire damage +25%. Everyone gains {burn} Burn each turn. Attack cards deal {frenzy} more to burning enemies.',
   'weather.snow.effect': 'Block does not wear off.',
   'element.fire': 'Fire',
   'element.water': 'Water',
