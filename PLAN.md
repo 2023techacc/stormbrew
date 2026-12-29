@@ -1899,3 +1899,16 @@ Snowdrift and Hold the Sky are measured outside the decks they are for. Stronger
 Wins, before (12.27) and now: planned player all at 8, 57.5 and 66% (160 runs, ±7.5); heuristic player (800 runs, ±3) without levels 72 and
 75%, one ladder at 10: Storm 20 and 25, Rain 30 and 34.5, Heatwave 16 and 18, Snow 18.5 and 21%. The fight model hasn't been trained on
 these cards, the stronger attacks (12.26) or the sky's beat yet.
+
+### 12.29 The planned player trained on the new rules
+
+99,640 new fights with stronger enemies (12.26), the sky's beat (12.27) and the new Defence cards (12.28); each moment of a played run is
+now used for three fights, which gives almost three times as many. Won with all at 8: 69% (old model 57.5%, 400 runs each, ±4.7;
+200 of them 74.5 against 58.5% and 200 63 against 56.5%). All at 9: 24.5% (20.5%, 200 runs, ±6, so not certain). 48 of 48 without levels.
+
+Defence cards in the decks at the end of a run with all at 8 (copies a deck, 200 runs, before 12.28 and now): Fog Bank 0.04 and 0.27, Raincoat 0.15 and
+0.39, Earthen Wall 0.24 and 0.40, Brace 0.07 and 0.26, Rime 0.20 and 0.33, Hold the Sky 0.07 and 0.12, Snowdrift 0.01 and 0.07.
+Winning decks have 4.5 defence-role cards (3.8 before) and still 7.4 attacks.
+
+Taken in fewer than 3 runs of 100: Shift Winds (never), Whisk, Noon Sun, Hearth, Clarity, Catalyst, Perfect Brew, Weather Front, Scatter Clouds,
+Ember Bolt, Cloudburst and Double Boil.
