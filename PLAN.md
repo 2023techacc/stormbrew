@@ -2151,3 +2151,17 @@ Planned player, trained again (R2 0.76), 120 runs each. Heatwave taken when offe
 
 Heuristic player, one ladder at 10 (1,200 runs, ±3): Storm 82, Rain 83.5, Snow 76, Heatwave 63%; all at 3 72.5%, all at 5 17.5%. Part of the gain is
 that it now chooses a Heatwave more readily (`START_VALUE`). **Storm is now the weakest:** taken 6 to 11% on low levels (32 to 49% before), 25% with all at 8 or 10.
+
+**The numbers between 8 and 12**, a larger test on new fights (HP saved a fight against starting in Clear):
+
+| Starts in | All at 3 (762 fights, ±0.4) | All at 8 (1,310, ±0.7) | All at 10 (655, ±1.4) |
+|---|---|---|---|
+| Rain, Snow | 0.9, 1.1 | 2.0, 1.8 | 2.9, 2.7 |
+| Heatwave with 8 | 0.1 | -0.8 | 4.8 |
+| 9 | 0.3 | 0.0 | 5.5 |
+| 10 | 0.6 | 0.3 | 6.3 |
+| 11 | 0.5 | 0.8 | 6.4 |
+| **12** (in the game) | 0.5 | 0.9 | 7.4 |
+
+12 and 11 differ by 0.0 ±0.1 at 3, 0.1 ±0.3 at 8 and 0.9 ±0.4 at 10. So at 8 a Heatwave with 12 is still 1.0 ±0.6 behind Rain and Snow, not level with
+them as the first test had it, while with all at 10 even 8 is ahead: this number can't fix that one.
