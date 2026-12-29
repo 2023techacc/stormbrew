@@ -81,7 +81,9 @@ function playedRuns(rng: Rng, model: FightModel): RunState[] {
       return id;
     },
   });
-  for (const run of moments) {
+  // Playing the run takes longer than its fights, so each moment is used a few times, changed differently.
+  const runs = moments.flatMap((run) => [run, structuredClone(run), structuredClone(run)]);
+  for (const run of runs) {
     for (let i = rng.int(0, 2); i > 0 && run.deck.length > 5; i--) run.deck.splice(rng.int(0, run.deck.length - 1), 1);
     for (let i = rng.int(0, 3); i > 0; i--) {
       const kind = rng.next();
@@ -92,7 +94,7 @@ function playedRuns(rng: Rng, model: FightModel): RunState[] {
     if (rng.next() < 0.3) run.sky.push(rng.pick(SKY_POOL));
     run.hp = Math.max(1, Math.round(run.maxHp * (0.3 + 0.7 * rng.next())));
   }
-  return moments;
+  return rng.shuffle(runs);
 }
 
 const rng = new Rng(Number(seed));
