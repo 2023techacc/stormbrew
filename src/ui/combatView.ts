@@ -817,17 +817,16 @@ function describeExposure(state: CombatState): string {
   return out + harm;
 }
 
+/** What isn't in the forecast bar itself, which shows what the weather does. */
 function describeForecast(state: CombatState): string {
-  const { current, forecast } = state.weather;
-  const next = forecast[0];
+  const next = state.weather.forecast[0];
   const turns = turnsUntilChange(state.weather, state.turn);
-  const now = `${weatherName(current)}${t('common.colon')}${weatherEffect(current, state.rules)}`;
   const change = hasRelic(state, 'skyAnchor')
-    ? ` ${ICONS.anchor} ${t('forecast.anchoredLong')}`
+    ? `${ICONS.anchor} ${t('forecast.anchoredLong')} `
     : next
-      ? ` ${turns === 1 ? t('forecast.next1', { sky: describeSkyCard(next) }) : t('forecast.next', { sky: describeSkyCard(next), n: turns })} ${t('forecast.beat', { n: MIN_BROUGHT_TURNS })}`
+      ? `${turns === 1 ? t('forecast.next1', { sky: describeSkyCard(next) }) : t('forecast.next', { sky: describeSkyCard(next), n: turns })} ${t('forecast.beat', { n: MIN_BROUGHT_TURNS })} `
       : '';
-  return `${now}${change} ${describeExposure(state)} ${ICONS.sky} ${t('forecast.sky', { summary: summarizeSky(state.weather.skyDeck) })}`;
+  return `${change}${describeExposure(state)} ${ICONS.sky} ${t('forecast.sky', { summary: summarizeSky(state.weather.skyDeck) })}`;
 }
 
 /** "Monsoon (Rain, 5 turns)" or just "Storm" for a basic card. */

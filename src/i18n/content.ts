@@ -1,5 +1,5 @@
 import type { CombatRules, CardDef, ElementId, WeatherId } from '../core/types';
-import { HEATWAVE_BURN, STORM_BOLT_DAMAGE } from '../core/weather';
+import { HEATWAVE_BURN, HEATWAVE_FATIGUE, STORM_BOLT_DAMAGE, STORM_CHARGE } from '../core/weather';
 import { ELEMENT_ICONS, distilledKind, distilledRecipe } from '../data/distilled';
 import { getAct } from '../data/acts';
 import { getEnemy } from '../data/enemies';
@@ -100,7 +100,12 @@ export function weatherEffect(weather: WeatherId, rules: CombatRules = {}): stri
   const space = ['ja', 'zh'].includes(getLanguage()) ? '' : ' ';
   const rule = (id: 'rainDouse' | 'rainHeal' | 'heatBurn' | 'heatBlock' | 'heatEnemies' | 'snowPlays') =>
     rules[id] ? space + t(`level.effect.${id}`, { n: rules[id] }) : '';
-  const effect = t(`weather.${weather}.effect`, { bolt: STORM_BOLT_DAMAGE, burn: HEATWAVE_BURN });
+  const effect = t(`weather.${weather}.effect`, {
+    bolt: STORM_BOLT_DAMAGE,
+    charge: STORM_CHARGE,
+    burn: HEATWAVE_BURN,
+    fatigue: HEATWAVE_FATIGUE,
+  });
   if (weather === 'rain') return effect + rule('rainDouse') + rule('rainHeal');
   if (weather === 'heatwave') return effect + rule('heatBurn') + rule('heatEnemies') + rule('heatBlock');
   if (weather === 'snow') return effect + rule('snowPlays');

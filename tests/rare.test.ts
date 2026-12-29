@@ -224,9 +224,9 @@ describe('cards that do more in their own weather', () => {
     return [s.player.block - block, s.cauldron];
   };
   it('Forked Lightning and Static Shock in Storm', () => {
-    expect(after('forkedLightning', 'storm')).toEqual([4, []]);
+    expect(after('forkedLightning', 'storm')).toEqual([8, []]);
     expect(after('forkedLightning', 'clear')).toEqual([0, []]);
-    expect(after('staticShock', 'storm')).toEqual([0, ['spark']]);
+    expect(after('staticShock', 'storm')).toEqual([4, ['spark']]);
     expect(after('staticShock', 'clear')).toEqual([0, []]);
   });
   it('Twin Embers, Sunstrike and Ember Bolt in a Heatwave', () => {
@@ -304,10 +304,10 @@ describe('cards for Rain, Clear skies, potions and catching the sky', () => {
     play(s, 'strike', 0);
     expect(s.player.block).toBe(0); // Clear
     play(s, 'callLightning', 0);
-    expect(s.player.block).toBe(THUNDERHEAD_BLOCK);
+    expect(s.player.block).toBe(3 + THUNDERHEAD_BLOCK); // 3 from Call Lightning
     play(s, 'thunderhead'); // not an attack; two of them stack
     play(s, 'strike', 0);
-    expect(s.player.block).toBe(THUNDERHEAD_BLOCK * 3);
+    expect(s.player.block).toBe(3 + THUNDERHEAD_BLOCK * 3);
   });
 
   it('Noon Sun hits every enemy each turn, only in Clear skies, and can win the fight', () => {

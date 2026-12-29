@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { createCombat, endTurn, playCard, setWeather, type CombatSetup } from '../src/core/combat';
+import { createCombat, endTurn, enemyAttackDamage, playCard, setWeather, type CombatSetup } from '../src/core/combat';
 import { Rng } from '../src/core/rng';
 import type { CombatState, WeatherId } from '../src/core/types';
 import {
+  HEATWAVE_FATIGUE,
   STORM_BOLT_DAMAGE,
+  STORM_CHARGE,
   MIN_BROUGHT_TURNS,
   WEATHER_INTERVAL,
   advanceWeather,
@@ -200,6 +202,28 @@ describe('weather effects', () => {
     expect(bolts).toHaveLength(1);
     // Two Claws hit the player, plus the bolt.
     expect(before - total()).toBe(CLAW.damage * 2 + STORM_BOLT_DAMAGE);
+  });
+
+  it('lightning that strikes the player gives 1 more energy, next turn only', () => {
+    const s = newCombat({ enemies: ['stormCaller'], playerHp: 500, playerMaxHp: 500 }); // lightning can't hit it
+    lockWeather(s, 'storm');
+    endTurn(s);
+    expect(s.player.energy).toBe(s.player.maxEnergy + STORM_CHARGE);
+    s.player.exposed = false;
+    endTurn(s);
+    expect(s.player.energy).toBe(s.player.maxEnergy);
+  });
+
+  it('burning enemies hit for less, but only in a Heatwave', () => {
+    const s = newCombat({ enemies: ['cinderImp'] });
+    const [enemy] = s.enemies;
+    if (!enemy) throw new Error('no enemy');
+    const hit = { name: 'hit', damage: 10 };
+    expect(enemyAttackDamage(enemy, hit, 'heatwave')).toBe(10);
+    enemy.statuses.burn = 1;
+    expect(enemyAttackDamage(enemy, hit, 'heatwave')).toBe(10 - HEATWAVE_FATIGUE);
+    expect(enemyAttackDamage(enemy, hit, 'clear')).toBe(10);
+    expect(enemyAttackDamage(enemy, { ...hit, damage: 1 }, 'heatwave')).toBe(0);
   });
 
   it('the Storm Caller calls a Storm and is never hit by its lightning', () => {

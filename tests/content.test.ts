@@ -98,7 +98,8 @@ describe('weather-control cards', () => {
     const s = newCombat(['callLightning', 'defend', 'defend', 'defend', 'defend']);
     play(s, 'callLightning', 0);
     expect(s.weather.current).toBe('storm');
-    expect(s.enemies[0]?.hp).toBe(enemyHp('cinderImp') - 10);
+    expect(s.enemies[0]?.hp).toBe(enemyHp('cinderImp') - 8);
+    expect(s.player.block).toBe(3);
     expect(s.cauldron).toEqual(['spark']);
   });
 

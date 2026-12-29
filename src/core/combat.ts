@@ -25,7 +25,9 @@ import type {
 } from './types';
 import {
   HEATWAVE_BURN,
+  HEATWAVE_FATIGUE,
   STORM_BOLT_DAMAGE,
+  STORM_CHARGE,
   addToSky,
   advanceWeather,
   blockPersists,
@@ -432,7 +434,9 @@ export function enemyAttackDamage(enemy: EnemyState, move: EnemyMove, weather: W
   const attuned = move.attuned?.weather === weather ? (move.attuned.damage ?? 0) : 0;
   const hunting = playerExposed ? (move.exposedBonus ?? 0) : 0;
   const amount = modifyDamage((move.damage ?? 0) + attuned + hunting + (enemy.damageBonus ?? 0), move.element, weather);
-  return enemy.statuses.weak ? Math.floor(amount * WEAK_MULTIPLIER) : amount;
+  const dealt = enemy.statuses.weak ? Math.floor(amount * WEAK_MULTIPLIER) : amount;
+  // The heat wears out whoever is burning in it.
+  return weather === 'heatwave' && enemy.statuses.burn ? Math.max(0, dealt - HEATWAVE_FATIGUE) : dealt;
 }
 
 /** How much Block an enemy's move gives it in this weather. */
@@ -589,7 +593,8 @@ function startPlayerTurn(state: CombatState, before?: WeatherId): CombatEvent[] 
   if (state.status !== 'playing') return events;
 
   const first = state.turn === 1;
-  state.player.energy = state.player.maxEnergy - (first ? (rules.firstEnergy ?? 0) : 0);
+  state.player.energy = state.player.maxEnergy - (first ? (rules.firstEnergy ?? 0) : 0) + (state.player.charge ?? 0);
+  delete state.player.charge;
   if (state.turn % 2 === 1 && hasRelic(state, 'skyAnchor')) {
     state.player.energy += 1;
     events.push({ type: 'relic', relic: 'skyAnchor' });
@@ -1070,12 +1075,13 @@ function tickBurn(state: CombatState, ref: UnitRef): CombatEvent[] {
   return [{ type: 'damage', target: ref, amount: hpLost, blocked: 0, source: 'burn' }];
 }
 
-/** Storm lightning strikes a random unit out in the weather. */
+/** Storm lightning strikes a random unit out in the weather. It charges you: more energy next turn. */
 function stormBolt(state: CombatState): CombatEvent[] {
   const candidates = livingUnits(state, 'storm');
   if (candidates.length === 0) return [];
   const ref = withRng(state, (rng) => rng.pick(candidates));
   const { blocked, hpLost } = dealDamage(getUnit(state, ref), STORM_BOLT_DAMAGE);
+  if (ref.side === 'player') state.player.charge = STORM_CHARGE;
   const events: CombatEvent[] = [{ type: 'damage', target: ref, amount: hpLost, blocked, source: 'lightning' }];
   updateStatus(state);
   return events;

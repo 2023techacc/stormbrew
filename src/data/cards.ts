@@ -137,10 +137,11 @@ export const CARDS: Record<string, CardDef> = {
     target: 'enemy',
     effects: [
       { type: 'setWeather', weather: 'storm' },
-      { type: 'damage', amount: 10, element: 'spark' },
+      { type: 'damage', amount: 8, element: 'spark' },
       { type: 'addElement', element: 'spark' },
+      { type: 'block', amount: 3 },
     ],
-    text: 'Weather: Storm. Deal {damage}. Add ⚡.',
+    text: 'Weather: Storm. Deal {damage}. Add ⚡. 3 Block.',
   },
   firstFrost: {
     id: 'firstFrost',
@@ -309,8 +310,11 @@ export const CARDS: Record<string, CardDef> = {
     kind: 'attack',
     target: 'enemy',
     effects: [{ type: 'damage', amount: 9, element: 'spark' }],
-    attuned: { weather: 'storm', effects: [{ type: 'energy', amount: 1 }, { type: 'addElement', element: 'spark' }] },
-    text: 'Deal {damage}. In Storm: 1 energy, add ⚡.',
+    attuned: {
+      weather: 'storm',
+      effects: [{ type: 'energy', amount: 1 }, { type: 'addElement', element: 'spark' }, { type: 'block', amount: 4 }],
+    },
+    text: 'Deal {damage}. In Storm: 1 energy, add ⚡, 4 Block.',
   },
   undertow: {
     id: 'undertow',
@@ -378,12 +382,12 @@ export const CARDS: Record<string, CardDef> = {
     cost: 1,
     kind: 'skill',
     target: 'self',
-    attuned: { weather: 'storm', effects: [{ type: 'block', amount: 5 }] },
+    attuned: { weather: 'storm', effects: [{ type: 'block', amount: 8 }] },
     effects: [
       { type: 'addElement', element: 'spark' },
       { type: 'draw', amount: 1 },
     ],
-    text: 'Add ⚡. Draw 1. In Storm: 5 Block.',
+    text: 'Add ⚡. Draw 1. In Storm: 8 Block.',
   },
   rime: {
     id: 'rime',
@@ -485,8 +489,8 @@ export const CARDS: Record<string, CardDef> = {
     kind: 'attack',
     target: 'enemy',
     effects: [{ type: 'damage', amount: 10, element: 'spark' }],
-    attuned: { weather: 'storm', effects: [{ type: 'damage', amount: 6, element: 'spark', all: true }, { type: 'block', amount: 4 }] },
-    text: 'Deal {damage}. In Storm: 6 to ALL, 4 Block.',
+    attuned: { weather: 'storm', effects: [{ type: 'damage', amount: 6, element: 'spark', all: true }, { type: 'block', amount: 8 }] },
+    text: 'Deal {damage}. In Storm: 6 to ALL, 8 Block.',
   },
   whisk: {
     id: 'whisk',

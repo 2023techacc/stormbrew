@@ -58,8 +58,8 @@ Start run → Map (choose path) → Node
 |------------|-----------------------------------------------------------|--------------------------------------|
 | **Clear**  | No modifiers. The baseline.                                | —                                    |
 | **Rain**   | Fire damage −25%.                                          | Adds a free **Water** to every brew  |
-| **Storm**  | End of each round: a lightning bolt hits a random unit for 5. | Adds a free **Spark** to every brew  |
-| **Heatwave** | Everyone gains 1 Burn per turn. Fire damage +25%.       | Adds a free **Fire** to every brew   |
+| **Storm**  | End of each round: a lightning bolt hits a random unit for 5. If it hits you, you get 1 more energy next turn. | Adds a free **Spark** to every brew  |
+| **Heatwave** | Everyone gains 1 Burn per turn. Fire damage +25%. Burning enemies hit for 2 less. | Adds a free **Fire** to every brew   |
 | **Snow**   | Block is **not** removed at turn start (both sides).       | Adds a free **Frost** to every brew  |
 | *Later:* **Fog** | Intents hidden; 20% miss chance on attacks.         | Brew results hidden until resolved   |
 | *Later:* **Gale** | Top card of draw pile discarded each turn; Air +1. | Air elements count double            |
@@ -233,20 +233,20 @@ every recipe adds two distilled cards (a Flask and an Essence, §11), 121 in all
 - **Elements**: *Gather Ember / Dew / Stone / Gust*, *Twin Embers* (Heatwave:
   6 Block), *Deluge*,
   *Riptide* (deal 5, add 💧), *Gale Force* (7 to ALL, add 🌬️, draw 1), *Earthen Wall*
-  (14 Block, add 🪨🪨), *Static Charge* (add ⚡, draw 1; Storm: 5 Block), *Rime* (6 Block, add ❄️),
+  (14 Block, add 🪨🪨), *Static Charge* (add ⚡, draw 1; Storm: 8 Block), *Rime* (6 Block, add ❄️),
   *Catch the Sky* (costs 0: add the weather's element, 2 Block), *Fan the Flames*
   (4 Burn, 4 Block, add 🌬️).
 - **Brewing**: *Stir*, *Double Boil*, *Simmer* (5 Block, brew), *Catalyst*
   (the next brew works twice), *Boil Over* (costs 0: empty the cauldron, 10 damage per
   element), *Bottle It*, *Whisk* (brew, 2 Block, draw 2).
 - **Weather**: *Summon Rain*, *Clear Skies* (6 Block, draw 1), *Kindle* (Heatwave, 7 damage, add 🔥, 3 Block),
-  *Call Lightning* (Storm, 10 damage, add ⚡),
+  *Call Lightning* (Storm, 8 damage, add ⚡, 3 Block),
   *First Frost*, *Cloudburst* (Rain, 12 to ALL, 4 Block), *Shift Winds*, *Hold the Sky* (this weather for 3 turns, 7 Block, draw 1),
   *Scatter Clouds* (change the next weather, 4 Block), *Weather Front* (the next weather comes now), *Fog Bank*
   (6 Block, 1 Weak to ALL, change the next weather).
 - **Attuned** (§3.3): *Frostbite* (add ❄️; Snow: 2 Weak), *Sunstrike* (add 🔥; Heatwave:
-  4 Burn, 4 Block), *Static Shock* (Storm: +1 energy, add ⚡), *Undertow* (2 Block; Rain: draw 2),
-  *Clarity* (Clear: draw 3), *Forked Lightning* (Storm: 6 to ALL too, 4 Block),
+  4 Burn, 4 Block), *Static Shock* (Storm: +1 energy, add ⚡, 4 Block), *Undertow* (2 Block; Rain: draw 2),
+  *Clarity* (Clear: draw 3), *Forked Lightning* (Storm: 6 to ALL too, 8 Block),
   *Snowdrift* (8 Block; Snow: draw 2), *Heat Shimmer* (8 fire to ALL, add 🔥;
   Heatwave: 6 Block).
 - **Against enemy cauldrons**: *Pilfer* (6 Block if the enemy has a cauldron),
@@ -1958,3 +1958,26 @@ weather switched off in turns 1 to 3. What each part adds to the wins, in points
 | All of it, against Clear | +26 | +8 | +4 | +37 |
 
 The two weathers that hurt you also have the weaker elements: even without their harm (+15 and +17) they stay behind Rain and Snow.
+
+### 12.32 Storm and Heatwave pay for their risk
+
+Every weather keeps the same shape (one element, the same number of turns). Changed instead: lightning that hits you gives 1 more energy next
+turn; burning enemies hit for 2 less in a Heatwave. Hurting enemies more hardly helps. HP saved a fight by starting in the weather,
+against Clear (planned player's decks, levels Storm, Rain and Snow at 8, first test 2,064 fights ±0.4; Rain 1.6, Snow 2.6):
+
+| Storm | | Heatwave | |
+|---|---|---|---|
+| As it was | 0.8 | As it was | 0.1 |
+| Bolt does 8 or 10 to enemies | 1.1, 1.2 | 2 or 3 Burn for enemies | 0.2, 0.3 |
+| Hits whoever has the most HP | 1.1 | You don't burn | 1.7 |
+| Gives enemies 1 Weak | 1.3 | **Burning enemies hit for 2 less** | **1.5** |
+| **Gives you 1 energy** | **1.6** | The same, 3 less | 2.2 |
+
+Cards, two copies in their own weather with the new rules (1,431 and 1,618 fights, ±0.5; Raincoat in Rain 2.1, Frostbite in Snow 1.8, Kindle 2.0): the Storm cards saved
+nothing (-0.7 to 0.3). Now Static Shock also gives 4 Block in Storm (5 saved 2.5), Static Charge 8 instead of 5 (1.8), Forked Lightning 8
+instead of 4 (2.0), and Call Lightning 8 damage and 3 Block instead of 10 damage (8 and 5 saved 3.2). Ember Bolt with 5 Block in a Heatwave only saved 0.4 and
+stays as it was; Hearth (0.0) and Thunderhead (0.1) are still weak.
+
+Wins with each first weather, the heuristic player, points above Clear (1,200 runs, ±4) with Storm at 10: Rain +28, Snow +39, Storm +12 (about +9 before),
+Heatwave +18 (+3 before). With Heatwave at 10 it is still a trap (1.5% wins). Planned player all at 8 (200 runs, not trained on this):
+Storm 75.5%, Heatwave 41.5% (29% before), Clear 74%.

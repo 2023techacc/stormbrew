@@ -171,6 +171,8 @@ export interface PlayerState extends Combatant {
    * each turn but its harm (lightning, Heatwave Burn) can reach you.
    */
   exposed: boolean;
+  /** Extra energy next turn, from lightning that struck you. */
+  charge?: number;
 }
 
 export interface EnemyState extends Combatant {

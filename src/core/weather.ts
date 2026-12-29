@@ -16,7 +16,11 @@ export const MIN_BROUGHT_TURNS = 2;
 export const FORECAST_LENGTH = 2;
 
 export const STORM_BOLT_DAMAGE = 5;
+/** Lightning that strikes you gives you this much energy next turn. */
+export const STORM_CHARGE = 1;
 export const HEATWAVE_BURN = 1;
+/** In a Heatwave, each hit from a burning enemy deals this much less. */
+export const HEATWAVE_FATIGUE = 2;
 
 export const WEATHER_IDS: readonly WeatherId[] = ['clear', 'rain', 'storm', 'heatwave', 'snow'];
 
