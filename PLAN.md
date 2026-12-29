@@ -1912,3 +1912,17 @@ Winning decks have 4.5 defence-role cards (3.8 before) and still 7.4 attacks.
 
 Taken in fewer than 3 runs of 100: Shift Winds (never), Whisk, Noon Sun, Hearth, Clarity, Catalyst, Perfect Brew, Weather Front, Scatter Clouds,
 Ember Bolt, Cloudburst and Double Boil.
+
+### 12.30 The fight model knows the first weather
+
+New inputs: the weather fights start in (or that the sky decides), and how much of the deck does more in it. The planned player now
+chooses its first weather at a rest site with the model instead of trying it in short fights (which won no more, 76.5 against 78.5%, and took
+over half as long again a run), and values cards for the weather it starts in.
+
+Trained on 142,000 fights, 42,000 more than 12.29, so part of the gain may come from the extra fights. Won with all at 8: 78.5% (12.29's
+model 69%, the same 400 runs, ±4). All at 9: 25.5% (24.5%, no real difference). 48 of 48 without levels.
+
+First weather at the end of 200 runs with all at 8, before and now: Clear (not changed, mostly) 78 and 62%, Snow 14 and 28%, Rain 7
+and 10%, Storm 2 and 0%, Heatwave never. Decks that start in Snow have 0.84 cards for it (0.33 before), nearly all Frostbite; decks that start in
+Rain 0.67 (1.14 before, but only 14 and 20 runs). They won 98% (Snow) and 90% (Rain) against 62% for Clear, which isn't a fair comparison: runs that end early never
+got to choose.

@@ -569,7 +569,7 @@ export function chooseFirstWeather(run: RunState, weather: WeatherId): void {
 }
 
 /** The weather the next fight starts in, or null if it is drawn from the sky (Cloud Seed). */
-export function firstWeather(run: RunState): WeatherId | null {
+export function firstWeather(run: Pick<RunState, 'firstWeather' | 'relics'>): WeatherId | null {
   return firstWeatherOf(run.firstWeather, run.relics);
 }
 

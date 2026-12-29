@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { BOSS_ID } from '../../src/core/map';
 import { beltSize, createRun, startFight, type RunState } from '../../src/core/run';
 import { Rng } from '../../src/core/rng';
+import { WEATHER_IDS } from '../../src/core/weather';
 import { RARE_POOL, REWARD_POOL } from '../../src/data/cards';
 import { DISTILLED_CARDS } from '../../src/data/distilled';
 import { LADDER_IDS, NO_LEVELS, maxLevel, type Levels } from '../../src/data/levels';
@@ -58,6 +59,7 @@ function randomRun(rng: Rng): RunState {
   run.relics.push(...rng.shuffle(BOSS_RELIC_POOL).slice(0, act - 1));
   for (let i = rng.int(0, 2); i > 0; i--) run.sky.splice(rng.int(0, run.sky.length - 1), 1);
   for (let i = rng.int(0, 3); i > 0; i--) run.sky.push(rng.pick(SKY_POOL));
+  if (rng.next() < 0.7) run.firstWeather = rng.pick(WEATHER_IDS);
   run.potions = Array.from({ length: rng.int(0, beltSize(run)) }, () => rng.pick(POTION_POOL));
   run.maxHp += rng.int(-1, 3) * 5 + (run.relics.includes('heartyStew') ? 10 : 0);
   run.hp = Math.round(run.maxHp * (0.5 + 0.5 * rng.next()));
@@ -92,6 +94,7 @@ function playedRuns(rng: Rng, model: FightModel): RunState[] {
     if (rng.next() < 0.5) rng.pick(run.deck).infusion = rng.pick(ELEMENTS);
     if (rng.next() < 0.4) run.relics.push(...rng.shuffle(RELIC_POOL.filter((id) => !run.relics.includes(id))).slice(0, 1));
     if (rng.next() < 0.3) run.sky.push(rng.pick(SKY_POOL));
+    if (rng.next() < 0.4) run.firstWeather = rng.pick(WEATHER_IDS);
     run.hp = Math.max(1, Math.round(run.maxHp * (0.3 + 0.7 * rng.next())));
   }
   return rng.shuffle(runs);

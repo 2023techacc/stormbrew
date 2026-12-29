@@ -1,5 +1,5 @@
-import type { RunState } from '../../src/core/run';
-import type { CardDef, DeckCard, Effect, ElementId } from '../../src/core/types';
+import { firstWeather, type RunState } from '../../src/core/run';
+import type { CardDef, DeckCard, Effect, ElementId, WeatherId } from '../../src/core/types';
 import { ACTS } from '../../src/data/acts';
 import { CARDS, getCard } from '../../src/data/cards';
 import { DISTILLED_CARDS } from '../../src/data/distilled';
@@ -9,7 +9,7 @@ import { getSkyCard } from '../../src/data/sky';
 
 /**
  * What the fight model (fightModel.ts) knows about a fight before it starts:
- * the deck, relics, potions, sky and weather levels, the enemies and the
+ * the deck, relics, potions, sky, first weather and weather levels, the enemies and the
  * player's HP, as a list of numbers. Training data and predictions both come
  * from here, so they can't drift apart; FEATURE_NAMES is stored with the
  * trained model and checked when it is loaded.
@@ -78,6 +78,11 @@ function cardTraits(id: string): number[] {
   return traits;
 }
 
+/** Lasting cards that work in one weather, without being Attuned to it. */
+const LASTING_WEATHER: Partial<Record<string, WeatherId>> = { noonSun: 'clear', thunderhead: 'storm' };
+/** The weather a card does more in, if there is one. */
+const suitedTo = (id: string): WeatherId | undefined => getCard(id).attuned?.weather ?? LASTING_WEATHER[id];
+
 export const FEATURE_NAMES: readonly string[] = [
   'deckSize',
   ...CARD_IDS.map((id) => `card:${id}`),
@@ -86,6 +91,9 @@ export const FEATURE_NAMES: readonly string[] = [
   ...RELIC_IDS.map((id) => `relic:${id}`),
   ...WEATHERS.map((id) => `sky:${id}`),
   'skyTurns',
+  ...WEATHERS.map((id) => `first:${id}`),
+  'first:sky',
+  'firstSuits',
   'potions',
   'hp',
   'maxHp',
@@ -101,7 +109,7 @@ const at = (name: string): number => {
 const TRAITS_AT = at(`trait:${TRAITS[0]}`);
 export const HP_AT = at('hp');
 
-export type RunLike = Pick<RunState, 'deck' | 'relics' | 'potions' | 'sky' | 'hp' | 'maxHp' | 'levels'>;
+export type RunLike = Pick<RunState, 'deck' | 'relics' | 'potions' | 'sky' | 'firstWeather' | 'hp' | 'maxHp' | 'levels'>;
 
 /** A run's features without the enemies: add those with `withEnemies`. */
 export function runFeatures(run: RunLike): Float64Array {
@@ -118,6 +126,10 @@ export function runFeatures(run: RunLike): Float64Array {
     if (card.infusion) add(at(`infused:${card.infusion}`), share);
   }
   for (const id of run.relics) add(at(`relic:${id}`), 1);
+  const first = firstWeather(run);
+  add(at(`first:${first ?? 'sky'}`), 1);
+  // How much of the deck does more in the weather fights start in.
+  if (first) add(at('firstSuits'), run.deck.filter((card) => suitedTo(card.id) === first).length * share);
   for (const id of run.sky) {
     const card = getSkyCard(id);
     add(at(`sky:${card.weather}`), (card.turns / 3) * (5 / run.sky.length));

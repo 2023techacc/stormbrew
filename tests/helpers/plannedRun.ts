@@ -15,6 +15,7 @@ import {
   canInfuse,
   chooseFirstWeather,
   currentNode,
+  firstWeather,
   infuseCard,
   relicsLeft,
   removeCard,
@@ -25,11 +26,11 @@ import {
   beltSize,
 } from '../../src/core/run';
 import type { ElementId } from '../../src/core/types';
+import { WEATHER_IDS } from '../../src/core/weather';
 import { ACTS, LAST_ACT, getAct } from '../../src/data/acts';
 import { RARE_POOL, REWARD_POOL } from '../../src/data/cards';
 import type { EventOption, EventOutcome } from '../../src/data/events';
 import { levelRule } from '../../src/data/levels';
-import { bestFirstWeather } from './firstWeather';
 import { FightModel } from './fightModel';
 import trained from './fightModel.json';
 import type { RunPolicy } from './smartplay';
@@ -93,7 +94,12 @@ export function plannedPolicy(model: FightModel, options: PlanOptions = PLAN): R
   const changed = (run: RunState, change: Partial<RunState>): RunState => ({ ...run, ...change });
   const withCard = (run: RunState, id: string) => changed(run, { deck: [...run.deck, { id }] });
   const withRelic = (run: RunState, id: string) =>
-    changed(run, { relics: [...run.relics, id], maxHp: run.maxHp + (id === 'heartyStew' ? 10 : 0) });
+    changed(run, {
+      relics: [...run.relics, id],
+      maxHp: run.maxHp + (id === 'heartyStew' ? 10 : 0),
+      // The Thunder Drum's Storm replaces the weather chosen before.
+      ...(id === 'thunderDrum' ? { firstWeather: undefined } : {}),
+    });
   const without = <T>(items: readonly T[], index: number) => items.filter((_, i) => i !== index);
   const withInfusion = (run: RunState, index: number, infusion: ElementId) =>
     changed(run, { deck: run.deck.map((c, i) => (i === index ? { ...c, infusion } : c)) });
@@ -127,6 +133,9 @@ export function plannedPolicy(model: FightModel, options: PlanOptions = PLAN): R
   };
   const bestChart = (run: RunState) =>
     best(run, run.sky.flatMap((_, i) => (skyRemovalBlocked(run, i) ? [] : [i])), (i) => changed(run, { sky: without(run.sky, i) }));
+
+  const bestStart = (run: RunState) =>
+    best(run, WEATHER_IDS.filter((id) => id !== firstWeather(run)), (id) => changed(run, { firstWeather: id }));
 
   /** What a random relic, or the best of some random cards, usually saves. */
   const relicGain = (run: RunState, rng: Rng) => {
@@ -253,7 +262,7 @@ export function plannedPolicy(model: FightModel, options: PlanOptions = PLAN): R
     visitRest(run, rng) {
       const value = ahead(run, rng);
       const infusion = bestInfusion(run);
-      const weather = bestFirstWeather(run, rng);
+      const weather = bestStart(run);
       const healed = value(run.hp + restHealAmount(run)) - value(run.hp);
       if (healed >= Math.max(infusion.gain, weather.gain, 0) * options.lasting) rest(run);
       else if (weather.item && weather.gain > infusion.gain) chooseFirstWeather(run, weather.item);
