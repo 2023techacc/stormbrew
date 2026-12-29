@@ -56,7 +56,7 @@ Start run → Map (choose path) → Node
 
 | Weather    | Global effect (everyone)                                  | Brewing interaction                  |
 |------------|-----------------------------------------------------------|--------------------------------------|
-| **Clear**  | No modifiers. The baseline.                                | —                                    |
+| **Clear**  | Out in the open, draw 1 more card each turn (§12.37).        | —                                    |
 | **Rain**   | Fire damage −25%.                                          | Adds a free **Water** to every brew  |
 | **Storm**  | End of each round: a lightning bolt hits a random unit for 5. If it hits you, you get 1 more energy next turn. | Adds a free **Spark** to every brew  |
 | **Heatwave** | Everyone gains 1 Burn per turn. Fire damage +25%. Attack cards deal 5 more to burning enemies. | Adds a free **Fire** to every brew   |
@@ -2093,4 +2093,30 @@ about 2 HP a fight. Losing an element to new weather and HP to reshuffling were 
 the guard were eased: **39.5%** (215 runs, ±6.5), 3.8 starting weathers a run (2.0 before).
 
 Taken when offered, all at 8: Snow 87, Rain 79, Storm 56, **Heatwave 48**, Clear 0%. Heatwave was never chosen before; now Clear is the one nobody wants.
-The planned player was trained again (129,000 fights, R2 0.79) and weighs all five weathers for each choice; it doesn't know tuned cards, so it values one as 1.5 infusions.
+The planned player was trained again and weighs all five weathers for each choice.
+
+### 12.37 Clear skies draw a card, and win rates by level
+
+Clear did nothing while the others drop an element, so nobody chose it. HP saved a fight against the old Clear, the same fights
+started in each (all at 8, 482 fights, ±1.0): Snow 2.6, Rain 2.4, Storm 0.4, Heatwave -0.4; Clear with **1 more card a turn 1.2**, 2 more cards 1.2,
+1 energy 1.8, a card and 1 energy every other turn 2.8, both every turn 3.5. A second card adds nothing without energy to play it.
+
+**In the game:** out in the open in Clear skies you draw 1 more card each turn; under cover you don't. That puts Clear between the others without
+an element, and the Sunlit Lantern adds another card. Chosen when offered (planned player): 51% without levels, 34 to 42% on most, 22% with all at 8 (0% before).
+
+Win rates. Heuristic player: 1,200 runs (±3). Planned player, trained again on 71,000 fights (R2 0.77): 120 runs (±9 at most).
+
+| Levels | Heuristic | Planned |
+|---|---|---|
+| None | 97.9% | 99% |
+| Storm 10 | 74.7% | 100% |
+| Rain 10 | 75.6% | 100% |
+| Snow 10 | 64.9% | 100% |
+| Heatwave 10 | 52.1% | 100% |
+| All at 3 | 57.3% | 100% |
+| All at 5 | 10.7% | 99% |
+| All at 8 | 0% | 49% |
+| All at 10 | not run | 1% |
+
+Open: the planned player now knows of tuned cards, but takes tuning in 0 to 5% of rests. The model only sees how much of the deck is tuned, not which
+card, though tuning a random card measured best in §12.36. Heatwave is chosen 2 to 8% of the time except at all 8 (29%) and all 10 (57%).
