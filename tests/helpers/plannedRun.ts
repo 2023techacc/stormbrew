@@ -60,9 +60,6 @@ export interface PlanOptions {
   distill: number;
 }
 
-/** What tuning a card saves in a fight against infusing the best one: 2.8 HP and 1.8 (PLAN §12.36). The model doesn't know tuned cards. */
-const TUNING = 1.5;
-
 export const PLAN: PlanOptions = { death: 150, gold: 0.03, later: 0.7, lasting: 0.15, carry: 0.1, distill: 12 };
 
 /** Event outcomes that last for the rest of the run. */
@@ -304,11 +301,11 @@ export function plannedPolicy(model: FightModel, options: PlanOptions = PLAN): R
       const value = ahead(run, rng);
       const infusion = bestInfusion(run);
       const healed = value(run.hp + restHealAmount(run)) - value(run.hp);
-      const tunable = run.deck.flatMap((card, i) => (canTune(card) ? [i] : []));
-      const [first] = tunable;
-      const tuning = first === undefined ? 0 : infusion.gain * TUNING;
-      if (healed >= Math.max(infusion.gain, tuning, 0) * options.lasting) rest(run);
-      else if (first !== undefined) tuneCard(run, rng.pick(tunable));
+      const tuning = best(run, distinct(run, (i) => canTune(run.deck[i] ?? { id: '' })), (index) =>
+        changed(run, { deck: run.deck.map((c, i) => (i === index ? { ...c, tuned: true as const } : c)) }),
+      );
+      if (healed >= Math.max(infusion.gain, tuning.gain, 0) * options.lasting) rest(run);
+      else if (tuning.item !== undefined && tuning.gain > infusion.gain) tuneCard(run, tuning.item);
       else if (infusion.item) infuseCard(run, infusion.item.index, infusion.item.element);
     },
 

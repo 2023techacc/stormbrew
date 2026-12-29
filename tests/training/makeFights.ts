@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { BOSS_ID } from '../../src/core/map';
-import { beltSize, createRun, startFight, type RunState } from '../../src/core/run';
+import { beltSize, canTune, createRun, startFight, type RunState } from '../../src/core/run';
 import { Rng } from '../../src/core/rng';
 import { WEATHER_IDS } from '../../src/core/weather';
 import { RARE_POOL, REWARD_POOL } from '../../src/data/cards';
@@ -55,6 +55,7 @@ function randomRun(rng: Rng): RunState {
   }
   while (run.deck.length < 5) run.deck.push({ id: rng.pick(common) });
   for (const card of run.deck) if (rng.next() < 0.12) card.infusion = rng.pick(ELEMENTS);
+  for (const card of run.deck) if (canTune(card) && rng.next() < 0.25) card.tuned = true;
   run.relics.push(...rng.shuffle(RELIC_POOL).slice(0, rng.int(act - 1, act * 3 + 1)));
   run.relics.push(...rng.shuffle(BOSS_RELIC_POOL).slice(0, act - 1));
   for (let i = rng.int(0, 2); i > 0; i--) run.sky.splice(rng.int(0, run.sky.length - 1), 1);
@@ -92,6 +93,7 @@ function playedRuns(rng: Rng, model: FightModel): RunState[] {
       run.deck.push({ id: rng.pick(kind < 0.5 ? REWARD_POOL : kind < 0.75 ? RARE_POOL : Object.keys(DISTILLED_CARDS)) });
     }
     if (rng.next() < 0.5) rng.pick(run.deck).infusion = rng.pick(ELEMENTS);
+    for (const card of run.deck) if (canTune(card) && rng.next() < 0.3) card.tuned = true;
     if (rng.next() < 0.4) run.relics.push(...rng.shuffle(RELIC_POOL.filter((id) => !run.relics.includes(id))).slice(0, 1));
     if (rng.next() < 0.3) run.sky.push(rng.pick(SKY_POOL));
     run.weatherChoices = [rng.pick(WEATHER_IDS)];

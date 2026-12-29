@@ -15,6 +15,8 @@ export const MIN_BROUGHT_TURNS = 2;
 /** How many upcoming weathers are generated ahead of time. */
 export const FORECAST_LENGTH = 2;
 
+/** Clear skies drop no element: out in the open, you draw this many more cards each turn instead. */
+export const CLEAR_DRAW = 1;
 export const STORM_BOLT_DAMAGE = 5;
 /** Lightning that strikes you gives you this much energy next turn. */
 export const STORM_CHARGE = 1;

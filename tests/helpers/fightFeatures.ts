@@ -93,6 +93,7 @@ export const FEATURE_NAMES: readonly string[] = [
   'skyTurns',
   ...WEATHERS.map((id) => `first:${id}`),
   'firstSuits',
+  'tuned',
   'potions',
   'hp',
   'maxHp',
@@ -122,12 +123,13 @@ export function runFeatures(run: RunLike, first: WeatherId): Float64Array {
   for (const card of run.deck as readonly DeckCard[]) {
     add(at(`card:${card.id}`), share);
     cardTraits(card.id).forEach((value, i) => add(TRAITS_AT + i, value * share));
+    if (card.tuned) add(at('tuned'), share);
     if (card.infusion) add(at(`infused:${card.infusion}`), share);
   }
   for (const id of run.relics) add(at(`relic:${id}`), 1);
   add(at(`first:${first}`), 1);
   // How much of the deck does more in the weather fights start in.
-  add(at('firstSuits'), run.deck.filter((card) => suitedTo(card.id) === first).length * share);
+  add(at('firstSuits'), run.deck.filter((card) => card.tuned || suitedTo(card.id) === first).length * share);
   for (const id of run.sky) {
     const card = getSkyCard(id);
     add(at(`sky:${card.weather}`), (card.turns / 3) * (5 / run.sky.length));

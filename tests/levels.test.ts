@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { HAND_SIZE, brewEffects, drawCards, playCard, HEALING_PER_FIGHT, healingLimit, endTurn, setWeather, usePotion } from '../src/core/combat';
+import { CLEAR_DRAW } from '../src/core/weather';
 import { BOSS_ID, type MapNode } from '../src/core/map';
 import { MAX_RECENT, createRecords, parseRecords, recordRun, suggestedLevels, unlockedLevels } from '../src/core/records';
 import {
@@ -198,7 +199,7 @@ describe('weather levels', () => {
     state.turn = turn - 1;
     endTurn(state);
     const { burn = 0, weak = 0 } = state.player.statuses;
-    return { burn, weak, energy: state.player.energy - state.player.maxEnergy, hand: state.hand.length - HAND_SIZE, guard: state.enemies[0]?.block };
+    return { burn, weak, energy: state.player.energy - state.player.maxEnergy, hand: state.hand.length - HAND_SIZE - CLEAR_DRAW, guard: state.enemies[0]?.block };
   };
 
   it('Heatwave and Snow: some rules come round every few turns, in any weather', () => {
@@ -219,7 +220,7 @@ describe('weather levels', () => {
     for (const enemy of state.enemies) expect(enemy.block).toBe(5);
     expect(state.hand).toHaveLength(HAND_SIZE - 1);
     nextTurnIn(state, 'clear');
-    expect(state.hand).toHaveLength(HAND_SIZE);
+    expect(state.hand).toHaveLength(HAND_SIZE + CLEAR_DRAW);
     const run = createRun(1, at({ snow: 5 }));
     expect(rewardChoices(run)).toHaveLength(2);
     expect(rewardChoices(run, 'boss')).toHaveLength(2);

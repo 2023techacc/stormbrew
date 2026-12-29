@@ -24,6 +24,7 @@ import type {
   WeatherId,
 } from './types';
 import {
+  CLEAR_DRAW,
   HEATWAVE_BURN,
   HEATWAVE_FRENZY,
   STORM_BOLT_DAMAGE,
@@ -620,7 +621,8 @@ function startPlayerTurn(state: CombatState, before?: WeatherId): CombatEvent[] 
   const lantern = weather === 'clear' && hasRelic(state, 'sunlitLantern');
   if (lantern) events.push({ type: 'relic', relic: 'sunlitLantern' });
   const cold = (first ? (rules.firstDraw ?? 0) : 0) + (isEvery(rules.drawTurn, state.turn) ? 1 : 0);
-  events.push(...drawCards(state, HAND_SIZE + (lantern ? 1 : 0) - (hasRelic(state, 'philosophersStone') ? 1 : 0) - cold));
+  const sunny = weather === 'clear' && state.player.exposed ? CLEAR_DRAW : 0;
+  events.push(...drawCards(state, HAND_SIZE + sunny + (lantern ? 1 : 0) - (hasRelic(state, 'philosophersStone') ? 1 : 0) - cold));
   return events;
 }
 

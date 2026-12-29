@@ -17,7 +17,9 @@ import {
   usePotion,
   toggleExposure,
   type CombatSetup,
+  HAND_SIZE,
 } from '../src/core/combat';
+import { CLEAR_DRAW } from '../src/core/weather';
 import { findBrew } from '../src/core/brewing';
 import type { MapNode } from '../src/core/map';
 import {
@@ -274,7 +276,7 @@ describe('more relics', () => {
   it('the Sunlit Lantern draws an extra card in Clear skies', () => {
     const deck = Array<string>(12).fill('defend');
     const s = newCombat(['sunlitLantern'], { deck });
-    expect(s.hand).toHaveLength(6);
+    expect(s.hand).toHaveLength(HAND_SIZE + CLEAR_DRAW + 1);
     lockWeather(s, 'rain');
     endTurn(s);
     expect(s.hand).toHaveLength(5);

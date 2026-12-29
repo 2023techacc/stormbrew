@@ -12,6 +12,7 @@ import {
   toggleExposure,
   type CombatSetup,
 } from '../src/core/combat';
+import { CLEAR_DRAW } from '../src/core/weather';
 import { BOSS_ID, MAP_FLOORS, type MapNode, type NodeType } from '../src/core/map';
 import {
   BOSS_RELIC_CHOICES,
@@ -175,7 +176,7 @@ describe('boss relics in fights', () => {
     const s = newCombat({ relics: ['philosophersStone'] });
     expect(s.player.maxEnergy).toBe(PLAYER_MAX_ENERGY + 1);
     expect(s.cauldronSlots).toBe(CAULDRON_SLOTS);
-    expect(s.hand).toHaveLength(HAND_SIZE - 1);
+    expect(s.hand).toHaveLength(HAND_SIZE + CLEAR_DRAW - 1);
   });
 
   it('the Grand Grimoire draws a card and gives Block whenever you brew', () => {

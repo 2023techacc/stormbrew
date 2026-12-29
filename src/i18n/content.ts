@@ -1,5 +1,5 @@
 import type { CardDef, ElementId, WeatherId } from '../core/types';
-import { HEATWAVE_BURN, HEATWAVE_FRENZY, STORM_BOLT_DAMAGE, STORM_CHARGE } from '../core/weather';
+import { CLEAR_DRAW, HEATWAVE_BURN, HEATWAVE_FRENZY, STORM_BOLT_DAMAGE, STORM_CHARGE } from '../core/weather';
 import { ELEMENT_ICONS, distilledKind, distilledRecipe } from '../data/distilled';
 import { getAct } from '../data/acts';
 import { getEnemy } from '../data/enemies';
@@ -97,6 +97,7 @@ export function weatherName(weather: WeatherId): string {
 /** What a weather does. */
 export function weatherEffect(weather: WeatherId): string {
   return t(`weather.${weather}.effect`, {
+    draw: CLEAR_DRAW,
     bolt: STORM_BOLT_DAMAGE,
     charge: STORM_CHARGE,
     burn: HEATWAVE_BURN,
