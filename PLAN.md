@@ -2042,3 +2042,28 @@ things later, hide them there; the Grimoire still fills up by brewing.
 one of them out of level 10 wins 4 to 9%. They multiply: more Burn a turn (2), Burn that stays (7) and Burn that hurts more (9) turn three turns in the open from
 3 HP into 53 (9 under cover), since Burn is paid again every turn until it wears off. Leaving those three out wins 18%. Level 6 also stops Heatwaves from burning enemies, which
 takes away what the Heatwave gives attack cards.
+
+### 12.35 Tested, not built: more weathers in a run
+
+A run settles on one weather to start in, but fights don't stay in it. Planned player, all at 8 (155 runs): 93% of fights start in the
+same weather as the one before and a run starts fights in 2.0 different weathers, never a Heatwave. Inside a fight there are 2.7
+weathers in 7 turns, and 41% of turns are in the weather it started in.
+
+**Rules bound to a weather** (13 of the 40: 4 Rain, 6 Heatwave, 3 Snow) mostly tell you to stay out of that weather. What they cost in
+wins, one ladder at 10 (heuristic player, 600 runs each, ±5.5): starting in their own weather Heatwave 54, Snow 28, Rain 10 points; starting in
+another 6 to 12 (Rain's 2 to 9).
+
+**Ways to start in more weathers**, planned player, all at 8. *Without* means without those 13 rules (nothing put in their place):
+
+| Fights start in | Runs | Won | Different weathers a run |
+|---|---|---|---|
+| Now | 155 | 83% ±6 | 2.0 |
+| One weather an act, drawn | 166 | 63% ±7 | 2.7 |
+| A different one each fight, drawn | 166 | 61% ±7 | 4.8 |
+| The better of two drawn, never the last fight's | 119 | 83% ±7 | 3.9 |
+| Any but the last fight's | 109 | 93% ±5 | 2.4 |
+| Now, *without* | 160 | 94% ±4 | 2.1 |
+| The better of two, *without* | 160 | 96% ±3 | 4.3 |
+
+So overall rules alone don't bring more weathers into a run; a choice of two does, at no cost in wins. A Heatwave is still almost never chosen
+(0 to 2%), with or without its rules.
