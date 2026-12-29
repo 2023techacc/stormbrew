@@ -2120,3 +2120,34 @@ Win rates. Heuristic player: 1,200 runs (±3). Planned player, trained again on 
 
 Open: the planned player now knows of tuned cards, but takes tuning in 0 to 5% of rests. The model only sees how much of the deck is tuned, not which
 card, though tuning a random card measured best in §12.36. Heatwave is chosen 2 to 8% of the time except at all 8 (29%) and all 10 (57%).
+
+### 12.38 A stronger Heatwave
+
+In a Heatwave attack cards deal **12** more to burning enemies (5 before). HP saved a fight against starting in Clear (with its extra card), the same fights:
+
+| Fight starts in | All at 8 (505 fights, ±1.1) | All at 3 (558, ±0.5) |
+|---|---|---|
+| Rain, Snow | 1.6, 1.5 | 1.1, 1.0 |
+| Storm | -1.4 | 0.1 |
+| Heatwave with 5 (before) | -1.2 | 0.1 |
+| Heatwave with 8 | 0.3 | 0.4 |
+| **Heatwave with 12** | **1.7** | **0.7** |
+| 5, and the first attack each turn gives 1 energy | 2.2 | 1.0 |
+| 5, and the first attack gives 1 energy and draws 1 | 3.7 | 1.4 |
+| 8, and enemies gain 2 Burn a turn | 0.7 | 0.4 |
+
+The energy did as well, but energy is what a Storm gives; damage keeps the weathers apart.
+
+Planned player, trained again (R2 0.76), 120 runs each. Heatwave taken when offered, and wins (before, §12.37):
+
+| Levels | Heatwave taken | Wins |
+|---|---|---|
+| None | 28% (3) | 100% (99) |
+| All at 3 | 37% (2) | 99% (100) |
+| All at 5 | 46% (3) | 97.5% (99) |
+| Heatwave 10 | 54% (6) | 100% (100) |
+| All at 8 | 67% (29) | 55% ±9 (49 ±9) |
+| All at 10 | 98% (57) | 4% (1) |
+
+Heuristic player, one ladder at 10 (1,200 runs, ±3): Storm 82, Rain 83.5, Snow 76, Heatwave 63%; all at 3 72.5%, all at 5 17.5%. Part of the gain is
+that it now chooses a Heatwave more readily (`START_VALUE`). **Storm is now the weakest:** taken 6 to 11% on low levels (32 to 49% before), 25% with all at 8 or 10.
