@@ -59,7 +59,7 @@ Start run → Map (choose path) → Node
 | **Clear**  | Out in the open, draw 1 more card each turn (§12.37).        | —                                    |
 | **Rain**   | Fire damage −25%.                                          | Adds a free **Water** to every brew  |
 | **Storm**  | End of each round: a lightning bolt hits a random unit for 5. If it hits you, you get 1 more energy next turn. | Adds a free **Spark** to every brew  |
-| **Heatwave** | Everyone gains 1 Burn per turn. Fire damage +25%. Attack cards deal 5 more to burning enemies. | Adds a free **Fire** to every brew   |
+| **Heatwave** | Everyone gains 1 Burn per turn. Fire damage +25%. Attack cards deal 12 more to burning enemies. | Adds a free **Fire** to every brew   |
 | **Snow**   | Block is **not** removed at turn start (both sides).       | Adds a free **Frost** to every brew  |
 | *Later:* **Fog** | Intents hidden; 20% miss chance on attacks.         | Brew results hidden until resolved   |
 | *Later:* **Gale** | Top card of draw pile discarded each turn; Air +1. | Air elements count double            |

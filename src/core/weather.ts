@@ -22,7 +22,7 @@ export const STORM_BOLT_DAMAGE = 5;
 export const STORM_CHARGE = 1;
 export const HEATWAVE_BURN = 1;
 /** In a Heatwave, each hit from an attack card deals this much more to a burning enemy. */
-export const HEATWAVE_FRENZY = 5;
+export const HEATWAVE_FRENZY = 12;
 
 export const WEATHER_IDS: readonly WeatherId[] = ['clear', 'rain', 'storm', 'heatwave', 'snow'];
 

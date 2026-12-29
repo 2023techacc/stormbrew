@@ -450,7 +450,7 @@ function pickBossRelic(ids: readonly string[], rng: Rng): string | undefined {
 }
 
 /** How good each weather is for any deck, against one card made for it (PLAN §12.31). */
-const START_VALUE: Record<WeatherId, number> = { clear: 0, rain: 2, storm: 1, heatwave: 0.5, snow: 3 };
+const START_VALUE: Record<WeatherId, number> = { clear: 1, rain: 2, storm: 0.5, heatwave: 2, snow: 3 };
 
 function pickWeather(run: RunState): WeatherId | undefined {
   const value = (weather: WeatherId) => START_VALUE[weather] + run.deck.filter((card) => getCard(card.id).attuned?.weather === weather).length;
