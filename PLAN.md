@@ -2180,3 +2180,35 @@ starting in a Heatwave rather than in Rain or Snow (their mean), in fights of ru
 
 It is an Act 1 matter: 5.2 ±0.9 there and 1.3 ±1.9 later. With all at 10 81% of the fights are in Act 1, since few runs get further (44% with all at 8, 35% at 3).
 So the same three rules both end runs early and favour the Heatwave. Not changed yet.
+
+### 12.39 Plain level rules
+
+Rules that came round every few turns, or waited for a reshuffle, new weather or a second brew, are gone: 11 replaced (§5.8 has the new ones). Kept, since they are
+the same every turn: enemies recover 1 HP (Rain 5) and gain 1 Block from Act 2 (Snow 8).
+
+**The Heatwave no longer runs away.** In fights with all at 10 it was ahead of Rain and Snow by 4.5 ±0.9 HP a fight, now by 0.5 ±1.1 (368 fights, before the numbers below were eased).
+First Heatwave 9 took 2 HP a fight, Heatwave 10 another 10 max HP and Snow 10 added 2 Slush: Heatwave 10 then won 22% (heuristic player) and the second Slush alone cost 3 HP a
+fight. They are 1, 5 and 1 now.
+
+| Levels | Heuristic (1,200 runs, ±3) | before | Planned, trained again (120 runs) | before |
+|---|---|---|---|---|
+| Storm 10 | 82% | 82 | | |
+| Rain 10 | 83% | 83.5 | | |
+| Snow 10 | 76% | 76 | | |
+| Heatwave 10 | 42% | 63 | 100% | 100 |
+| All at 5 | 12% | 17.5 | 99% | 97.5 |
+| All at 8 | | | 74% ±8 | 55 ±9 |
+| All at 10 | | | 13% ±6 | 4 ±4 |
+
+Weather taken when offered (planned player):
+
+| Levels | Clear | Rain | Storm | Heatwave | Snow |
+|---|---|---|---|---|---|
+| All at 5 | 56% | 84 | 16 | 23 | 80 |
+| All at 8 | 80% | 79 | 14 | 35 | 54 |
+| All at 10 | 74% (27) | 73 (37) | 10 (25) | 79 (98) | 30 (80) |
+
+**The healing cap.** Healing up to 8 instead of 5 (without Storm 9) saves 0.1 HP a fight with all at 10 and nothing at 8, so that rule does next to nothing. No cap at all saves 0.2, but these
+players never drag a fight out on purpose, which is what the cap of 8 is for (§12.10). Not changed yet.
+
+Open: Storm is the weather nobody wants (10 to 16%).
