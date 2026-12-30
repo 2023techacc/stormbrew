@@ -58,7 +58,7 @@ Start run → Map (choose path) → Node
 |------------|-----------------------------------------------------------|--------------------------------------|
 | **Clear**  | Out in the open, draw 1 more card each turn (§12.37).        | —                                    |
 | **Rain**   | Fire damage −25%.                                          | Adds a free **Water** to every brew  |
-| **Storm**  | End of each round: a lightning bolt hits a random unit for 5. If it hits you, you get 1 more energy next turn. | Adds a free **Spark** to every brew  |
+| **Storm**  | Out in the open, 1 more energy each turn (§12.40). End of each round: a lightning bolt hits a random unit for 5. | Adds a free **Spark** to every brew  |
 | **Heatwave** | Everyone gains 1 Burn per turn. Fire damage +25%. Attack cards deal 12 more to burning enemies. | Adds a free **Fire** to every brew   |
 | **Snow**   | Block is **not** removed at turn start (both sides).       | Adds a free **Frost** to every brew  |
 | *Later:* **Fog** | Intents hidden; 20% miss chance on attacks.         | Brew results hidden until resolved   |
@@ -481,7 +481,7 @@ The rules are in `src/data/levels.ts`:
 | 6 | Bosses +10% HP | Shops sell 1 relic fewer | Start fights with 1 Weak | Elites and bosses start with 10 more Block |
 | 7 | From Act 2, enemy hits deal 1 more | Beating an act's boss washes away your gold and potions | Beating an act's boss costs 4 max HP | 1 Slush card (which does nothing) joins every fight |
 | 8 | Recover only 70% of your missing HP between acts | Carry 1 potion fewer | Enemies give you 1 more Burn or Weak each time | From Act 2, enemies gain 1 Block each turn |
-| 9 | Heal at most 5 HP in a fight, not 8 | From Act 2, your brews deal 5 less damage | Lose 1 HP at the start of each fight | Start with 1 more Strike |
+| 9 | Elites and bosses deal 1 more damage per hit | From Act 2, your brews deal 5 less damage | Lose 1 HP at the start of each fight | Start with 1 more Strike |
 | 10 | Each elite or boss attack costs at least 1 HP, even when blocked | 1 distill fewer in each act | Another 5 less max HP | 1 more Slush card joins every fight |
 
 - **No clashes**: every rule changes its own number, so no rule replaces or

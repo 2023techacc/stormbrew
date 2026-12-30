@@ -28,7 +28,7 @@ import {
   HEATWAVE_BURN,
   HEATWAVE_FRENZY,
   STORM_BOLT_DAMAGE,
-  STORM_CHARGE,
+  STORM_ENERGY,
   addToSky,
   advanceWeather,
   blockPersists,
@@ -126,14 +126,9 @@ export function lastingCount(state: CombatState, card: LastingId): number {
   return state.lasting[card] ?? 0;
 }
 
-/** How much healing this fight allows in all. */
-export function healingLimit(state: CombatState): number {
-  return state.rules?.healCap ?? HEALING_PER_FIGHT;
-}
-
 /** How much healing this fight still allows. */
 export function healingLeft(state: CombatState): number {
-  return state.healingLeft ?? healingLimit(state);
+  return state.healingLeft ?? HEALING_PER_FIGHT;
 }
 
 /** Whether the player can step under cover (the Storm Vow keeps them out in the open). */
@@ -562,8 +557,7 @@ function startPlayerTurn(state: CombatState): CombatEvent[] {
   }
   if (state.status !== 'playing') return events;
 
-  state.player.energy = state.player.maxEnergy - (first ? (rules.firstEnergy ?? 0) : 0) + (state.player.charge ?? 0);
-  delete state.player.charge;
+  state.player.energy = state.player.maxEnergy - (first ? (rules.firstEnergy ?? 0) : 0) + (weather === 'storm' && state.player.exposed ? STORM_ENERGY : 0);
   if (state.turn % 2 === 1 && hasRelic(state, 'skyAnchor')) {
     state.player.energy += 1;
     events.push({ type: 'relic', relic: 'skyAnchor' });
@@ -1039,13 +1033,12 @@ function tickBurn(state: CombatState, ref: UnitRef): CombatEvent[] {
   return [{ type: 'damage', target: ref, amount: hpLost, blocked: 0, source: 'burn' }];
 }
 
-/** Storm lightning strikes a random unit out in the weather. It charges you: more energy next turn. */
+/** Storm lightning strikes a random unit out in the weather. */
 function stormBolt(state: CombatState): CombatEvent[] {
   const candidates = livingUnits(state, 'storm');
   if (candidates.length === 0) return [];
   const ref = withRng(state, (rng) => rng.pick(candidates));
   const { blocked, hpLost } = dealDamage(getUnit(state, ref), STORM_BOLT_DAMAGE);
-  if (ref.side === 'player') state.player.charge = STORM_CHARGE;
   const events: CombatEvent[] = [{ type: 'damage', target: ref, amount: hpLost, blocked, source: 'lightning' }];
   updateStatus(state);
   return events;

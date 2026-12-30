@@ -12,7 +12,7 @@ import {
   toggleExposure,
   type CombatSetup,
 } from '../src/core/combat';
-import { CLEAR_DRAW } from '../src/core/weather';
+import { CLEAR_DRAW, STORM_ENERGY } from '../src/core/weather';
 import { BOSS_ID, MAP_FLOORS, type MapNode, type NodeType } from '../src/core/map';
 import {
   BOSS_RELIC_CHOICES,
@@ -201,7 +201,7 @@ describe('boss relics in fights', () => {
 
   it('the Thunder Drum: a Storm gives energy and spares you', () => {
     const s = newCombat({ relics: ['thunderDrum'], enemies: ['trainingDummy'], startWeather: 'storm' });
-    expect(s.player.energy).toBe(PLAYER_MAX_ENERGY + 1);
+    expect(s.player.energy).toBe(PLAYER_MAX_ENERGY + 1 + STORM_ENERGY);
     const events = endTurn(s);
     const bolts = events.filter((e) => e.type === 'damage' && e.source === 'lightning');
     expect(bolts).toHaveLength(1);

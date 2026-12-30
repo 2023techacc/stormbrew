@@ -5,7 +5,7 @@ import type { CombatState, WeatherId } from '../src/core/types';
 import {
   HEATWAVE_FRENZY,
   STORM_BOLT_DAMAGE,
-  STORM_CHARGE,
+  STORM_ENERGY,
   MIN_BROUGHT_TURNS,
   WEATHER_INTERVAL,
   advanceWeather,
@@ -204,11 +204,11 @@ describe('weather effects', () => {
     expect(before - total()).toBe(CLAW.damage * 2 + STORM_BOLT_DAMAGE);
   });
 
-  it('lightning that strikes the player gives 1 more energy, next turn only', () => {
-    const s = newCombat({ enemies: ['stormCaller'], playerHp: 500, playerMaxHp: 500 }); // lightning can't hit it
+  it('a Storm gives 1 more energy each turn, only out in the open', () => {
+    const s = newCombat({ enemies: ['stormCaller'], playerHp: 500, playerMaxHp: 500 });
     lockWeather(s, 'storm');
     endTurn(s);
-    expect(s.player.energy).toBe(s.player.maxEnergy + STORM_CHARGE);
+    expect(s.player.energy).toBe(s.player.maxEnergy + STORM_ENERGY);
     s.player.exposed = false;
     endTurn(s);
     expect(s.player.energy).toBe(s.player.maxEnergy);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { HAND_SIZE, MAX_POTIONS, brewEffects, playCard, HEALING_PER_FIGHT, healingLimit, endTurn, setWeather, usePotion } from '../src/core/combat';
+import { HAND_SIZE, MAX_POTIONS, brewEffects, playCard, endTurn, setWeather, usePotion } from '../src/core/combat';
 import { CLEAR_DRAW } from '../src/core/weather';
 import { BOSS_ID, type MapNode } from '../src/core/map';
 import { MAX_RECENT, createRecords, parseRecords, recordRun, suggestedLevels, unlockedLevels } from '../src/core/records';
@@ -244,9 +244,15 @@ describe('weather levels', () => {
     expect(rewardChoices(run, 'boss')).toHaveLength(2);
   });
 
-  it('Storm: less healing in a fight, and elites and bosses always hurt', () => {
-    expect(healingLimit(fightAt({ storm: 8 }))).toBe(HEALING_PER_FIGHT);
-    expect(healingLimit(fightAt({ storm: 9 }))).toBe(5);
+  it('Storm: elites and bosses hit harder, and always hurt', () => {
+    const bonus = (storm: number, node: MapNode['type'], act = 1) => {
+      const run = createRun(5, at({ storm }));
+      run.act = act;
+      placeAt(run, node);
+      return startFight(run).state.enemies[0]?.damageBonus ?? 0;
+    };
+    expect([bonus(8, 'elite'), bonus(9, 'elite'), bonus(9, 'boss'), bonus(9, 'fight')]).toEqual([0, 1, 1, 0]);
+    expect([bonus(9, 'boss', 2), bonus(9, 'fight', 2)]).toEqual([2, 1]);
     const hpAfterBlockedHit = (storm: number, node: MapNode['type']) => {
       const run = createRun(5, at({ storm }));
       placeAt(run, node);

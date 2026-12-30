@@ -43,8 +43,8 @@ export const LADDERS = {
     { id: 'enemyDamage', amount: 1 },
     /** Between acts you recover this % of your missing HP. */
     { id: 'actHeal', amount: 70 },
-    /** Brews and potions heal at most this much HP in a fight. */
-    { id: 'healCap', amount: 5 },
+    /** Elites and bosses deal this much more damage with every hit. */
+    { id: 'eliteDamage', amount: 1 },
     /** Each attack from an elite or boss (however many hits) costs you at least this much HP, whatever your Block. */
     { id: 'chip', amount: 1 },
   ],
@@ -144,7 +144,7 @@ export function validLevels(levels: Readonly<Levels>): boolean {
 
 /** The rules that work during a fight; the others change the run around it. */
 export const COMBAT_RULES = [
-  'healCap', 'chip', 'firstCatch', 'burnFades', 'enemyHeal', 'beltSlots', 'brewDamage',
+  'chip', 'firstCatch', 'burnFades', 'enemyHeal', 'beltSlots', 'brewDamage',
   'firstBlock', 'startBurn', 'startWeak', 'firstEnergy', 'statusExtra', 'fightHp',
   'startBlock', 'bossBlock', 'maxPlays', 'firstDraw', 'slush', 'moreSlush', 'enemyGuard',
 ] as const satisfies readonly LevelRuleId[];

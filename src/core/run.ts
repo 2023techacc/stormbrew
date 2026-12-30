@@ -294,7 +294,9 @@ export function startFight(run: RunState, weather: WeatherId | undefined = run.w
     enemies,
     startWeather: weather,
     enemyHpBonus: levelRule(run.levels, node.type === 'boss' ? 'bossHp' : isEliteFight(run, node) ? 'eliteHp' : 'enemyHp'),
-    enemyDamageBonus: run.act >= 2 ? levelRule(run.levels, 'enemyDamage') : undefined,
+    enemyDamageBonus:
+      (run.act >= 2 ? (levelRule(run.levels, 'enemyDamage') ?? 0) : 0) +
+      (node.type === 'boss' || isEliteFight(run, node) ? (levelRule(run.levels, 'eliteDamage') ?? 0) : 0),
     rules: {
       ...Object.fromEntries(COMBAT_RULES.map((id) => [id, levelRule(run.levels, id)])),
       chip: node.type === 'boss' || isEliteFight(run, node) ? levelRule(run.levels, 'chip') : undefined,

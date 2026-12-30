@@ -18,8 +18,8 @@ export const FORECAST_LENGTH = 2;
 /** Clear skies drop no element: out in the open, you draw this many more cards each turn instead. */
 export const CLEAR_DRAW = 1;
 export const STORM_BOLT_DAMAGE = 5;
-/** Lightning that strikes you gives you this much energy next turn. */
-export const STORM_CHARGE = 1;
+/** In a Storm, being out in the open gives you this much more energy each turn. */
+export const STORM_ENERGY = 1;
 export const HEATWAVE_BURN = 1;
 /** In a Heatwave, each hit from an attack card deals this much more to a burning enemy. */
 export const HEATWAVE_FRENZY = 12;

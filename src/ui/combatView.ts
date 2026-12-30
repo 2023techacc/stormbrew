@@ -8,7 +8,7 @@ import {
   canTakeCover,
   hasRelic,
   healingLeft,
-  healingLimit,
+  HEALING_PER_FIGHT,
   currentIntent,
   endTurn,
   enemyAttackDamage,
@@ -735,7 +735,7 @@ function renderRecipeBook(state: CombatState, known: (recipeId: string) => boole
     })
     .join(t('list.sep'));
   const rules = t('recipes.rules', { slots: state.cauldronSlots, catches, sludge: recipeText(SLUDGE.id) });
-  const healing = t('recipes.healing', { max: healingLimit(state), left: healingLeft(state) });
+  const healing = t('recipes.healing', { max: HEALING_PER_FIGHT, left: healingLeft(state) });
   return `
     <span class="overlay" data-action="close">
       <span class="recipe-panel" role="dialog" aria-label="${esc(t('recipes.title'))}" data-action="none">
