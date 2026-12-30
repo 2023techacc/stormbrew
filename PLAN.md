@@ -2165,3 +2165,19 @@ that it now chooses a Heatwave more readily (`START_VALUE`). **Storm is now the 
 
 12 and 11 differ by 0.0 ±0.1 at 3, 0.1 ±0.3 at 8 and 0.9 ±0.4 at 10. So at 8 a Heatwave with 12 is still 1.0 ±0.6 behind Rain and Snow, not level with
 them as the first test had it, while with all at 10 even 8 is ahead: this number can't fix that one.
+
+**Why a Heatwave runs away with all at 10.** Its fights are short, and the rules added at 9 and 10 bite harder the longer a fight lasts. HP saved a fight by
+starting in a Heatwave rather than in Rain or Snow (their mean), in fights of runs with all at 10 (1,283 and 1,115 fights):
+
+| Left out | Heatwave ahead by | Turns: Rain, Snow, Heatwave |
+|---|---|---|
+| Nothing | 4.5 ±0.9 (again: 4.2 ±1.0) | 8.3, 7.9, 4.4 |
+| All seven fight rules of levels 9 and 10 | -0.2 ±0.6 | 7.4, 7.0, 4.1 |
+| Less energy every 5 turns | 2.5 ±0.8 | |
+| New weather spills an element | 2.6 ±0.9 | |
+| Reshuffling costs HP | 2.8 ±0.9 | |
+| A card fewer every 4 turns | 3.4 ±0.9 | |
+| 1 HP through Block; the healing cap | 4.0, 4.0 ±1.0 | |
+
+It is an Act 1 matter: 5.2 ±0.9 there and 1.3 ±1.9 later. With all at 10 81% of the fights are in Act 1, since few runs get further (44% with all at 8, 35% at 3).
+So the same three rules both end runs early and favour the Heatwave. Not changed yet.
