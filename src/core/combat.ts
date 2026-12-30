@@ -65,9 +65,9 @@ export const SNOW_GLOBE_BLOCK = 3;
 /** Lasting cards: the Conductor's damage to every enemy when the weather changes, Steady Hands' Block per brew. */
 export const CONDUCTOR_DAMAGE = 8;
 export const STEADY_HANDS_BLOCK = 4;
-/** Rising Tide's damage per 💧 added, and Noon Sun's each turn in Clear skies; both to every enemy. */
+/** Rising Tide's damage per 💧 added, and Noon Sun's per card played for 0 in Clear skies; both to every enemy. */
 export const RISING_TIDE_DAMAGE = 4;
-export const NOON_SUN_DAMAGE = 15;
+export const NOON_SUN_DAMAGE = 12;
 /** Open Sky's Block for each element the weather drops (it also draws a card). */
 export const OPEN_SKY_BLOCK = 3;
 /** Thunderhead's damage to every enemy for each energy left at the end of a turn in a Storm. */
@@ -140,6 +140,12 @@ export function canTakeCover(state: CombatState): boolean {
 export function isAttuned(card: CardInstance, weather: WeatherId): boolean {
   const { attuned } = getCard(card.defId);
   return attuned !== undefined && (card.tuned === true || attuned.weather === weather);
+}
+
+/** What a card costs in this weather: some are free while Attuned. */
+export function cardCost(card: CardInstance, weather: WeatherId): number {
+  const def = getCard(card.defId);
+  return def.attuned?.free && isAttuned(card, weather) ? 0 : def.cost;
 }
 
 /** A card's effects in this weather: its own, its Attuned bonus, then its infusion's element. */
@@ -244,7 +250,7 @@ export function cannotPlayReason(state: CombatState, card: CardInstance): string
   const limit = state.rules?.maxPlays;
   if (limit && (state.played ?? 0) >= limit) return t('err.playLimit', { n: limit });
   const effects = cardEffects(card, state.weather.current);
-  if (getCard(card.defId).cost > state.player.energy) return t('err.noEnergy');
+  if (cardCost(card, state.weather.current) > state.player.energy) return t('err.noEnergy');
   if (usesCauldronOnly(effects) && state.cauldron.length === 0) return t('err.emptyCauldron');
   return null;
 }
@@ -305,13 +311,18 @@ export function playCard(state: CombatState, uid: number, targetIndex?: number):
 
   // Attuned bonuses count the weather the card is played in.
   const effects = cardEffects(card, state.weather.current);
-  state.player.energy -= def.cost;
+  const cost = cardCost(card, state.weather.current);
+  const suns = cost === 0 && state.weather.current === 'clear' ? lastingCount(state, 'noonSun') : 0;
+  state.player.energy -= cost;
   state.hand = state.hand.filter((c) => c.uid !== uid);
   state.played = (state.played ?? 0) + 1;
   const events = applyEffects(state, effects, target, def.kind === 'attack');
   // Discard after resolving, so a card that draws can't draw itself. A Lasting card leaves the fight instead.
   if (def.kind !== 'power' && !def.once) state.discardPile.push(card);
   updateStatus(state);
+  if (suns > 0 && state.status === 'playing') {
+    events.push({ type: 'lastingEffect', card: 'noonSun' }, ...damageAll(state, NOON_SUN_DAMAGE * suns));
+  }
   return { ok: true, events };
 }
 
@@ -551,10 +562,6 @@ function startPlayerTurn(state: CombatState): CombatEvent[] {
 
   const first = state.turn === 1;
   if (!(rules.firstCatch && first)) events.push(...catchWeather(state));
-  const suns = weather === 'clear' ? lastingCount(state, 'noonSun') : 0;
-  if (suns > 0 && state.status === 'playing') {
-    events.push({ type: 'lastingEffect', card: 'noonSun' }, ...damageAll(state, NOON_SUN_DAMAGE * suns));
-  }
   if (state.status !== 'playing') return events;
 
   state.player.energy = state.player.maxEnergy - (first ? (rules.firstEnergy ?? 0) : 0) + (weather === 'storm' && state.player.exposed ? STORM_ENERGY : 0);
@@ -825,9 +832,11 @@ function applyEffects(state: CombatState, effects: readonly Effect[], target?: n
         break;
       }
       case 'blockDamage':
+      case 'playedDamage':
         for (const index of targets(false)) {
           const enemy = state.enemies[index] as EnemyState;
-          const { blocked, hpLost } = dealDamage(enemy, playerAttackDamage(state, state.player.block, undefined) + frenzy(state, enemy, attackCard));
+          const amount = effect.type === 'blockDamage' ? state.player.block : effect.each * (state.played ?? 0);
+          const { blocked, hpLost } = dealDamage(enemy, playerAttackDamage(state, amount, undefined) + frenzy(state, enemy, attackCard));
           events.push({ type: 'damage', target: { side: 'enemy', index }, amount: hpLost, blocked });
         }
         updateStatus(state);

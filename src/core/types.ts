@@ -61,7 +61,9 @@ export type Effect =
   /** Doubles the player's Block. */
   | { type: 'doubleBlock' }
   /** Deals damage equal to the player's Block to the target. */
-  | { type: 'blockDamage' };
+  | { type: 'blockDamage' }
+  /** Deals this much for each card played this turn, itself included, in one hit. */
+  | { type: 'playedDamage'; each: number };
 
 /** Lasting cards ('power') leave the fight when played; their effect stays. */
 export type CardKind = 'attack' | 'skill' | 'power';
@@ -76,8 +78,8 @@ export interface CardDef {
   kind: CardKind;
   target: CardTarget;
   effects: Effect[];
-  /** Attuned: extra effects when the card is played in this weather. */
-  attuned?: { weather: WeatherId; effects: Effect[] };
+  /** Attuned: extra effects when the card is played in this weather. A `free` card costs 0 in it. */
+  attuned?: { weather: WeatherId; effects: Effect[]; free?: true };
   /** Rare cards are offered less often (see core/run.ts); other cards are common. */
   rarity?: 'rare';
   /** Rules text. `{damage}` is replaced with the card's current damage. */

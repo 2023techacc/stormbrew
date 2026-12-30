@@ -33,6 +33,9 @@ function traitsOf(def: CardDef): Record<Trait, number> {
       case 'damage':
         traits[e.all ? 'damageAll' : 'damage'] += (e.amount / 10) * share;
         break;
+      case 'playedDamage':
+        traits.damage += ((e.each * 3) / 10) * share;
+        break;
       case 'potionDamage':
         traits.damage += ((e.amount + e.each) / 10) * share;
         break;
@@ -68,6 +71,7 @@ function traitsOf(def: CardDef): Record<Trait, number> {
   };
   for (const e of def.effects) add(e, 1);
   for (const e of def.attuned?.effects ?? []) add(e, 0.3);
+  if (def.attuned?.free) traits.cost -= def.cost * 0.3;
   traits.attuned = def.attuned ? 1 : 0;
   return traits;
 }

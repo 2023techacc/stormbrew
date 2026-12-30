@@ -177,6 +177,7 @@ export const CARD_ICONS: Record<string, string> = {
   raincoat: '🧥',
   tidalWave: '🏄',
   sunbeam: '🌻',
+  dazzle: '🔆',
   basking: '⛱️',
   flaskToss: '🏹',
   skyfall: '🌠',

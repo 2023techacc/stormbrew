@@ -672,6 +672,11 @@ button {
   font-size: 0.85rem;
 }
 
+/* Costs less than usual right now. */
+.card-cost.cheaper {
+  background: #7ee08a;
+}
+
 .card-name {
   font-weight: 700;
   /* Long words shrink to fit the card (--name-em is the longest word's width). */

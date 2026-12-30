@@ -108,6 +108,9 @@ export function effectsValue(effects: readonly Effect[], enemies = 1): number {
       case 'lasting':
         value += LASTING_VALUE[e.card] * 0.6;
         break;
+      case 'playedDamage':
+        value += e.each * 3 * W_ENEMY;
+        break;
       case 'potionDamage':
         value += (e.amount + e.each) * W_ENEMY;
         break;

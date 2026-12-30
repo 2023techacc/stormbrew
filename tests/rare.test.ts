@@ -9,6 +9,8 @@ import {
   RISING_TIDE_DAMAGE,
   STEADY_HANDS_BLOCK,
   THUNDERHEAD_DAMAGE,
+  WEAK_MULTIPLIER,
+  cannotPlayReason,
   createCombat,
   endTurn,
   playCard,
@@ -27,7 +29,7 @@ import {
 } from '../src/core/run';
 import { SAVE_VERSION, makeRunSave, parseRunSave } from '../src/core/save';
 import type { CombatState } from '../src/core/types';
-import { CARDS, RARE_POOL, REWARD_POOL } from '../src/data/cards';
+import { CARDS, RARE_POOL, REWARD_POOL, getCard } from '../src/data/cards';
 import type { MapNode } from '../src/core/map';
 
 const DUMMY_HP = 999;
@@ -263,8 +265,8 @@ describe('cards for Rain, Clear skies, potions and catching the sky', () => {
     expect(inWeather('raincoat', 'rain')).toEqual([9, 0, 0, 2]);
     expect(inWeather('tidalWave', 'clear')).toEqual([0, 6, 6, 2]);
     expect(inWeather('tidalWave', 'rain')).toEqual([0, 11, 11, 2]);
-    expect(inWeather('sunbeam', 'rain')).toEqual([0, 9, 0, 2]);
-    expect(inWeather('sunbeam', 'clear')).toEqual([0, 15, 0, 2]);
+    expect(inWeather('sunbeam', 'rain')).toEqual([0, 12, 0, 2]);
+    expect(inWeather('sunbeam', 'clear')).toEqual([0, 12, 0, 3]);
     expect(inWeather('basking', 'rain')).toEqual([8, 0, 0, 2]);
     expect(inWeather('basking', 'clear')).toEqual([8, 0, 0, 3]);
   });
@@ -315,18 +317,63 @@ describe('cards for Rain, Clear skies, potions and catching the sky', () => {
     expect(endTurn(s).some((e) => e.type === 'lastingEffect')).toBe(false);
   });
 
-  it('Noon Sun hits every enemy each turn, only in Clear skies, and can win the fight', () => {
-    const s = newCombat(['noonSun', ...filler()], two);
-    play(s, 'noonSun');
-    nextTurn(s);
-    expect(lost(s)).toEqual([NOON_SUN_DAMAGE, NOON_SUN_DAMAGE]);
+  it('Noon Sun hits every enemy for each card played for 0 in Clear skies, and can win the fight', () => {
+    const s = newCombat(['noonSun', 'basking', 'weatherFront', ...filler()], two);
+    const each = NOON_SUN_DAMAGE;
+    play(s, 'noonSun'); // costs 1, and isn't in play yet
+    expect(lost(s)).toEqual([0, 0]);
+    const cast = (id: string) => {
+      toHand(s, id);
+      play(s, id, 0);
+    };
+    s.player.energy = 9;
+    cast('defend');
+    expect(lost(s)).toEqual([0, 0]);
+    cast('basking');
+    expect(lost(s)).toEqual([each, each]);
     s.weather.current = 'rain';
-    nextTurn(s);
-    expect(lost(s)).toEqual([NOON_SUN_DAMAGE, NOON_SUN_DAMAGE]);
+    cast('basking');
+    expect(lost(s)).toEqual([each, each]);
     s.weather.current = 'clear';
-    for (const e of s.enemies) e.hp = NOON_SUN_DAMAGE;
-    nextTurn(s);
+    for (const e of s.enemies) e.hp = each;
+    cast('basking');
     expect(s.status).toBe('won');
+  });
+
+  it('Dazzle counts the cards played this turn, itself included, and Weak lowers its total', () => {
+    const s = newCombat(['dazzle', 'basking', ...filler()], two);
+    const { each } = getCard('dazzle').effects[0] as { each: number };
+    const cast = () => {
+      toHand(s, 'dazzle');
+      const before = lost(s)[0] ?? 0;
+      play(s, 'dazzle', 0);
+      return (lost(s)[0] ?? 0) - before;
+    };
+    expect(cast()).toBe(each);
+    toHand(s, 'basking');
+    play(s, 'basking');
+    expect(cast()).toBe(each * 3);
+    nextTurn(s);
+    s.weather.current = 'clear';
+    s.player.statuses.weak = 1;
+    toHand(s, 'basking');
+    play(s, 'basking');
+    expect(cast()).toBe(Math.floor(each * 2 * WEAK_MULTIPLIER));
+  });
+
+  it('a card that is free in Clear can be played with no energy, in any weather once tuned', () => {
+    const s = newCombat(['sunbeam', ...filler()], two);
+    s.player.energy = 0;
+    s.weather.current = 'rain';
+    const plain = { uid: 901, defId: 'sunbeam' };
+    const tuned = { uid: 902, defId: 'sunbeam', tuned: true as const };
+    s.hand = [plain, tuned];
+    expect(cannotPlayReason(s, plain)).not.toBeNull();
+    expect(cannotPlayReason(s, tuned)).toBeNull();
+    s.weather.current = 'clear';
+    expect(cannotPlayReason(s, plain)).toBeNull();
+    expect(playCard(s, 901, 0).ok).toBe(true);
+    expect(s.player.energy).toBe(0);
   });
 
   it('Open Sky gives Block and draws a card for each element the weather drops', () => {

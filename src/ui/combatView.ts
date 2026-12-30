@@ -15,6 +15,7 @@ import {
   enemyBrewPreview,
   enemyMoveBlock,
   isAlive,
+  cardCost,
   isAttuned,
   isSheltered,
   isWeathered,
@@ -546,6 +547,7 @@ function renderCard(state: CombatState, card: CardInstance, selected: boolean, d
     weak: !!state.player.statuses.weak,
     infusion: card.infusion,
     tuned: card.tuned,
+    cost: cardCost(card, state.weather.current),
     attuned: isAttuned(card, state.weather.current),
   });
 }
@@ -591,6 +593,8 @@ export function cardFace(
     attrs?: string;
     weak?: boolean;
     infusion?: ElementId | undefined;
+    /** What it costs right now, if that can differ. */
+    cost?: number;
     /** Its Attuned bonus works in every weather. */
     tuned?: boolean | undefined;
     note?: string;
@@ -602,19 +606,19 @@ export function cardFace(
 ): string {
   const added = def.effects.find((e) => e.type === 'addElement');
   const element = added?.type === 'addElement' ? added.element : undefined;
-  const { infusion } = options;
+  const { infusion, cost = def.cost } = options;
   const infusionText = infusion ? ` ${t('card.addElement', { icon: ELEMENTS[infusion].icon })}` : '';
   const attunedTo = def.attuned?.weather;
   const name = cardName(def);
   const item = cardItem(def);
   const rare = def.rarity === 'rare';
-  const aria = t('card.aria', { name, cost: def.cost, text: plainText(item, weather, options.weak) + infusionText });
+  const aria = t('card.aria', { name, cost, text: plainText(item, weather, options.weak) + infusionText });
   return `
     <button class="card ${infusion ? 'infused' : ''} ${options.attuned ? 'attuned' : ''} ${rare ? 'rare' : ''} ${options.className ?? ''}" ${options.attrs ?? ''}
       style="--card-color: ${CARD_KIND_COLORS[def.kind]}${rare ? `; --rare-color: ${RARE_COLOR}` : ''}${attunedTo ? `; --attuned-color: ${WEATHERS[attunedTo].color}` : ''}${options.style ? `; ${options.style}` : ''}"
       aria-label="${esc(aria)}${rare ? ` ${esc(t('card.rare'))}` : ''}${options.tuned ? ` ${esc(t('card.tuned'))}` : ''}${options.attuned ? ` ${esc(t('card.attunedNow'))}` : ''}">
       ${rare ? `<span class="card-rarity" title="${esc(t('card.rare'))}">${ICONS.rare}</span>` : ''}
-      <span class="card-cost">${def.cost}</span>
+      <span class="card-cost ${cost < def.cost ? 'cheaper' : ''}">${cost}</span>
       ${element ? `<span class="card-element" style="--chip-color: ${ELEMENTS[element].color}">${ELEMENTS[element].icon}</span>` : ''}
       ${attunedTo && !element ? `<span class="card-element card-attuned" style="--chip-color: ${WEATHERS[attunedTo].color}" title="${esc(t('card.attunedTo', { weather: weatherName(attunedTo) }))}">${WEATHERS[attunedTo].icon}</span>` : ''}
       ${infusion ? `<span class="card-infusion" style="--chip-color: ${ELEMENTS[infusion].color}" title="${esc(t('card.infused'))}">${ELEMENTS[infusion].icon}</span>` : ''}
