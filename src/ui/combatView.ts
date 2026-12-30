@@ -453,7 +453,7 @@ function renderEnemy(
   const attackWeather = move.weather ?? weather;
   const block = enemyMoveBlock(move, attackWeather);
   // A hunter's dive shows its bonus while you're out in the open.
-  const intentParts = moveIcons(move, enemyAttackDamage(enemy, move, attackWeather, exposed), block, exposed);
+  const intentParts = moveIcons(move, enemyAttackDamage(enemy, move, attackWeather, exposed), block, exposed, state.rules?.statusExtra);
   // A brew fills up at the end of this turn: show its damage in the intent too.
   const brewing = enemyBrewPreview(enemy);
   const brewDamage = brewing?.effects.find((e) => e.type === 'damage');
@@ -800,7 +800,7 @@ function renderForecast(state: CombatState): string {
 }
 
 /** An enemy's move as icons and numbers. */
-export function moveIcons(move: EnemyMove, damage: number, block: number, exposed: boolean): string[] {
+export function moveIcons(move: EnemyMove, damage: number, block: number, exposed: boolean, statusExtra = 0): string[] {
   const hits = (move.hits ?? 1) > 1 ? `×${move.hits}` : '';
   return [
     move.weather ? WEATHERS[move.weather].icon : '',
@@ -808,7 +808,7 @@ export function moveIcons(move: EnemyMove, damage: number, block: number, expose
     move.damage ? `${ICONS.attack} ${damage}${hits}${move.element === 'fire' ? ICONS.burn : ''}${exposed && move.exposedBonus ? ICONS.hunter : ''}` : '',
     block ? `${ICONS.block} ${block}` : '',
     move.heal ? `${ICONS.heal} ${move.heal}` : '',
-    move.status ? `${ICONS[move.status.status]} ${move.status.amount}` : '',
+    move.status ? `${ICONS[move.status.status]} ${move.status.amount + statusExtra}` : '',
     move.stealElement ? ICONS.steal : '',
   ].filter(Boolean);
 }
@@ -903,8 +903,6 @@ function describeEvents(state: CombatState, events: CombatEvent[]): string {
       messages.push(`${ICONS.spoiled} ${t('ev.spoiled', { enemy: enemy(event.index) })}`);
     } else if (event.type === 'element' && event.fromWeather) {
       messages.push(t('ev.caught', { weather: weatherName(state.weather.current), ...element(event.element) }));
-    } else if (event.type === 'washAway') {
-      messages.push(t('ev.washAway', element(event.element)));
     } else if (event.type === 'spill') {
       messages.push(t('ev.spill', element(event.element)));
     } else if (event.type === 'exposure') {

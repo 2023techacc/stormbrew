@@ -187,14 +187,14 @@ export type RunScreen =
 
 export function createRun(seed: number, levels: Readonly<Levels> = NO_LEVELS): RunState {
   if (!validLevels(levels)) throw new Error(`Unknown levels: ${JSON.stringify(levels)}`);
-  const maxHp = PLAYER_MAX_HP - (levelRule(levels, 'maxHp') ?? 0);
+  const maxHp = PLAYER_MAX_HP - (levelRule(levels, 'maxHp') ?? 0) - (levelRule(levels, 'frail') ?? 0);
   const rng = new Rng(seed);
   const map = generateMap(rng);
   const run: RunState = {
     rngState: rng.getState(),
     levels: { ...levels },
     act: 1,
-    hp: maxHp,
+    hp: maxHp - (levelRule(levels, 'startHp') ?? 0),
     maxHp,
     gold: STARTING_GOLD - (levelRule(levels, 'startGold') ?? 0),
     deck: [...STARTER_DECK, ...Array.from({ length: levelRule(levels, 'startStrikes') ?? 0 }, () => 'strike')].map((id) => ({ id })),
@@ -207,7 +207,7 @@ export function createRun(seed: number, levels: Readonly<Levels> = NO_LEVELS): R
     visited: [],
     fightsWon: 0,
     status: 'playing',
-    distills: DISTILLS_PER_ACT,
+    distills: distillsPerAct(levels),
     seenEvents: [],
   };
   rollWeathers(run);
@@ -298,10 +298,9 @@ export function startFight(run: RunState, weather: WeatherId | undefined = run.w
     rules: {
       ...Object.fromEntries(COMBAT_RULES.map((id) => [id, levelRule(run.levels, id)])),
       chip: node.type === 'boss' || isEliteFight(run, node) ? levelRule(run.levels, 'chip') : undefined,
-      woundBurn: node.type === 'boss' || isEliteFight(run, node) ? levelRule(run.levels, 'woundBurn') : undefined,
+      bossBlock: node.type === 'boss' || isEliteFight(run, node) ? levelRule(run.levels, 'bossBlock') : undefined,
       enemyGuard: run.act >= 2 ? levelRule(run.levels, 'enemyGuard') : undefined,
       brewDamage: run.act >= 2 ? levelRule(run.levels, 'brewDamage') : undefined,
-      brewBurn: run.act >= 2 ? levelRule(run.levels, 'brewBurn') : undefined,
     },
     playerHp: run.hp,
     playerMaxHp: run.maxHp,
@@ -348,6 +347,10 @@ export function finishFight(
   if (washed) {
     run.gold = 0;
     run.potions = [];
+  }
+  if (boss) {
+    run.maxHp -= levelRule(run.levels, 'actMaxHp') ?? 0;
+    run.hp = Math.min(run.hp, run.maxHp);
   }
   const healed = run.relics.includes('healingHerb') ? heal(run, HEALING_HERB_HEAL) : 0;
   const [min, max] = boss ? GOLD_REWARD.boss : elite ? GOLD_REWARD.elite : GOLD_REWARD.fight;
@@ -442,7 +445,7 @@ export function takeBossRelic(run: RunState, rewards: FightRewards, id: string):
 export function startNextAct(run: RunState): number {
   if (run.act >= LAST_ACT) throw new Error('There is no act after the last one');
   run.act += 1;
-  addDistills(run, DISTILLS_PER_ACT);
+  addDistills(run, distillsPerAct(run.levels));
   run.map = withRng(run, (rng) => generateMap(rng));
   run.nodeId = null;
   run.visited = [];
@@ -450,6 +453,11 @@ export function startNextAct(run: RunState): number {
   delete run.event;
   const missing = run.maxHp - run.hp;
   return heal(run, Math.ceil((missing * (levelRule(run.levels, 'actHeal') ?? 100)) / 100));
+}
+
+/** How many times you can distill in each act. */
+function distillsPerAct(levels: Readonly<Levels>): number {
+  return DISTILLS_PER_ACT - (levelRule(levels, 'distills') ?? 0);
 }
 
 function addDistills(run: RunState, amount: number): void {
@@ -470,8 +478,8 @@ export function addCardToDeck(run: RunState, cardId: string): void {
 }
 
 /** How many potions the run can carry. */
-export function beltSize(run: Pick<RunState, 'relics'>): number {
-  return potionCapacity(run.relics);
+export function beltSize(run: Pick<RunState, 'relics' | 'levels'>): number {
+  return potionCapacity(run.relics, levelRule(run.levels, 'beltSlots'));
 }
 
 // ---------- Rest sites ----------

@@ -211,35 +211,29 @@ export type CombatRules = Partial<
   Record<
     | 'healCap'
     | 'chip'
-    | 'skySpill'
+    | 'firstCatch'
     | 'burnFades'
     | 'enemyHeal'
-    | 'washTurn'
+    | 'beltSlots'
     | 'brewDamage'
-    | 'lateCatch'
-    | 'burnTurn'
     | 'firstBlock'
     | 'startBurn'
+    | 'startWeak'
     | 'firstEnergy'
-    | 'shuffleHp'
-    | 'woundBurn'
-    | 'brewBurn'
-    | 'tiredTurn'
-    | 'weakTurn'
+    | 'statusExtra'
+    | 'fightHp'
     | 'startBlock'
+    | 'bossBlock'
     | 'maxPlays'
     | 'firstDraw'
-    | 'guardWave'
     | 'slush'
-    | 'enemyGuard'
-    | 'drawTurn',
+    | 'moreSlush'
+    | 'enemyGuard',
     number | undefined
   >
 >;
 
 export interface CombatState {
-  /** Brews made this turn, for a level rule. */
-  brews?: number;
   /** Whether a card, brew or potion gave you Block this turn, for a level rule. */
   blocked?: boolean;
   /** Missing in fights saved before weather levels. */
@@ -286,7 +280,6 @@ export type CombatEvent =
   | { type: 'element'; element: ElementId; fromWeather?: boolean }
   /** Rain put out an enemy's Burn (a weather level rule). */
   /** An element washed out of the cauldron at the end of the turn (a weather level rule). */
-  | { type: 'washAway'; element: ElementId }
   /** A weather element was lost because the cauldron was full. */
   | { type: 'spill'; element: ElementId }
   | { type: 'exposure'; exposed: boolean }

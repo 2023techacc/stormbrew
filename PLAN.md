@@ -474,32 +474,31 @@ The rules are in `src/data/levels.ts`:
 | Level | ⛈️ Storm: enemies, recovery | 🌧️ Rain: supplies | ☀️ Heatwave: your body | 🌨️ Snow: your cards |
 |---|---|---|---|---|
 | 1 | Elites +15% HP | Fights give 35% less gold | 5 less max HP | Enemies start with 5 Block |
-| 2 | Start with 30 less gold | Potions drop 75% less often | Every 5 turns, 1 Burn | Rare cards 50% less often in rewards |
-| 3 | Normal enemies +15% HP | On a turn that starts with new weather, catch no element | The first Block you gain each turn is 1 less | Play at most 5 cards a turn |
+| 2 | Start with 30 less gold | Potions drop 75% less often | Start the run missing 10 HP | Rare cards 50% less often in rewards |
+| 3 | Normal enemies +15% HP | Catch no element on turn 1 | The first Block you gain each turn is 1 less | Play at most 5 cards a turn |
 | 4 | Resting heals 25%, not 30% | Burn on enemies wears off 1 faster | Start fights with 1 Burn | Draw 1 card fewer on turn 1 |
 | 5 | Shops charge 20% more | Enemies recover 1 HP each turn | 1 less energy on turn 1 | 1 card fewer in card rewards |
-| 6 | Bosses +10% HP | Shops sell 1 relic fewer | Every 4 turns, 1 Weak | Every 3 turns, enemies gain 3 Block |
-| 7 | From Act 2, enemy hits deal 1 more | Beating an act's boss washes away your gold and potions | A turn in which an elite or boss costs you HP gives 1 Burn | 1 Slush card (which does nothing) joins every fight |
-| 8 | Recover only 70% of your missing HP between acts | Every 3 turns, your oldest element washes away | From Act 2, each brew after the first in a turn gives you 1 Burn | From Act 2, enemies gain 1 Block each turn |
-| 9 | Heal at most 5 HP in a fight, not 8 | From Act 2, your brews deal 5 less damage | Every 5 turns, 1 less energy | Start with 1 more Strike |
-| 10 | Each elite or boss attack costs at least 1 HP, even when blocked | When the sky or an enemy changes the weather, lose your oldest element | Reshuffling the discard pile costs 1 HP | Every 4 turns, draw 1 card fewer |
+| 6 | Bosses +10% HP | Shops sell 1 relic fewer | Start fights with 1 Weak | Elites and bosses start with 10 more Block |
+| 7 | From Act 2, enemy hits deal 1 more | Beating an act's boss washes away your gold and potions | Beating an act's boss costs 4 max HP | 1 Slush card (which does nothing) joins every fight |
+| 8 | Recover only 70% of your missing HP between acts | Carry 1 potion fewer | Enemies give you 1 more Burn or Weak each time | From Act 2, enemies gain 1 Block each turn |
+| 9 | Heal at most 5 HP in a fight, not 8 | From Act 2, your brews deal 5 less damage | Lose 1 HP at the start of each fight | Start with 1 more Strike |
+| 10 | Each elite or boss attack costs at least 1 HP, even when blocked | 1 distill fewer in each act | Another 5 less max HP | 1 more Slush card joins every fight |
 
 - **No clashes**: every rule changes its own number, so no rule replaces or
   multiplies another, whatever the mix.
 - **The top levels** (6–10) are for strong play. The ones that wear you down
-  the most wait for Act 2 (Rain 7 and 9, Heatwave 8, Snow 8) or for elites and bosses
-  (Storm 10), so a mix isn't lost in the first act.
+  the most wait for Act 2 (Rain 7 and 9, Snow 8) or for elites and bosses
+  (Storm 10, Snow 6), so a mix isn't lost in the first act.
 - **In every weather**: the ladders are named after weathers for what they wear down, but no rule asks for one.
-  Rules for one weather only said to stay out of it (§12.35, §12.36). Several come round every few turns instead,
-  so you can see them coming.
+  Rules for one weather only said to stay out of it (§12.35, §12.36).
+- **Plain rules**: nothing that comes round every few turns, and next to nothing that waits for something to happen
+  (a reshuffle, new weather). There is nothing to keep track of, and long fights aren't punished more than short ones (§12.39).
 - **Rain 7** leaves what the boss itself gives you; spend the rest at a shop, or
   drink it in the boss fight. **Rain 9** doesn't touch potions and Flask cards.
 - **Slush** costs 1 and does nothing, but playing it takes it out of the fight. It is only in the fight, never in the
   run's deck.
 - **Dodging is allowed**: a weather can be cleared from the sky deck at any level. It
   costs an event and hardly helps (§12.22), so there is no lock any more.
-- **Weather you bring yourself** doesn't wash out the cauldron (Rain 10), and the
-  forecast shows the sky's change coming, so you can brew first.
 - **In fights**, 📋 next to your name lists every rule.
 - **Unlocking**: the first win opens level 1 on every ladder. After that,
   winning on a ladder's highest open level opens its next; one win can open
