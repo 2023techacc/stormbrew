@@ -2212,3 +2212,31 @@ Weather taken when offered (planned player):
 players never drag a fight out on purpose, which is what the cap of 8 is for (§12.10). Not changed yet.
 
 Open: Storm is the weather nobody wants (10 to 16%).
+
+### 12.40 A Storm you can count on
+
+A Storm gave energy only when lightning struck you. HP saved a fight against starting in Clear (all at 8, 469 fights, ±0.8): Rain 0.6, Snow 0.1, Heatwave -1.2,
+Storm as it was -0.9; 2 energy when struck -0.6; 1 energy wherever the bolt lands -0.8; a bolt of 12 for enemies -0.6; you and an enemy both struck -0.8;
+**1 energy each turn in the open 0.5**; the same with a bolt of 8 for enemies 0.7. In the game: 1 energy each turn in the open, the bolt as it was.
+Storm 9 was "heal at most 5 HP in a fight, not 8", which did nothing (§12.39); now elites and bosses deal 1 more damage per hit. The cap of 8 stays.
+
+Planned player, trained again, 120 runs each (heuristic player: Storm 10 78%, Rain 81, Heatwave 45, Snow 72, all at 5 12%):
+
+| Levels | Wins | Clear | Rain | Storm | Heatwave | Snow |
+|---|---|---|---|---|---|---|
+| None | 98% | 14 | 74 | 56 | 28 | 80 |
+| Storm 10 | 100% | 10 | 80 | 65 | 29 | 73 |
+| Heatwave 10 | 99% | 36 | 88 | 66 | 4 | 64 |
+| All at 5 | 98% | 32 | 68 | 85 (16) | 12 | 60 |
+| All at 8 | 75% ±8 | 61 | 64 | 92 (14) | 6 (35) | 37 |
+| All at 10 | 12.5% ±6 | 71 | 60 | 89 (10) | 36 (79) | 6 |
+
+How often a weather is taken makes small differences look big. The same fights in all five, HP saved against their mean:
+
+| | Clear | Rain | Storm | Heatwave | Snow |
+|---|---|---|---|---|---|
+| All at 5 (259 fights, ±0.5) | 0.6 | 0.7 | 0.2 | **-1.7** | 0.2 |
+| All at 8 (481, ±0.5) | 0.2 | 0.7 | 0.7 | **-1.7** | 0.0 |
+| All at 10 (220, ±1.2) | 0.8 | 0.0 | 0.2 | -0.1 | -0.9 |
+
+So four weathers are within a HP of each other, and the Heatwave is about 2 behind them up to level 8. These are the decks of a player who seldom chooses one.
