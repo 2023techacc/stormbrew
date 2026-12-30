@@ -2240,3 +2240,24 @@ How often a weather is taken makes small differences look big. The same fights i
 | All at 10 (220, ±1.2) | 0.8 | 0.0 | 0.2 | -0.1 | -0.9 |
 
 So four weathers are within a HP of each other, and the Heatwave is about 2 behind them up to level 8. These are the decks of a player who seldom chooses one.
+
+### 12.41 The Heatwave with a deck made for it
+
+§12.40 measured the Heatwave with the decks of a player who seldom chooses one. Letting the planned player value every card for one weather only
+hardly changes its decks (0.2 more Sunstrikes a run), so that says little. Instead: decks of real runs (23 cards on average) with six of the cards they had added replaced by
+six of one weather, the same places and the same fights, started in each weather (all at 8, 494 fights; all at 5, 176).
+
+| Six cards for | HP saved in their own weather, against the other four: at 8 | at 5 | Whole deck in its own weather, against the run's own deck: at 8 | at 5 |
+|---|---|---|---|---|
+| Clear | 2.4 ±1.0 | 0.6 ±0.9 | **-4.7 ±1.1** | **-2.4 ±0.9** |
+| Rain | 1.2 ±0.5 | 0.7 ±0.6 | 2.9 ±0.7 | 2.1 ±0.9 |
+| Storm | 2.3 ±0.7 | 2.0 ±0.7 | 0.8 ±0.9 | 1.0 ±1.0 |
+| **Heatwave** | **0.7 ±0.7** | 0.7 ±0.8 | 0.9 ±1.0 | 0.4 ±1.1 |
+| Snow | 0.5 ±0.7 | 1.0 ±0.6 | 1.0 ±0.8 | 1.0 ±0.8 |
+
+(Heatwave: Kindle, Twin Embers, Sunstrike, Heat Shimmer, Ember Bolt, Hearth. "The run's own deck" is its mean over the five weathers.)
+
+- **With its cards the Heatwave is as good as the others**, and such a deck is level with Storm and Snow decks. Without them it is the worst choice (1.4 behind at 8).
+  So it is a weather to build for, and its effect needn't change.
+- With all at 8 it fades: 2.5 ±1.1 ahead in Act 2, 1.1 ±1.0 behind in Act 3. Not looked into.
+- **The Clear deck is the weak one**: its six cards (Clarity, Weather Front, Sunbeam, Basking, Clear Skies, Noon Sun) are much worse than what runs take anyway.
