@@ -2261,3 +2261,39 @@ six of one weather, the same places and the same fights, started in each weather
   So it is a weather to build for, and its effect needn't change.
 - With all at 8 it fades: 2.5 ±1.1 ahead in Act 2, 1.1 ±1.0 behind in Act 3. Not looked into.
 - **The Clear deck is the weak one**: its six cards (Clarity, Weather Front, Sunbeam, Basking, Clear Skies, Noon Sun) are much worse than what runs take anyway.
+
+### 12.42 Clear: play many cards, for nothing
+
+Clear skies draw cards, but nothing in Clear gave energy to play them. HP saved a fight by six Clear cards in the decks of real runs against the run's own deck,
+all fights started in Clear (all at 8 / all at 4; each group of rows is its own set of fights):
+
+| Six Clear cards | At 8 | At 4 |
+|---|---|---|
+| As they were | -4.6 ±1.3 | -2.1 ±1.1 |
+| Sunbeam and Basking cost 0 in Clear | -5.0 ±1.5 | -2.0 ±1.0 |
+| Also: Noon Sun deals 5 for each card played for 0 | -4.3 ±1.5 | -2.3 ±1.1 |
+| Also: Dazzle, 4 for each card played this turn, for Weather Front | -2.0 ±1.3 | -1.2 ±1.1 |
+| Also: Noon Sun 8 | -1.6 ±1.2 | -1.2 ±1.1 |
+| (second set) the same | -1.9 ±1.1 | -1.2 ±1.1 |
+| ... Noon Sun 12 / Dazzle 5 / Sunbeam 13 | -1.0 / -1.4 / -1.3 | -0.4 / -1.1 / -0.9 |
+| ... Clear Skies draws 2 instead of 6 Block | -3.4 ±1.2 | -2.0 ±1.1 |
+| (third set) **Noon Sun 12, Dazzle 5, Sunbeam 12** | **-0.4 ±1.1** | **-0.4 ±1.1** |
+| Rain cards / Storm cards in a Storm, the same fights | 2.1 / 1.0 | 2.5 / 0.9 |
+
+Being free did nothing alone; the cards that reward playing many made the difference. Endless turns were already possible with several Clarities in 14 cards or fewer;
+250 damage in the first turn now happens in at most 0.17% of such random decks, and never from 16 cards. Winning decks of the planned player have 21 or more.
+
+Planned player, trained again, 120 runs each (before in brackets):
+
+| Levels | Wins | Clear taken when offered |
+|---|---|---|
+| None | 100% (98) | 25% (14) |
+| All at 5 | 97% (98) | 45% (32) |
+| All at 8 | 71% ±8 (75) | 80% (61) |
+| All at 10 | 12% ±6 (12.5) | 92% (71) |
+
+Dazzle is taken in 63% of its offers at all 8 and 32% without levels (51 runs each, 27 and 50 offers; any card 46% and 29%), Sunbeam 29% and 23%.
+Clarity and Noon Sun were never taken: they need the rest of the deck, and the model judges cards mostly one by one.
+
+**Random play wins more.** Without levels, 600 runs each: 0% in 0.19.0, 2.7% with the choice of two weathers, 4.7% with Heatwave 12, 6.2% with the new Storm, 7.8% now.
+`tests/balance.test.ts` allows 1 of 20 and fails; whether to accept this is open.
