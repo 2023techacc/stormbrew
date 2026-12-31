@@ -65,7 +65,7 @@ export const SNOW_GLOBE_BLOCK = 3;
 /** Lasting cards: the Conductor's damage to every enemy when the weather changes, Steady Hands' Block per brew. */
 export const CONDUCTOR_DAMAGE = 8;
 export const STEADY_HANDS_BLOCK = 4;
-/** Rising Tide's damage per 💧 added, and Noon Sun's per card played for 0 in Clear skies; both to every enemy. */
+/** Rising Tide's damage per 💧 added, and Noon Sun's per card played for 0; both to every enemy. */
 export const RISING_TIDE_DAMAGE = 4;
 export const NOON_SUN_DAMAGE = 12;
 /** Open Sky's Block for each element the weather drops (it also draws a card). */
@@ -312,7 +312,7 @@ export function playCard(state: CombatState, uid: number, targetIndex?: number):
   // Attuned bonuses count the weather the card is played in.
   const effects = cardEffects(card, state.weather.current);
   const cost = cardCost(card, state.weather.current);
-  const suns = cost === 0 && state.weather.current === 'clear' ? lastingCount(state, 'noonSun') : 0;
+  const suns = cost === 0 ? lastingCount(state, 'noonSun') : 0;
   state.player.energy -= cost;
   state.hand = state.hand.filter((c) => c.uid !== uid);
   state.played = (state.played ?? 0) + 1;

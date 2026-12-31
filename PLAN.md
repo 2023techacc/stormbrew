@@ -2350,3 +2350,27 @@ Wins on the same seeds (all 5: 60 runs, the others 240):
 - Noon Sun and Clarity are still left (at most 2%). Noon Sun is weak even among its cards (§12.43).
 - Steady Hands is seen a little worse than before, and Hearth is given a gain that was not measured.
 - Choosing is still one step at a time: the player doesn't take a card for the deck it could become.
+
+### 12.45 Noon Sun: any weather, for nothing
+
+Noon Sun cost 1 and worked only while the sky was Clear, but fights last 5 to 6 turns and the sky moves on. HP saved a fight by one copy, all at 8, fights started in Clear.
+"Clear cards" are decks of real runs with six cards swapped for Sunbeam ×2, Basking ×2, Stir and Dazzle. Each set has its own fights (795 and 706):
+
+| Noon Sun | Any deck | With Clear cards |
+|---|---|---|
+| (first set) As it was: cost 1, 12 in Clear | -1.1 ±0.7 | -0.2 ±0.7 |
+| Cost 0 | -0.2 | 0.3 |
+| Cost 0, 16 damage | 0.1 | 0.5 |
+| Cost 0, draw 1 | 0.2 | 1.0 |
+| Cost 0, 8 for every card in Clear | 0.7 | 0.7 |
+| Cost 0, 12 in any weather | 0.9 | 1.6 |
+| (second set) the same | 0.8 | 1.7 |
+| Cost 1, 12 / 16 in any weather | -0.4 / 0.1 | 1.3 / 2.0 |
+| Cost 0, 15 in any weather | 0.9 | 2.3 |
+| **Cost 0, 12 in any weather, draw 1** | **1.4 ±0.8** | **2.5 ±0.7** |
+| Rising Tide with Rain cards, for comparison | | 2.8 ±0.8 |
+
+It stays a card for Clear, where Sunbeam, Basking and Dazzle become free. More damage did little while the weather could switch it off.
+
+Endless turns, in random decks of Clear cards and Noon Sun only (3000 each): 5.1% with 12 cards (3.0% before), 0.1% with 16, none with 20.
+250 damage in the first turn: 4.0% with 12 cards (1.9%), 0.6% with 20 (0.03%).

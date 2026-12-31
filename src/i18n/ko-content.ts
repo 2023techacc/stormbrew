@@ -74,7 +74,7 @@ export const KO_CONTENT: ContentTable = {
     flaskToss: { name: '플라스크 투척', text: '피해 8. 가진 포션마다 3 더.' },
     skyfall: { name: '하늘 떨구기', text: '피해 {damage}. 날씨의 원소 추가.' },
     risingTide: { name: '차오르는 물', text: '지속: 💧가 들어올 때마다 모든 적에게 피해 4.' },
-    noonSun: { name: '한낮의 태양', text: '지속: 맑음일 때 비용 0 카드를 내면 모든 적에게 12.' },
+    noonSun: { name: '한낮의 태양', text: '1장 뽑기. 지속: 비용 0 카드를 낼 때마다 모든 적에게 피해 12.' },
     openSky: { name: '열린 하늘', text: '지속: 날씨의 원소를 받을 때마다 방어도 3, 1장 뽑기.' },
     thunderhead: { name: '뇌운', text: '지속: 폭풍일 때 턴을 끝내면 남은 에너지마다 모든 적에게 피해 12.' },
     hearth: { name: '화덕', text: '지속: 공격 카드가 화상 입은 적에게 피해 8 더.' },

@@ -725,12 +725,12 @@ export const CARDS: Record<string, CardDef> = {
   noonSun: {
     id: 'noonSun',
     name: 'Noon Sun',
-    cost: 1,
+    cost: 0,
     kind: 'power',
     target: 'self',
     rarity: 'rare',
-    effects: [{ type: 'lasting', card: 'noonSun' }],
-    text: 'Lasting: in Clear, each 0-cost card deals 12 to ALL.',
+    effects: [{ type: 'lasting', card: 'noonSun' }, { type: 'draw', amount: 1 }],
+    text: 'Draw 1. Lasting: each 0-cost card deals 12 to ALL.',
   },
   openSky: {
     id: 'openSky',
