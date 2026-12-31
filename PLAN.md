@@ -2374,3 +2374,16 @@ It stays a card for Clear, where Sunbeam, Basking and Dazzle become free. More d
 
 Endless turns, in random decks of Clear cards and Noon Sun only (3000 each): 5.1% with 12 cards (3.0% before), 0.1% with 16, none with 20.
 250 damage in the first turn: 4.0% with 12 cards (1.9%), 0.6% with 20 (0.03%).
+
+Planned player, trained again, on the same seeds (none and all 5: 60 runs, the others 240):
+
+| Levels | Before | Now | Difference | Noon Sun taken when offered |
+|---|---|---|---|---|
+| None | not run | 100% | | 92% |
+| All at 5 | 98% | 98% | 0.0 ±4.6 | 100% (0%) |
+| All at 8 | 79% ±5 | 84% ±5 | +5.4 ±6.8 | 97% (1%) |
+| All at 10 | 11% ±4 | 18% ±5 | +7.1 ±6.0 | 93% (2%) |
+
+- The old model in the new game wins as before: it never takes the card.
+- **It is now taken in any deck, not only in Clear ones**: more often than any other card (next: Kindle 93%, Hailstones 90%; next rare: Hoarfrost 78%).
+  Runs that hold it start as many fights in Clear as the others (23% and 19% in their second half, all at 8). A card that costs nothing and replaces itself is never a bad pick.
