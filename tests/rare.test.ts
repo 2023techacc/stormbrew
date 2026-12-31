@@ -317,7 +317,7 @@ describe('cards for Rain, Clear skies, potions and catching the sky', () => {
     expect(endTurn(s).some((e) => e.type === 'lastingEffect')).toBe(false);
   });
 
-  it('Noon Sun draws a card, hits every enemy for each card played for 0 in any weather, and can win the fight', () => {
+  it('Noon Sun draws a card in Clear skies, hits every enemy for each card played for 0 in any weather, and can win the fight', () => {
     const s = newCombat(['noonSun', 'basking', 'clarity', 'weatherFront', ...filler()], two);
     const each = NOON_SUN_DAMAGE;
     const held = s.hand.length;
@@ -334,6 +334,11 @@ describe('cards for Rain, Clear skies, potions and catching the sky', () => {
     cast('basking');
     expect(lost(s)).toEqual([each, each]);
     s.weather.current = 'rain';
+    const other = newCombat(['noonSun', ...filler()], two);
+    other.weather.current = 'rain';
+    const before = other.hand.length;
+    play(other, 'noonSun');
+    expect(other.hand.length).toBe(before - 1); // no card outside Clear
     cast('basking'); // costs 1 here
     expect(lost(s)).toEqual([each, each]);
     cast('clarity'); // costs 0 anywhere

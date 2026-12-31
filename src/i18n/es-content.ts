@@ -75,7 +75,7 @@ export const ES_CONTENT: ContentTable = {
     flaskToss: { name: 'Lanzar frasco', text: 'Inflige 8, y 3 más por poción que lleves.' },
     skyfall: { name: 'Caída del cielo', text: 'Inflige {damage}. Añade el elemento del clima.' },
     risingTide: { name: 'Marea alta', text: 'Duradera: cada 💧 que añades inflige 4 a TODOS.' },
-    noonSun: { name: 'Sol de mediodía', text: 'Roba 1. Duradera: cada carta a coste 0 hace 12 a TODOS.' },
+    noonSun: { name: 'Sol de mediodía', text: 'Duradera: cada carta a coste 0 hace 12 a TODOS. Con Despejado: roba 1.' },
     openSky: { name: 'Cielo abierto', text: 'Duradera: atrapar da 3 de Bloqueo y 1 carta.' },
     thunderhead: { name: 'Nubarrón', text: 'Duradera: al acabar el turno con Tormenta, 12 a TODOS por energía sobrante.' },
     hearth: { name: 'Hogar', text: 'Duradera: los ataques hacen 8 más a enemigos con Quemadura.' },

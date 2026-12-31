@@ -73,7 +73,7 @@ export const JA_CONTENT: ContentTable = {
     flaskToss: { name: 'フラスコ投げ', text: '8ダメージ。持っているポーション1つにつき+3。' },
     skyfall: { name: '空落とし', text: '{damage}ダメージ。天候の元素を追加。' },
     risingTide: { name: '満ち潮', text: '持続：💧が入るたび、全体に4ダメージ。' },
-    noonSun: { name: '真昼の太陽', text: '1枚引く。持続：コスト0のカードを使うたび全体へ12。' },
+    noonSun: { name: '真昼の太陽', text: '持続：コスト0のカードを使うたび全体へ12。晴れのとき：1枚引く。' },
     openSky: { name: '開けた空', text: '持続：天候の元素を受け取るたび、ブロック3、1枚引く。' },
     thunderhead: { name: '雷雲', text: '持続：嵐の中でターンを終えると、残ったエナジーごとに全体へ12。' },
     hearth: { name: 'かまど', text: '持続：火傷した敵へのアタックカードのダメージ+8。' },

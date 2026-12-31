@@ -2387,3 +2387,18 @@ Planned player, trained again, on the same seeds (none and all 5: 60 runs, the o
 - The old model in the new game wins as before: it never takes the card.
 - **It is now taken in any deck, not only in Clear ones**: more often than any other card (next: Kindle 93%, Hailstones 90%; next rare: Hoarfrost 78%).
   Runs that hold it start as many fights in Clear as the others (23% and 19% in their second half, all at 8). A card that costs nothing and replaces itself is never a bad pick.
+
+**Noon Sun draws only in Clear.** To make it a choice again, its card is now drawn only in Clear skies. One copy, 660 new fights at all 8, by the weather they start in (±0.75):
+
+| Noon Sun draws | Clear | Clear, with Clear cards | Rain | Storm |
+|---|---|---|---|---|
+| Always | 1.5 | 1.9 | 1.4 | 1.0 |
+| Never | 1.1 | 1.4 | 0.9 | 0.2 |
+| **1 in Clear** | 1.5 | 1.8 | 0.9 | 0.2 |
+| 2 in Clear | 1.4 | 2.2 | 0.9 | 0.3 |
+
+Trained again: taken in 64% of its offers at all 8 (97%) and 50% at all 10 (93%). Wins 79% ±5 (84%) and 15% ±5 (18%), both changes within the error.
+
+**Why a buffed card jumps past 80%.** A reward shows two cards, and the planned player always takes the one it values more, so a pick rate says whether a card beats its rival, not by how much.
+Shifting the value of the 24 cards taken in 10 to 50% of 1635 offers moves their mean rate from 29% to 47% (+0.5 HP a fight), 63% (+1), 78% (+2) and 85% (+3).
+Compare the value in fitting and other decks instead. Eight of 65 cards were above 80%.

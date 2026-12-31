@@ -82,8 +82,8 @@ function cardTraits(id: string): number[] {
   return traits;
 }
 
-/** Lasting cards that go with one weather, without being Attuned to it: Clear skies make cards free for Noon Sun. */
-const LASTING_WEATHER: Partial<Record<string, WeatherId>> = { noonSun: 'clear', thunderhead: 'storm' };
+/** Lasting cards that work in one weather, without being Attuned to it. */
+const LASTING_WEATHER: Partial<Record<string, WeatherId>> = { thunderhead: 'storm' };
 /** The weather a card does more in, if there is one. */
 const suitedTo = (id: string): WeatherId | undefined => getCard(id).attuned?.weather ?? LASTING_WEATHER[id];
 
