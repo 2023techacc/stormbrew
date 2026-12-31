@@ -87,6 +87,38 @@ const LASTING_WEATHER: Partial<Record<string, WeatherId>> = { noonSun: 'clear', 
 /** The weather a card does more in, if there is one. */
 const suitedTo = (id: string): WeatherId | undefined => getCard(id).attuned?.weather ?? LASTING_WEATHER[id];
 
+/** What the cards that build on others build on. */
+type Fuel = ElementId | WeatherId | 'brew' | 'change' | 'free';
+const BUILDS_ON: Record<string, Fuel> = {
+  conductor: 'change',
+  steadyHands: 'brew',
+  risingTide: 'water',
+  noonSun: 'free',
+  dazzle: 'free',
+  thunderhead: 'storm',
+  hearth: 'fire',
+};
+const fuelCache = new Map<string, ReadonlySet<Fuel>>();
+/** What a card is good for: the element it adds, the weather it suits or brings, and so on. */
+export function fuelsOf(id: string): ReadonlySet<Fuel> {
+  let fuels = fuelCache.get(id);
+  if (!fuels) {
+    const def = getCard(id);
+    const found = new Set<Fuel>();
+    const own = suitedTo(id) ?? BUILDS_ON[id];
+    if (own) found.add(own);
+    for (const e of [...def.effects, ...(def.attuned?.effects ?? [])]) {
+      if (e.type === 'addElement') found.add(e.element);
+      if (e.type === 'setWeather') found.add(e.weather);
+      if (e.type === 'setWeather' || e.type === 'advanceWeather' || e.type === 'swapForecast') found.add('change');
+      if (e.type === 'brew' || e.type === 'doubleBrew') found.add('brew');
+    }
+    if (def.cost === 0 || def.attuned?.free) found.add('free');
+    fuelCache.set(id, (fuels = found));
+  }
+  return fuels;
+}
+
 export const FEATURE_NAMES: readonly string[] = [
   'deckSize',
   ...CARD_IDS.map((id) => `card:${id}`),
@@ -97,6 +129,7 @@ export const FEATURE_NAMES: readonly string[] = [
   'skyTurns',
   ...WEATHERS.map((id) => `first:${id}`),
   'firstSuits',
+  ...Object.keys(BUILDS_ON).map((id) => `with:${id}`),
   'tuned',
   'potions',
   'hp',
@@ -134,6 +167,11 @@ export function runFeatures(run: RunLike, first: WeatherId): Float64Array {
   add(at(`first:${first}`), 1);
   // How much of the deck does more in the weather fights start in.
   add(at('firstSuits'), run.deck.filter((card) => card.tuned || suitedTo(card.id) === first).length * share);
+  // A card that builds on others is worth more the more of them there are.
+  for (const [id, fuel] of Object.entries(BUILDS_ON)) {
+    const copies = run.deck.filter((card) => card.id === id).length;
+    if (copies) add(at(`with:${id}`), copies * share * run.deck.filter((card) => card.id !== id && fuelsOf(card.id).has(fuel)).length * share);
+  }
   for (const id of run.sky) {
     const card = getSkyCard(id);
     add(at(`sky:${card.weather}`), (card.turns / 3) * (5 / run.sky.length));

@@ -10,7 +10,7 @@ import { POTION_POOL } from '../../src/core/run';
 import { BOSS_RELIC_POOL, RELIC_POOL } from '../../src/data/relics';
 import { SKY_POOL } from '../../src/data/sky';
 import { EXPERT_ONE_TURN, expertTurn } from '../helpers/expertplay';
-import { FEATURE_NAMES, enemiesFeature, runFeatures } from '../helpers/fightFeatures';
+import { FEATURE_NAMES, enemiesFeature, fuelsOf, runFeatures } from '../helpers/fightFeatures';
 import { FightModel, type FightModelData } from '../helpers/fightModel';
 import { plannedPolicy } from '../helpers/plannedRun';
 import { smartFight, smartRun } from '../helpers/smartplay';
@@ -38,6 +38,13 @@ function randomLevels(rng: Rng): Levels {
   return levels;
 }
 
+/** The cards that go together, for each element, weather and way to build a deck. */
+const THEMES: readonly string[][] = (() => {
+  const themes = new Map<string, string[]>();
+  for (const id of [...REWARD_POOL, ...RARE_POOL]) for (const fuel of fuelsOf(id)) themes.set(fuel, [...(themes.get(fuel) ?? []), id]);
+  return [...themes.values()].filter((cards) => cards.length >= 4);
+})();
+
 function randomRun(rng: Rng): RunState {
   const levels = randomLevels(rng);
   const run = createRun(rng.int(0, 2 ** 32 - 1), levels);
@@ -49,9 +56,11 @@ function randomRun(rng: Rng): RunState {
   const distilled = rng.shuffle(Object.keys(DISTILLED_CARDS)).slice(0, rng.int(3, 12));
   for (let i = rng.int(0, act === 1 ? 3 : 7); i > 0; i--) run.deck.splice(rng.int(0, run.deck.length - 1), 1);
   const [least, most] = act === 1 ? [0, 8] : act === 2 ? [4, 16] : [6, 24];
+  // Half of the decks are built around something, or cards would seldom meet the ones they go with.
+  const theme = rng.next() < 0.5 ? rng.pick(THEMES) : undefined;
   for (let i = rng.int(least, most); i > 0; i--) {
     const kind = rng.next();
-    run.deck.push({ id: rng.pick(kind < 0.55 ? common : kind < 0.8 ? distilled : rare) });
+    run.deck.push({ id: theme && rng.next() < 0.6 ? rng.pick(theme) : rng.pick(kind < 0.55 ? common : kind < 0.8 ? distilled : rare) });
   }
   while (run.deck.length < 5) run.deck.push({ id: rng.pick(common) });
   for (const card of run.deck) if (rng.next() < 0.12) card.infusion = rng.pick(ELEMENTS);
@@ -91,6 +100,14 @@ function playedRuns(rng: Rng, model: FightModel): RunState[] {
     for (let i = rng.int(0, 3); i > 0; i--) {
       const kind = rng.next();
       run.deck.push({ id: rng.pick(kind < 0.5 ? REWARD_POOL : kind < 0.75 ? RARE_POOL : Object.keys(DISTILLED_CARDS)) });
+    }
+    // Some of them turn into decks built around something.
+    if (rng.next() < 0.35) {
+      const theme = rng.pick(THEMES);
+      for (let i = rng.int(3, 7); i > 0; i--) {
+        run.deck.splice(rng.int(0, run.deck.length - 1), 1);
+        run.deck.push({ id: rng.pick(theme) });
+      }
     }
     if (rng.next() < 0.5) rng.pick(run.deck).infusion = rng.pick(ELEMENTS);
     for (const card of run.deck) if (canTune(card) && rng.next() < 0.3) card.tuned = true;

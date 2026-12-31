@@ -2316,3 +2316,37 @@ in the card's weather, all at 8, 521 fights:
 - So the player is right to leave Noon Sun: **it is weak even among its own cards.** (§12.42 left this open.)
 
 Ways to teach it: training decks built around a weather or an element, and looking ahead to the cards likely to come.
+
+### 12.44 Teaching the strong player combinations
+
+Two changes to the training, tried one on top of the other:
+
+1. Half of the random decks and a third of the decks from real runs are built around an element, a weather, brewing, changing the weather or free cards (`THEMES` in `makeFights.ts`).
+2. Seven new numbers tell the network how many partners a card has in the deck (`BUILDS_ON` in `fightFeatures.ts`): Rising Tide, Conductor, Steady Hands, Noon Sun, Dazzle, Thunderhead and Hearth.
+   The partners are written by hand; the network only learns what they are worth.
+
+How much more HP two copies save among their cards than alone, 762 new situations at all 8:
+
+| Card | Real | Before | Decks only | Decks and partners |
+|---|---|---|---|---|
+| Rising Tide | 3.6 ±1.2 | 1.0 | 1.7 | **3.6** |
+| Conductor | 2.3 ±1.0 | 0.4 | 0.5 | 1.6 |
+| Dazzle | 1.3 ±1.2 | 1.0 | 1.2 | 1.4 |
+| Steady Hands | 6.0 ±1.7 | **2.9** | 2.1 | 2.2 |
+| Hearth | -0.5 ±1.1 | 0.1 | 0.2 | 0.9 |
+| Hoarfrost (no number of its own) | -0.8 ±1.1 | -0.2 | -0.6 | -0.6 |
+| HP lost, R2 on these fights | | 0.486 | 0.495 | 0.503 |
+
+Wins on the same seeds (all 5: 60 runs, the others 240):
+
+| Levels | Before | Decks only | Decks and partners | Difference to before |
+|---|---|---|---|---|
+| All at 5 | 100% | 100% | 98% | -1.7 ±3.2 |
+| All at 8 | 75% ±5 | 75% ±5 | 79% ±5 | +4.2 ±7.3 |
+| All at 10 | 8% ±4 | 12% ±4 | 11% ±4 | +2.9 ±5.1 |
+
+- The model with both is used now. It sees combinations better, but **that it wins more is not shown**: the differences are within the error.
+- Rising Tide is taken in 26% of its offers at all 8 (12% before) and 38% at all 10 (17%), Thunderhead 67% (55%) and 83% (58%). Heatwave starts 24% of fights at all 10 (15%).
+- Noon Sun and Clarity are still left (at most 2%). Noon Sun is weak even among its cards (§12.43).
+- Steady Hands is seen a little worse than before, and Hearth is given a gain that was not measured.
+- Choosing is still one step at a time: the player doesn't take a card for the deck it could become.

@@ -6,6 +6,9 @@ run. The network is `tests/helpers/fightModel.json`. Train it again after
 changing cards, relics, enemies, weather levels or balance: adding or removing
 content makes it refuse to load, but a changed number doesn't.
 
+The network sees how many partners a few cards have in the deck. Add a new card
+that builds on others to `BUILDS_ON` in `tests/helpers/fightFeatures.ts`.
+
 You need Python with numpy and scikit-learn. On four cores it takes about 40
 minutes.
 
