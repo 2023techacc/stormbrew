@@ -77,6 +77,7 @@ export function effectsNeedTarget(effects: readonly Effect[]): boolean {
       (e.type === 'if' && e.when !== 'fullCauldron') ||
       e.type === 'boilOver' ||
       e.type === 'blockDamage' ||
+      e.type === 'playedDamage' ||
       e.type === 'potionDamage',
   );
 }

@@ -2,14 +2,14 @@ import { MAP_LANES, type MapNode } from '../core/map';
 import {
   INFUSE_ELEMENTS,
   addCardToDeck,
+  distill,
   availableNodes,
   buyCard,
   buyPotion,
   buyRelic,
   buySky,
   canInfuse,
-  chartSky,
-  MIN_SKY,
+  canTune,
   createRun,
   currentNode,
   enterNode,
@@ -21,6 +21,7 @@ import {
   runFloor,
   startFight,
   startNextAct,
+  tuneCard,
   takeBossRelic,
   type FightRewards,
   type RunScreen,
@@ -43,7 +44,8 @@ import {
 import type { Grimoire } from '../core/grimoire';
 import { recordRun, type Records } from '../core/records';
 import { makeRunSave, type RunSave } from '../core/save';
-import type { CombatState, ElementId } from '../core/types';
+import type { CombatState, ElementId, WeatherId } from '../core/types';
+import { WEATHER_ELEMENTS } from '../core/brewing';
 import { getCard } from '../data/cards';
 import { distilledRecipe } from '../data/distilled';
 import type { Levels } from '../data/levels';
@@ -64,6 +66,8 @@ import {
   relicText,
   skyName,
   skyText,
+  weatherEffect,
+  weatherName,
 } from '../i18n/content';
 import { cardFace, showCombat } from './combatView';
 import { esc, fitCards } from './dom';
@@ -140,8 +144,10 @@ export function showRun(root: HTMLElement, options: RunViewOptions): void {
     const body =
       screen.name === 'map'
         ? renderMap(run)
+        : screen.name === 'weather'
+        ? renderWeatherChoice(run)
         : screen.name === 'reward'
-          ? renderReward(screen.rewards)
+          ? renderReward(run, screen.rewards)
           : screen.name === 'bossRelic'
             ? renderBossRelic(screen.rewards)
             : screen.name === 'rest'
@@ -153,7 +159,7 @@ export function showRun(root: HTMLElement, options: RunViewOptions): void {
     // Picking a card from the deck, or shopping: the screen is exactly the phone's height, and the deck (or the
     // shop's stock) scrolls inside it when it doesn't fit.
     const fills =
-      (screen.name === 'rest' && screen.step === 'pickCard') ||
+      (screen.name === 'rest' && (screen.step === 'pickCard' || screen.step === 'pickTuned')) ||
       (screen.name === 'event' && screen.step === 'pickCard') ||
       screen.name === 'shop';
     root.innerHTML = `
@@ -180,8 +186,8 @@ export function showRun(root: HTMLElement, options: RunViewOptions): void {
     showCombat(root, { state, label, levels: run.levels, grimoire, onFinished: afterFight, onExit, onChange: persist });
   };
 
-  const startNodeFight = (node: MapNode) => {
-    const { state } = startFight(run);
+  const startNodeFight = (node: MapNode, weather: WeatherId) => {
+    const { state } = startFight(run, weather);
     const elite = node.type === 'elite' || node.type === 'event';
     const floor = runFloor(run, node);
     showFight(state, node.type === 'boss' ? t('fight.boss') : t(elite ? 'fight.eliteFloor' : 'fight.floor', { floor }));
@@ -204,10 +210,7 @@ export function showRun(root: HTMLElement, options: RunViewOptions): void {
     if (result.next === 'pickCard' || result.next === 'pickSky' || result.next === 'pickReward') {
       return go({ name: 'event', step: result.next }, result.message);
     }
-    const node = currentNode(run);
-    if (!node) return go({ name: 'map' });
-    root.onclick = null;
-    startNodeFight(node);
+    go({ name: 'weather' });
   };
 
   const afterFight = (combat: CombatState) => {
@@ -231,7 +234,7 @@ export function showRun(root: HTMLElement, options: RunViewOptions): void {
 
   const onClick = (event: MouseEvent) => {
     const el = (event.target as HTMLElement).closest<HTMLElement>(
-      '[data-action],[data-node],[data-relic],[data-potion-info],[data-reward],[data-boss-relic],[data-deck-index],[data-element],[data-buy-card],[data-buy-relic],[data-buy-potion],[data-buy-sky],[data-sky-index],[data-event-option],[data-event-card]',
+      '[data-action],[data-node],[data-relic],[data-potion-info],[data-reward],[data-boss-relic],[data-deck-index],[data-element],[data-buy-card],[data-buy-relic],[data-buy-potion],[data-buy-sky],[data-sky-index],[data-weather],[data-event-option],[data-event-card]',
     );
     if (!el) return;
     const d = el.dataset;
@@ -256,8 +259,16 @@ export function showRun(root: HTMLElement, options: RunViewOptions): void {
       if (node.type === 'rest') return go({ name: 'rest', step: 'choose' });
       if (node.type === 'shop') return go({ name: 'shop', removing: false });
       if (node.type === 'event') return go({ name: 'event', step: 'choose' });
+      return go({ name: 'weather' });
+    }
+
+    if (screen.name === 'weather') {
+      const weather = run.weatherChoices.find((id) => id === d.weather);
+      const node = currentNode(run);
+      if (!weather || !node) return;
+      playSfx('weather');
       root.onclick = null;
-      return startNodeFight(node);
+      return startNodeFight(node, weather);
     }
 
     if (screen.name === 'bossRelic') {
@@ -274,7 +285,8 @@ export function showRun(root: HTMLElement, options: RunViewOptions): void {
 
     if (screen.name === 'reward') {
       const ghost = d.reward ? capture(el) : null;
-      if (d.reward) addCardToDeck(run, d.reward);
+      if (d.reward && d.distill !== undefined) distill(run, screen.rewards, d.reward);
+      else if (d.reward) addCardToDeck(run, d.reward);
       if (d.reward || d.action === 'skip') playSfx(d.reward ? 'card' : 'tap');
       if (d.reward || d.action === 'skip') leaveRewards(d.reward ? t('run.added', { name: cardName(getCard(d.reward)) }) : '');
       flyToHeader(ghost, 'deck');
@@ -288,13 +300,7 @@ export function showRun(root: HTMLElement, options: RunViewOptions): void {
       }
       if (d.action) playSfx('tap');
       if (d.action === 'infuse') return go({ name: 'rest', step: 'pickCard' }, t('run.pickInfuse'));
-      if (d.action === 'chart') return go({ name: 'rest', step: 'pickSky' }, t('run.pickChart'));
-      if (d.skyIndex !== undefined && screen.step === 'pickSky') {
-        const name = skyName(run.sky[Number(d.skyIndex)] ?? 'clear');
-        const result = chartSky(run, Number(d.skyIndex));
-        sound(result, 'weather');
-        return result.ok ? go({ name: 'map' }, t('run.skyGone', { name })) : go(screen, result.reason);
-      }
+      if (d.action === 'tune') return go({ name: 'rest', step: 'pickTuned' }, t('run.pickTune'));
       if (d.action === 'back') return go({ name: 'rest', step: 'choose' });
       if (d.deckIndex !== undefined && screen.step === 'pickCard') {
         const index = Number(d.deckIndex);
@@ -303,6 +309,15 @@ export function showRun(root: HTMLElement, options: RunViewOptions): void {
         sound({ ok }, 'tap');
         if (!ok) return go(screen, t('err.alreadyInfused'));
         return go({ name: 'rest', step: 'pickElement', deckIndex: index }, t('run.pickElement'));
+      }
+      if (d.deckIndex !== undefined && screen.step === 'pickTuned') {
+        const index = Number(d.deckIndex);
+        const card = run.deck[index];
+        const ok = !!card && canTune(card);
+        sound({ ok }, 'weather');
+        if (!ok) return go(screen, t('err.cannotTune'));
+        tuneCard(run, index);
+        return go({ name: 'map' }, t('run.tuned', { name: cardName(getCard(card.id)) }));
       }
       if (d.element && screen.step === 'pickElement' && screen.deckIndex !== undefined) {
         const card = run.deck[screen.deckIndex];
@@ -489,6 +504,7 @@ function renderMap(run: RunState): string {
       // How to move, until the first move of the run (whoever plays with levels has won before).
       !levels && run.act === 1 && run.nodeId === null ? ` · ${esc(t('map.hint'))}` : ''
     }</p>
+    <p class="muted small">${esc(t('map.weathers'))} ${run.weatherChoices.map((id) => `<span title="${esc(weatherName(id))}">${WEATHERS[id].icon}</span>`).join(' ')}</p>
     <section class="map" style="--rows: ${rows}">
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lines.join('')}</svg>
       ${buttons.join('')}
@@ -499,11 +515,64 @@ function renderMap(run: RunState): string {
   `;
 }
 
-function renderReward(rewards: FightRewards): string {
+/** What a flood took, for example "120 (gold icon) · 2 (potion icon)". */
+function washedList({ gold, potions }: { gold: number; potions: number }): string {
+  return [gold ? `${gold} ${ICONS.gold}` : '', potions ? `${potions} ${ICONS.potion}` : ''].filter(Boolean).join(' · ');
+}
+
+function rewardCard(id: string, attrs = ''): string {
+  const def = getCard(id);
+  const distilled = distilledRecipe(id) !== undefined;
+  return cardFace(def, 'clear', {
+    attrs: `data-reward="${esc(id)}" ${attrs}`,
+    className: distilled ? 'distilled' : '',
+    note: distilled
+      ? `${ICONS.cauldron} ${t('reward.distilled')}`
+      : def.rarity === 'rare'
+        ? `${ICONS.rare} ${t('reward.rare')}`
+        : undefined,
+  });
+}
+
+/** The brews of the fight that can be taken as a card instead, while there are distills left. */
+function renderDistilling(run: RunState, choices: readonly string[]): string {
+  if (!choices.length) return '';
+  if (run.distills <= 0) return `<p class="muted small">${ICONS.cauldron} ${esc(t('reward.noDistills'))}</p>`;
+  return `
+    <p class="distill-title">${ICONS.cauldron} ${esc(t('reward.distill', { n: run.distills }))}</p>
+    <section class="reward-cards distill-cards">${choices.map((id) => rewardCard(id, 'data-distill')).join('')}</section>
+  `;
+}
+
+/** Choosing the weather a fight starts in: what each does, what it drops, and how many of your cards like it. */
+function renderWeatherChoice(run: RunState): string {
+  const node = currentNode(run);
+  return `
+    <h2>${node ? nodeIcon(node.type === 'event' ? 'elite' : node.type, run.act) : ''} ${esc(t('weather.choose'))}</h2>
+    <p class="muted small">${esc(t('weather.chooseText'))}</p>
+    <section class="shop-relics">
+      ${run.weatherChoices
+        .map((id) => {
+          const element = WEATHER_ELEMENTS[id];
+          const suited = run.deck.filter((card) => !card.tuned && getCard(card.id).attuned?.weather === id).length;
+          return `<button class="shop-relic" data-weather="${id}">
+            <span class="relic-icon">${WEATHERS[id].icon}</span>
+            <span class="recipe-body"><strong>${esc(weatherName(id))}</strong> ${esc(weatherEffect(id))}
+              ${element ? `<br>${esc(t('weather.drops', { icon: ELEMENTS[element].icon }))}` : ''}
+              ${suited ? `<br>${ICONS.deck} ${esc(t('weather.suited', { n: suited }))}` : ''}</span>
+          </button>`;
+        })
+        .join('')}
+    </section>
+  `;
+}
+
+function renderReward(run: RunState, rewards: FightRewards): string {
   const relic = rewards.relic;
   return `
     <h2>${esc(t('reward.title'))}</h2>
     <p>+${rewards.gold} ${ICONS.gold}${rewards.healed > 0 ? ` · ${esc(t('reward.herb', { n: rewards.healed }))}` : ''}</p>
+    ${rewards.washed ? `<p>🌊 ${esc(t('reward.washed', { list: washedList(rewards.washed) }))}</p>` : ''}
     ${
       relic
         ? `<p class="relic-found">${RELIC_ICONS[relic] ?? ''} <strong>${esc(relicName(relic))}</strong>${esc(t('common.colon'))}${esc(relicText(relic))}</p>`
@@ -511,28 +580,8 @@ function renderReward(rewards: FightRewards): string {
     }
     ${rewards.potion ? `<p class="relic-found">${ICONS.potion} ${esc(t('reward.potion', { name: recipeName(rewards.potion) }))}</p>` : ''}
     <p>${esc(t('reward.choose'))}</p>
-    ${
-      rewards.cardChoices.some((id) => distilledRecipe(id))
-        ? `<p class="muted small">${ICONS.cauldron} ${esc(t('reward.distilledNote'))}</p>`
-        : ''
-    }
-    <section class="reward-cards">
-      ${rewards.cardChoices
-        .map((id) => {
-          const from = distilledRecipe(id);
-          const def = getCard(id);
-          return cardFace(def, 'clear', {
-            attrs: `data-reward="${esc(id)}"`,
-            className: from ? 'distilled' : '',
-            note: from
-              ? `${ICONS.cauldron} ${t('reward.distilled')}`
-              : def.rarity === 'rare'
-                ? `${ICONS.rare} ${t('reward.rare')}`
-                : undefined,
-          });
-        })
-        .join('')}
-    </section>
+    <section class="reward-cards">${rewards.cardChoices.map((id) => rewardCard(id)).join('')}</section>
+    ${renderDistilling(run, rewards.distillChoices ?? [])}
     <button class="text-button" data-action="skip">${esc(t('common.skip'))}</button>
   `;
 }
@@ -556,15 +605,7 @@ function renderBossRelic(rewards: FightRewards): string {
   `;
 }
 
-function renderRest(run: RunState, step: 'choose' | 'pickCard' | 'pickElement' | 'pickSky', deckIndex?: number): string {
-  if (step === 'pickSky') {
-    return `
-      <h2>${ICONS.sky} ${esc(t('rest.chart'))}</h2>
-      <p class="muted small">${esc(t('rest.chartText'))}</p>
-      ${skyList(run.sky, (i) => `data-sky-index="${i}"`)}
-      ${backButton()}
-    `;
-  }
+function renderRest(run: RunState, step: 'choose' | 'pickCard' | 'pickElement' | 'pickTuned', deckIndex?: number): string {
   if (step === 'pickCard') {
     return `
       <h2>${NODE_ICONS.rest} ${esc(t('rest.infuseTitle'))}</h2>
@@ -572,6 +613,17 @@ function renderRest(run: RunState, step: 'choose' | 'pickCard' | 'pickElement' |
       ${deckGrid(run, (i) => {
         const card = run.deck[i];
         return card && canInfuse(card) ? '' : 'unplayable';
+      })}
+      ${backButton()}
+    `;
+  }
+  if (step === 'pickTuned') {
+    return `
+      <h2>${ICONS.tuned} ${esc(t('rest.tuneTitle'))}</h2>
+      <p class="muted small">${esc(t('rest.tuneText'))}</p>
+      ${deckGrid(run, (i) => {
+        const card = run.deck[i];
+        return card && canTune(card) ? '' : 'unplayable';
       })}
       ${backButton()}
     `;
@@ -597,9 +649,10 @@ function renderRest(run: RunState, step: 'choose' | 'pickCard' | 'pickElement' |
     <span class="title-buttons">
       <button class="primary-button" data-action="rest" ${heal > 0 ? '' : 'disabled'}>${esc(t('rest.heal', { n: heal }))}</button>
       <button class="secondary-button" data-action="infuse">${esc(t('rest.infuse'))}</button>
-      <button class="secondary-button" data-action="chart" ${run.sky.length > MIN_SKY ? '' : 'disabled'}>
-        ${ICONS.sky} ${esc(t('rest.chart'))}
-      </button>
+      <button class="secondary-button" data-action="tune" ${run.deck.some(canTune) ? '' : 'disabled'}>${ICONS.tuned} ${esc(t('rest.tune'))}</button>
+    </span>
+    <p class="muted small">${esc(t(run.deck.some(canTune) ? 'rest.tuneText' : 'rest.tuneNone'))}</p>
+    <span>
     </span>
   `;
 }
@@ -739,6 +792,7 @@ function deckGrid(run: RunState, extraClass: (index: number) => string): string 
             attrs: `data-deck-index="${i}"`,
             className: extraClass(i),
             infusion: card.infusion,
+            tuned: card.tuned,
           }),
         )
         .join('')}
@@ -757,7 +811,7 @@ function renderDeck(run: RunState): string {
         <span class="deck-scroll">
           <span class="card-grid">
             ${run.deck
-              .map((card) => cardFace(getCard(card.id), 'clear', { attrs: 'data-action="none"', infusion: card.infusion }))
+              .map((card) => cardFace(getCard(card.id), 'clear', { attrs: 'data-action="none"', infusion: card.infusion, tuned: card.tuned }))
               .join('')}
           </span>
         </span>

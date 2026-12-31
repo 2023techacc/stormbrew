@@ -12,7 +12,9 @@ import {
 import { createGrimoire } from '../../src/core/grimoire';
 import { Rng } from '../../src/core/rng';
 import {
+  MAX_DISTILLS,
   addCardToDeck,
+  distill,
   availableNodes,
   buyCard,
   buyPotion,
@@ -31,6 +33,7 @@ import {
   takeBossRelic,
   type RunState,
 } from '../../src/core/run';
+import type { WeatherId } from '../../src/core/types';
 import type { CardDef, CombatEvent, CombatState, Effect, LastingId } from '../../src/core/types';
 import { blockPersists } from '../../src/core/weather';
 import { getCard } from '../../src/data/cards';
@@ -54,7 +57,7 @@ const KILL_BONUS = 12;
 const POTION_VALUE = 8;
 const WIN_VALUE = 1000;
 /** What a Lasting card in play is worth at the start of a fight (less as the enemies' HP runs out). */
-export const LASTING_VALUE: Record<LastingId, number> = { conductor: 14, steadyHands: 10, skyHarvest: 8, risingTide: 10, noonSun: 10, openSky: 10, thunderhead: 12, hearth: 12 };
+export const LASTING_VALUE: Record<LastingId, number> = { conductor: 14, steadyHands: 10, skyHarvest: 8, risingTide: 10, noonSun: 12, openSky: 10, thunderhead: 12, hearth: 12 };
 
 export type Action = { kind: 'card'; uid: number; target?: number } | { kind: 'potion'; index: number; target?: number };
 
@@ -104,6 +107,9 @@ export function effectsValue(effects: readonly Effect[], enemies = 1): number {
         break;
       case 'lasting':
         value += LASTING_VALUE[e.card] * 0.6;
+        break;
+      case 'playedDamage':
+        value += e.each * 3 * W_ENEMY;
         break;
       case 'potionDamage':
         value += (e.amount + e.each) * W_ENEMY;
@@ -192,7 +198,7 @@ export function candidates(s: CombatState): Action[] {
   const actions: Action[] = [];
   const seen = new Set<string>();
   for (const card of s.hand) {
-    const key = `${card.defId}/${card.infusion ?? ''}`;
+    const key = `${card.defId}/${card.infusion ?? ''}/${card.tuned ?? ''}`;
     if (seen.has(key) || cannotPlayReason(s, card) !== null) continue;
     seen.add(key);
     for (const target of cardNeedsTarget(s, card) ? living : [undefined]) actions.push({ kind: 'card', uid: card.uid, target });
@@ -446,23 +452,44 @@ function pickBossRelic(ids: readonly string[], rng: Rng): string | undefined {
   return best;
 }
 
+/** How good each weather is for any deck, against one card made for it (PLAN §12.31). */
+const START_VALUE: Record<WeatherId, number> = { clear: 1, rain: 2, storm: 2, heatwave: 2, snow: 3 };
+
+function pickWeather(run: RunState): WeatherId | undefined {
+  const value = (weather: WeatherId) => START_VALUE[weather] + run.deck.filter((card) => getCard(card.id).attuned?.weather === weather).length;
+  return [...run.weatherChoices].sort((a, b) => value(b) - value(a))[0];
+}
+
 /** Everything a player decides outside fights. */
 export interface RunPolicy {
   pickNode: (run: RunState, rng: Rng) => string | undefined;
   visitShop: (run: RunState, rng: Rng) => void;
   visitRest: (run: RunState, rng: Rng) => void;
   events: (run: RunState, rng: Rng) => EventPolicy;
-  pickReward: (run: RunState, choices: readonly string[], rng: Rng) => string | undefined;
+  /** The card to take; `distilled` are the ones that cost a distill (none when there are none left). */
+  pickReward: (run: RunState, choices: readonly string[], rng: Rng, distilled?: readonly string[]) => string | undefined;
   pickBossRelic: (run: RunState, ids: readonly string[], rng: Rng) => string | undefined;
+  /** Which of the run's weather choices the fight at hand starts in. */
+  pickWeather: (run: RunState, tier: 'fight' | 'elite' | 'boss') => WeatherId | undefined;
 }
+
+/** How much better than the best card a brew has to be to use a distill on it now, unless more would be wasted. */
+const SAVED_DISTILL = 1;
 
 export const HEURISTIC_POLICY: RunPolicy = {
   pickNode,
   visitShop,
   visitRest,
   events: smartEventPolicy,
-  pickReward: (_, choices, rng) => pickReward(choices, rng),
+  pickReward: (run, choices, rng, distilled = []) => {
+    const card = pickReward(choices, rng);
+    const brew = pickReward(distilled, rng);
+    if (!card || !brew) return card ?? brew;
+    const gain = cardValue(getCard(brew)) - cardValue(getCard(card));
+    return gain > (run.distills >= MAX_DISTILLS ? 0 : SAVED_DISTILL) ? brew : card;
+  },
   pickBossRelic: (_, ids, rng) => pickBossRelic(ids, rng),
+  pickWeather: (run) => pickWeather(run),
 };
 
 /** Plays a whole run, with the heuristic player unless told otherwise. */
@@ -501,7 +528,7 @@ export function smartRun(
     else if (node.type === 'event' && !playEvent(run, grimoire, policy.events(run, rng))) continue;
     else {
       if (node.type === 'boss') stats.hpAtBoss.push(run.hp);
-      const { state } = startFight(run);
+      const { state } = startFight(run, policy.pickWeather(run, node.type === 'boss' ? 'boss' : node.type === 'fight' ? 'fight' : 'elite'));
       stats.fights.push(smartFight(state, playTurn));
       const rewards = finishFight(run, state);
       const relic = rewards.bossRelics ? policy.pickBossRelic(run, rewards.bossRelics, rng) : undefined;
@@ -509,8 +536,12 @@ export function smartRun(
         takeBossRelic(run, rewards, relic);
         stats.bossRelics.push(relic);
       }
-      const pick = run.status === 'playing' ? policy.pickReward(run, rewards.cardChoices, rng) : undefined;
-      if (pick) addCardToDeck(run, pick);
+      if (run.status === 'playing') {
+        const brews = run.distills > 0 ? (rewards.distillChoices ?? []) : [];
+        const pick = policy.pickReward(run, rewards.cardChoices, rng, brews);
+        if (pick && brews.includes(pick)) distill(run, rewards, pick);
+        else if (pick) addCardToDeck(run, pick);
+      }
       if (run.status === 'playing' && currentNode(run)?.type === 'boss') startNextAct(run);
     }
   }

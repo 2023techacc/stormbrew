@@ -5,23 +5,29 @@ import { EVENT_IDS, eventInAct } from '../data/events';
 import { RECIPES } from '../data/recipes';
 import { BOSS_RELIC_POOL, RELIC_POOL, STARTING_RELICS, getRelic } from '../data/relics';
 import { SKY_POOL, STARTING_SKY, getSkyCard } from '../data/sky';
-import { COMBAT_RULES, LADDER_IDS, NO_LEVELS, SKY_LOCK_LEVEL, levelRule, validLevels, type Levels } from '../data/levels';
+import { COMBAT_RULES, NO_LEVELS, levelRule, validLevels, type Levels } from '../data/levels';
 import { t } from '../i18n';
-import { weatherName } from '../i18n/content';
+import { WEATHER_IDS } from './weather';
 import { BASE_ELEMENTS, createCombat, potionCapacity } from './combat';
 import { MAP_FLOORS, generateMap, reachableNodes, type MapNode, type MapState } from './map';
 import { Rng } from './rng';
-import type { CombatEvent, CombatState, DeckCard, ElementId, RecipeDef } from './types';
+import type { CombatEvent, CombatState, DeckCard, ElementId, RecipeDef, WeatherId } from './types';
 
 export const PLAYER_MAX_HP = 80;
 export const STARTING_GOLD = 50;
 /** Floors (from 0) that use easy encounters before normal fights get harder. */
 export const EASY_FLOORS = 3;
 export const REWARD_CHOICES = 3;
-/** At most this many reward choices are distilled; the rest are random cards. */
-export const MAX_DISTILLED = 2;
-/** A recipe already distilled into your deck is only offered again with this chance. */
-export const REPEAT_DISTILL_CHANCE = 0.25;
+/**
+ * Distilling: after a won fight you can turn a recipe brewed in it into a card
+ * instead of taking a card reward. Each time uses up a distill; every act and
+ * every elite brings more, and you can save up a few.
+ */
+export const DISTILLS_PER_ACT = 2;
+export const DISTILLS_PER_ELITE = 1;
+export const MAX_DISTILLS = 3;
+/** How many distilled cards there are to choose from. */
+export const DISTILL_CHOICES = 2;
 /**
  * The chance that a random card reward is rare, in Acts 1, 2 and 3. Elites
  * give better odds, and after an act's boss every card offered is rare.
@@ -104,6 +110,9 @@ export interface ShopState {
   removalUsed: boolean;
 }
 
+/** How many weathers there are to choose from for a fight's first one. */
+const WEATHER_CHOICES = 2;
+
 /**
  * A run through three acts: in each, pick a path up the map to the boss. HP,
  * gold, the deck and relics carry over. Plain data so it can be saved as JSON.
@@ -123,6 +132,10 @@ export interface RunState {
   potions: string[];
   /** The sky deck: weather cards the forecast is drawn from in every fight. */
   sky: string[];
+  /** The weathers to choose from for the next fight's first one (see rollWeathers). */
+  weatherChoices: WeatherId[];
+  /** The weather the last fight started in: the next choices leave it out. */
+  lastWeather?: WeatherId;
   map: MapState;
   /** The node the player is on, or null before the first move. */
   nodeId: string | null;
@@ -134,6 +147,8 @@ export interface RunState {
   shop?: ShopState;
   /** The event the player is at. */
   event?: EventState;
+  /** How many more times the player can distill (see DISTILLS_PER_ACT). */
+  distills: number;
   /** Events seen this run; they don't repeat until every event has been seen. */
   seenEvents: string[];
 }
@@ -145,8 +160,12 @@ export interface FightRewards {
   /** A potion found after the fight (already added if there was room). */
   potion?: string;
   cardChoices: string[];
+  /** Distilled cards that can be taken instead, for one of the run's distills. */
+  distillChoices?: string[];
   /** After an act's boss: the boss relics to choose one from. */
   bossRelics?: string[];
+  /** What a weather level washed away after an act's boss. */
+  washed?: { gold: number; potions: number };
 }
 
 /**
@@ -155,38 +174,57 @@ export interface FightRewards {
  */
 export type RunScreen =
   | { name: 'map' }
+  /** Choosing the weather the fight at this spot starts in. */
+  | { name: 'weather' }
   | { name: 'combat'; label: string }
   | { name: 'reward'; rewards: FightRewards }
   /** Choosing a boss relic, before the rest of an act boss's rewards. */
   | { name: 'bossRelic'; rewards: FightRewards }
-  | { name: 'rest'; step: 'choose' | 'pickCard' | 'pickElement' | 'pickSky'; deckIndex?: number }
+  | { name: 'rest'; step: 'choose' | 'pickCard' | 'pickElement' | 'pickTuned'; deckIndex?: number }
   | { name: 'shop'; removing: boolean }
   | { name: 'event'; step: 'choose' | 'pickCard' | 'pickSky' | 'pickReward' }
   | { name: 'over' };
 
 export function createRun(seed: number, levels: Readonly<Levels> = NO_LEVELS): RunState {
   if (!validLevels(levels)) throw new Error(`Unknown levels: ${JSON.stringify(levels)}`);
-  const maxHp = PLAYER_MAX_HP - (levelRule(levels, 'maxHp') ?? 0);
+  const maxHp = PLAYER_MAX_HP - (levelRule(levels, 'maxHp') ?? 0) - (levelRule(levels, 'frail') ?? 0);
   const rng = new Rng(seed);
   const map = generateMap(rng);
-  return {
+  const run: RunState = {
     rngState: rng.getState(),
     levels: { ...levels },
     act: 1,
-    hp: maxHp,
+    hp: maxHp - (levelRule(levels, 'startHp') ?? 0),
     maxHp,
     gold: STARTING_GOLD - (levelRule(levels, 'startGold') ?? 0),
     deck: [...STARTER_DECK, ...Array.from({ length: levelRule(levels, 'startStrikes') ?? 0 }, () => 'strike')].map((id) => ({ id })),
     relics: [...STARTING_RELICS],
     potions: [],
     sky: [...STARTING_SKY],
+    weatherChoices: [],
     map,
     nodeId: null,
     visited: [],
     fightsWon: 0,
     status: 'playing',
+    distills: distillsPerAct(levels),
     seenEvents: [],
   };
+  rollWeathers(run);
+  return run;
+}
+
+/**
+ * Draws the weathers the next fight can start in: two different ones, neither the last fight's. The
+ * Cloud Seed offers one more, and the Thunder Drum always has a Storm among them.
+ */
+export function rollWeathers(run: RunState): void {
+  const count = run.relics.includes('cloudSeed') ? WEATHER_CHOICES + 1 : WEATHER_CHOICES;
+  const pool = withRng(run, (rng) => rng.shuffle(WEATHER_IDS.filter((id) => id !== run.lastWeather)));
+  if (run.relics.includes('thunderDrum')) pool.sort((a, b) => Number(b === 'storm') - Number(a === 'storm'));
+  if (run.relics.includes('thunderDrum') && !pool.includes('storm')) pool.unshift('storm');
+  const chosen = pool.slice(0, count);
+  run.weatherChoices = WEATHER_IDS.filter((id) => chosen.includes(id));
 }
 
 export function currentNode(run: RunState): MapNode | undefined {
@@ -233,11 +271,13 @@ function isEliteFight(run: RunState, node: MapNode | undefined): boolean {
   return node?.type === 'elite' || (node?.type === 'event' && run.event?.fight === true);
 }
 
-/** Starts the fight at the current node (fight, elite, boss, or an event's fight). */
-export function startFight(run: RunState): { state: CombatState; events: CombatEvent[] } {
+/** Starts the fight at the current node (fight, elite, boss, or an event's fight) in one of the weathers on offer. */
+export function startFight(run: RunState, weather: WeatherId | undefined = run.weatherChoices[0]): { state: CombatState; events: CombatEvent[] } {
   const node = currentNode(run);
   const fightNode = node?.type === 'fight' || node?.type === 'elite' || node?.type === 'boss';
   if (!node || (!fightNode && !isEliteFight(run, node))) throw new Error('Not at a fight');
+  if (!weather || !run.weatherChoices.includes(weather)) throw new Error(`${weather} is not on offer`);
+  run.lastWeather = weather;
   const encounters = getAct(run.act).encounters;
   const tier =
     node.type === 'boss'
@@ -252,13 +292,17 @@ export function startFight(run: RunState): { state: CombatState; events: CombatE
     seed,
     deck: run.deck,
     enemies,
+    startWeather: weather,
     enemyHpBonus: levelRule(run.levels, node.type === 'boss' ? 'bossHp' : isEliteFight(run, node) ? 'eliteHp' : 'enemyHp'),
-    enemyDamageBonus: run.act >= 2 ? levelRule(run.levels, 'enemyDamage') : undefined,
+    enemyDamageBonus:
+      (run.act >= 2 ? (levelRule(run.levels, 'enemyDamage') ?? 0) : 0) +
+      (node.type === 'boss' || isEliteFight(run, node) ? (levelRule(run.levels, 'eliteDamage') ?? 0) : 0),
     rules: {
       ...Object.fromEntries(COMBAT_RULES.map((id) => [id, levelRule(run.levels, id)])),
       chip: node.type === 'boss' || isEliteFight(run, node) ? levelRule(run.levels, 'chip') : undefined,
+      bossBlock: node.type === 'boss' || isEliteFight(run, node) ? levelRule(run.levels, 'bossBlock') : undefined,
       enemyGuard: run.act >= 2 ? levelRule(run.levels, 'enemyGuard') : undefined,
-      heatBrew: run.act >= 2 ? levelRule(run.levels, 'heatBrew') : undefined,
+      brewDamage: run.act >= 2 ? levelRule(run.levels, 'brewDamage') : undefined,
     },
     playerHp: run.hp,
     playerMaxHp: run.maxHp,
@@ -277,7 +321,7 @@ export function startFight(run: RunState): { state: CombatState; events: CombatE
 export function finishFight(
   run: RunState,
   combat: CombatState,
-  /** `distill: false` offers only random cards (used to measure what Distilling changes). */
+  /** `distill: false` offers nothing to distill (used to measure what Distilling changes). */
   options: { distill?: boolean } = {},
 ): FightRewards {
   const none: FightRewards = { gold: 0, healed: 0, cardChoices: [] };
@@ -295,9 +339,21 @@ export function finishFight(
     run.status = 'won';
     return none;
   }
+  rollWeathers(run);
 
   const elite = isEliteFight(run, node);
   delete run.event;
+  // Before the rewards: you had no chance to spend those yet.
+  const washed =
+    boss && levelRule(run.levels, 'bossFlood') ? { gold: run.gold, potions: run.potions.length } : undefined;
+  if (washed) {
+    run.gold = 0;
+    run.potions = [];
+  }
+  if (boss) {
+    run.maxHp -= levelRule(run.levels, 'actMaxHp') ?? 0;
+    run.hp = Math.min(run.hp, run.maxHp);
+  }
   const healed = run.relics.includes('healingHerb') ? heal(run, HEALING_HERB_HEAL) : 0;
   const [min, max] = boss ? GOLD_REWARD.boss : elite ? GOLD_REWARD.elite : GOLD_REWARD.fight;
   const bonus = boss ? 0 : (run.act - 1) * ACT_GOLD_BONUS * (elite ? 2 : 1);
@@ -308,9 +364,16 @@ export function finishFight(
 
   const brewed = options.distill === false ? [] : combat.brewed;
   const tier: RewardTier = boss ? 'boss' : elite ? 'elite' : 'fight';
-  const rewards: FightRewards = { gold, healed, cardChoices: rewardChoices(run, brewed, tier) };
+  if (elite) addDistills(run, DISTILLS_PER_ELITE);
+  const rewards: FightRewards = {
+    gold,
+    healed,
+    cardChoices: rewardChoices(run, tier),
+    distillChoices: distillChoices(run, brewed),
+  };
   if (boss) {
     rewards.bossRelics = bossRelicChoices(run);
+    if (washed && (washed.gold || washed.potions)) rewards.washed = washed;
     return rewards;
   }
   const potionChance = lessPercent(POTION_DROP_CHANCE, levelRule(run.levels, 'potionDrops'));
@@ -330,32 +393,37 @@ export function finishFight(
 }
 
 /**
- * The cards to choose from after a victory. Up to MAX_DISTILLED are distilled
- * from recipes brewed in the fight (as a Flask or an Essence, at random); the
- * rest, at least one, are random cards, each rare now and then (RARE_CHANCE).
- * A recipe already distilled into the deck is only offered again now and then,
- * so decks keep branching out instead of stacking one brew. After an act's
- * boss, all the cards are rare.
+ * The cards to choose from after a victory: random ones, each rare now and then
+ * (RARE_CHANCE). After an act's boss, all of them are rare.
  */
-export function rewardChoices(run: RunState, brewed: readonly string[] = [], tier: RewardTier = 'fight'): string[] {
+export function rewardChoices(run: RunState, tier: RewardTier = 'fight'): string[] {
   const choices = REWARD_CHOICES - (levelRule(run.levels, 'rewardCards') ?? 0);
   return withRng(run, (rng) => {
     if (tier === 'boss') return rng.shuffle(RARE_POOL).slice(0, choices);
-    const owned = new Set(run.deck.flatMap((c) => distilledRecipe(c.id) ?? []));
-    const eligible = brewed.filter((id) => !owned.has(id) || rng.next() < REPEAT_DISTILL_CHANCE);
-    const distilled = rng
-      .shuffle(eligible)
-      .slice(0, Math.min(MAX_DISTILLED, choices - 1))
-      .map((id) => (rng.next() < 0.5 ? flaskId(id) : essenceId(id)));
     const chances = RARE_CHANCE[tier];
     const chance = lessPercent(chances[Math.min(run.act, chances.length) - 1] ?? 0, levelRule(run.levels, 'rareCards'));
     const commons = rng.shuffle(REWARD_POOL);
     const rares = rng.shuffle(RARE_POOL);
-    const random = Array.from({ length: choices - distilled.length }, () =>
-      rng.next() < chance && rares.length ? rares.pop() : commons.pop(),
-    ).filter((id): id is string => id !== undefined);
-    return [...distilled, ...random];
+    return Array.from({ length: choices }, () => (rng.next() < chance && rares.length ? rares.pop() : commons.pop())).filter(
+      (id): id is string => id !== undefined,
+    );
   });
+}
+
+/**
+ * The distilled cards to choose from after a victory: some of the recipes
+ * brewed in the fight, each as a Flask or an Essence at random. Seeing only a
+ * few keeps one best brew from ending up in every deck, and a recipe already
+ * distilled into the deck isn't offered again.
+ */
+export function distillChoices(run: RunState, brewed: readonly string[]): string[] {
+  const owned = new Set(run.deck.flatMap((c) => distilledRecipe(c.id) ?? []));
+  return withRng(run, (rng) =>
+    rng
+      .shuffle(brewed.filter((id) => !owned.has(id)))
+      .slice(0, DISTILL_CHOICES)
+      .map((id) => (rng.next() < 0.5 ? flaskId(id) : essenceId(id))),
+  );
 }
 
 /** The boss relics offered after an act's boss: a few the player doesn't have. */
@@ -379,6 +447,7 @@ export function takeBossRelic(run: RunState, rewards: FightRewards, id: string):
 export function startNextAct(run: RunState): number {
   if (run.act >= LAST_ACT) throw new Error('There is no act after the last one');
   run.act += 1;
+  addDistills(run, distillsPerAct(run.levels));
   run.map = withRng(run, (rng) => generateMap(rng));
   run.nodeId = null;
   run.visited = [];
@@ -388,6 +457,23 @@ export function startNextAct(run: RunState): number {
   return heal(run, Math.ceil((missing * (levelRule(run.levels, 'actHeal') ?? 100)) / 100));
 }
 
+/** How many times you can distill in each act. */
+function distillsPerAct(levels: Readonly<Levels>): number {
+  return DISTILLS_PER_ACT - (levelRule(levels, 'distills') ?? 0);
+}
+
+function addDistills(run: RunState, amount: number): void {
+  run.distills = Math.min(MAX_DISTILLS, run.distills + amount);
+}
+
+/** Takes one of the offered distilled cards, for one distill. */
+export function distill(run: RunState, rewards: FightRewards, cardId: string): void {
+  if (!rewards.distillChoices?.includes(cardId)) throw new Error(`${cardId} was not offered`);
+  if (run.distills <= 0) throw new Error('No distills left');
+  run.distills -= 1;
+  addCardToDeck(run, cardId);
+}
+
 export function addCardToDeck(run: RunState, cardId: string): void {
   getCard(cardId); // throws on unknown ids
   run.deck.push({ id: cardId });
@@ -395,7 +481,7 @@ export function addCardToDeck(run: RunState, cardId: string): void {
 
 /** How many potions the run can carry. */
 export function beltSize(run: Pick<RunState, 'relics' | 'levels'>): number {
-  return potionCapacity(run.relics, levelRule(run.levels, 'potionSlots'));
+  return potionCapacity(run.relics, levelRule(run.levels, 'beltSlots'));
 }
 
 // ---------- Rest sites ----------
@@ -425,6 +511,18 @@ export function infuseCard(
   if (!card || !canInfuse(card)) throw new Error('That card cannot be infused');
   if (!allowed.includes(element)) throw new Error(`Cannot infuse ${element}`);
   card.infusion = element;
+}
+
+/** Whether a rest site can tune this card: it needs an Attuned bonus. */
+export function canTune(card: DeckCard): boolean {
+  return getCard(card.id).attuned !== undefined && !card.tuned;
+}
+
+/** Tuning a card makes its Attuned bonus work in every weather. */
+export function tuneCard(run: RunState, deckIndex: number): void {
+  const card = run.deck[deckIndex];
+  if (!card || !canTune(card)) throw new Error('That card cannot be tuned');
+  card.tuned = true;
 }
 
 // ---------- Shops ----------
@@ -512,18 +610,7 @@ export function skyRemovalBlocked(run: RunState, index: number): string | null {
   const id = run.sky[index];
   if (run.sky.length <= MIN_SKY) return t('err.minSky', { n: MIN_SKY });
   if (id === undefined) return t('err.noWeather');
-  const { weather } = getSkyCard(id);
-  const locked = LADDER_IDS.some((ladder) => ladder === weather && run.levels[ladder] >= SKY_LOCK_LEVEL);
-  const last = run.sky.filter((other) => getSkyCard(other).weather === weather).length === 1;
-  return locked && last ? t('err.skyLocked', { weather: weatherName(weather), n: SKY_LOCK_LEVEL }) : null;
-}
-
-/** Rest site option: take a weather card out of the sky deck. */
-export function chartSky(run: RunState, index: number): ShopResult {
-  const reason = skyRemovalBlocked(run, index);
-  if (reason) return { ok: false, reason };
-  run.sky.splice(index, 1);
-  return { ok: true };
+  return null;
 }
 
 /** Removes a card from the deck, once per shop visit. */
@@ -559,6 +646,7 @@ export function heal(run: RunState, amount: number): number {
  */
 export function gainRelic(run: RunState, id: string): void {
   run.relics.push(getRelic(id).id);
+  if (id === 'thunderDrum' || id === 'cloudSeed') rollWeathers(run);
   if (id === 'heartyStew') {
     run.maxHp += HEARTY_STEW_MAX_HP;
     run.hp += HEARTY_STEW_MAX_HP;

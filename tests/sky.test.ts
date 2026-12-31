@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { createCombat, endTurn, playCard, toggleExposure, type CombatSetup } from '../src/core/combat';
+import { cardEffects, createCombat, endTurn, playCard, toggleExposure, type CombatSetup } from '../src/core/combat';
 import { Rng } from '../src/core/rng';
 import { BOSS_ID, type MapNode } from '../src/core/map';
-import { MIN_SKY, availableNodes, buySky, chartSky, createRun, enterNode, startFight, type RunState } from '../src/core/run';
+import { availableNodes, buySky, canTune, createRun, enterNode, finishFight, gainRelic, rollWeathers, startFight, tuneCard, type RunState } from '../src/core/run';
 import type { CombatState } from '../src/core/types';
-import { advanceWeather, createWeather, skyWeather } from '../src/core/weather';
+import { WEATHER_IDS, advanceWeather, createWeather, skyWeather } from '../src/core/weather';
 import { STARTING_SKY } from '../src/data/sky';
 
 const newCombat = (overrides: Partial<CombatSetup> = {}): CombatState => {
@@ -114,12 +114,57 @@ describe('the sky deck in runs', () => {
     expect(buySky(run, 0)).toEqual({ ok: false, reason: 'Sold out.' });
   });
 
-  it('charting the sky removes a weather card, down to a minimum', () => {
+  it('each fight offers two weathers to start in, never the last fight\'s', () => {
+    const run = createRun(1);
+    const seen = new Set<string>();
+    for (let i = 0; i < 20; i++) {
+      expect(new Set(run.weatherChoices).size).toBe(2);
+      expect(run.weatherChoices).not.toContain(run.lastWeather);
+      const [weather = 'clear'] = run.weatherChoices.slice(i % 2);
+      seen.add(weather);
+      const fight = { ...structuredClone(run), nodeId: null };
+      placeAt(fight, 'fight');
+      expect(startFight(fight, weather).state.weather.current).toBe(weather);
+      const other = WEATHER_IDS.find((id) => !run.weatherChoices.includes(id));
+      expect(() => startFight(fight, other)).toThrow('not on offer');
+      run.lastWeather = weather;
+      rollWeathers(run);
+    }
+    expect(seen.size).toBe(5);
+  });
+
+  it('winning a fight offers new weathers; the Cloud Seed adds one and the Thunder Drum a Storm', () => {
     const run = createRun(3);
-    expect(chartSky(run, 0).ok).toBe(true);
-    expect(run.sky).toEqual(STARTING_SKY.slice(1));
-    while (run.sky.length > MIN_SKY) chartSky(run, 0);
-    expect(chartSky(run, 0).ok).toBe(false);
-    expect(run.sky).toHaveLength(MIN_SKY);
+    placeAt(run, 'fight');
+    const { state } = startFight(run);
+    const first = state.weather.current;
+    state.status = 'won';
+    finishFight(run, state);
+    expect(run.lastWeather).toBe(first);
+    expect(run.weatherChoices).not.toContain(first);
+    gainRelic(run, 'cloudSeed');
+    expect(run.weatherChoices).toHaveLength(3);
+    run.lastWeather = 'storm';
+    gainRelic(run, 'thunderDrum');
+    for (let i = 0; i < 10; i++) {
+      expect(run.weatherChoices).toContain('storm');
+      expect(new Set(run.weatherChoices).size).toBe(3);
+      rollWeathers(run);
+    }
+  });
+
+  it('a tuned card gets its weather bonus in every weather', () => {
+    const run = createRun(1);
+    run.deck = [{ id: 'staticShock' }, { id: 'staticShock' }, { id: 'strike' }];
+    expect(run.deck.map(canTune)).toEqual([true, true, false]);
+    tuneCard(run, 0);
+    expect(canTune(run.deck[0] ?? { id: '' })).toBe(false);
+    expect(() => tuneCard(run, 2)).toThrow('cannot be tuned');
+    const s = newCombat({ deck: run.deck });
+    const [tuned, plain] = [0, 1].map((uid) => ({ uid, defId: 'staticShock', ...(uid === 0 ? { tuned: true as const } : {}) }));
+    expect(s.hand).toContainEqual(tuned);
+    if (!tuned || !plain) throw new Error('no cards');
+    expect(cardEffects(tuned, 'clear')).toEqual(cardEffects(plain, 'storm'));
+    expect(cardEffects(plain, 'clear').length).toBeLessThan(cardEffects(plain, 'storm').length);
   });
 });

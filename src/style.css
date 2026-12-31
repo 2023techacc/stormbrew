@@ -192,6 +192,19 @@ button {
   width: min(240px, 100%);
 }
 
+/* Two buttons sharing a line. */
+.title-pair {
+  display: flex;
+  gap: 8px;
+  margin: 0 -16px;
+}
+
+.title-pair > * {
+  flex: 1;
+  padding: 0 6px;
+  white-space: nowrap;
+}
+
 .title-row {
   display: flex;
   justify-content: center;
@@ -659,6 +672,11 @@ button {
   font-size: 0.85rem;
 }
 
+/* Costs less than usual right now. */
+.card-cost.cheaper {
+  background: #7ee08a;
+}
+
 .card-name {
   font-weight: 700;
   /* Long words shrink to fit the card (--name-em is the longest word's width). */
@@ -946,6 +964,19 @@ button {
 .reward-cards .card {
   --card-width: 96px;
   height: 140px;
+}
+
+.distill-cards {
+  padding-top: 8px;
+}
+
+.distill-cards .card {
+  height: 116px;
+}
+
+.distill-title {
+  margin-top: 6px;
+  color: #c7a4ff;
 }
 
 .sandbox-tools {
@@ -1263,6 +1294,21 @@ button {
   box-shadow: 0 0 0 2px rgb(255 255 255 / 0.35) inset;
 }
 
+/* A tuned card: its weather bonus works in every weather. */
+.card-tuned {
+  position: absolute;
+  bottom: -8px;
+  left: -8px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 2px solid #e8c35a;
+  border-radius: 50%;
+  background: #1b2233;
+  font-size: 0.7rem;
+}
+
 .card-infusion {
   position: absolute;
   bottom: -8px;
@@ -1410,6 +1456,13 @@ button {
   opacity: 0.5;
 }
 
+/* The two or three weathers to start a fight in: a big choice, so big buttons. */
+.shop-relic[data-weather] {
+  min-height: 72px;
+  padding: 10px 12px;
+  font-size: 0.85rem;
+}
+
 .relic-icon {
   flex: none;
   font-size: 1.5rem;
@@ -1456,6 +1509,76 @@ button {
 .grimoire-list {
   width: 100%;
   text-align: left;
+}
+
+/* The codex is the phone's height: its tabs and filters stay, and the list scrolls. */
+.codex {
+  height: var(--screen-h);
+}
+
+.codex .choice-row {
+  flex-wrap: nowrap;
+  gap: 5px;
+  width: 100%;
+}
+
+.codex .choice-button {
+  flex: 1 1 auto;
+  min-width: 44px;
+  padding: 4px 3px;
+  font-size: 0.8rem;
+}
+
+.codex-list {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  text-align: left;
+}
+
+.codex-list > li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 4px 8px 8px;
+  border-bottom: 1px solid rgb(255 255 255 / 0.1);
+  border-left: 3px solid var(--row-color, transparent);
+  font-size: 0.85rem;
+  line-height: 1.35;
+}
+
+.codex-list > li.codex-heading {
+  padding: 14px 0 6px;
+  border-left: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.codex-icon {
+  flex: none;
+  min-width: 30px;
+  font-size: 1.3rem;
+  text-align: center;
+}
+
+.codex-cost {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #e8b23a;
+  color: #1b2233;
+  font-weight: 700;
+  line-height: 22px;
+  text-align: center;
+}
+
+.codex-move {
+  display: block;
 }
 
 .enemy-cauldron {

@@ -28,12 +28,12 @@ const dummy = (s: CombatState, index = 0) => {
 describe('attuned cards', () => {
   it('get their bonus only in their weather', () => {
     const s = newCombat(['frostbite', 'frostbite']);
-    expect(isAttuned('frostbite', 'clear')).toBe(false);
+    expect(isAttuned({ uid: 0, defId: 'frostbite' }, 'clear')).toBe(false);
     play(s, 'frostbite', 0);
     expect(dummy(s).hp).toBe(DUMMY_HP - 9);
     expect(dummy(s).statuses.weak).toBeUndefined();
     s.weather.current = 'snow';
-    expect(isAttuned('frostbite', 'snow')).toBe(true);
+    expect(isAttuned({ uid: 0, defId: 'frostbite' }, 'snow')).toBe(true);
     play(s, 'frostbite', 0);
     expect(dummy(s).statuses.weak).toBe(2);
   });
@@ -60,17 +60,17 @@ describe('attuned cards', () => {
 
 describe('element cards', () => {
   it('add their elements', () => {
-    const cases: [string, ElementId][] = [
+    const cases: [string, ...ElementId[]][] = [
       ['riptide', 'water'],
       ['galeForce', 'air'],
-      ['earthenWall', 'earth'],
+      ['earthenWall', 'earth', 'earth'],
       ['staticCharge', 'spark'],
       ['rime', 'frost'],
     ];
-    for (const [id, element] of cases) {
+    for (const [id, ...elements] of cases) {
       const s = newCombat([id]);
       play(s, id, 0);
-      expect(s.cauldron, id).toEqual([element]);
+      expect(s.cauldron, id).toEqual(elements);
     }
   });
 
@@ -155,7 +155,7 @@ describe('weather cards', () => {
   it('Cloudburst calls Rain and hits every enemy', () => {
     const s = newCombat(['cloudburst'], { enemies: ['trainingDummy', 'trainingDummy'] });
     play(s, 'cloudburst');
-    expect(s.player.block).toBe(4);
+    expect(s.cauldron).toEqual(['water', 'water']);
     expect(s.weather.current).toBe('rain');
     expect(dummy(s, 0).hp).toBe(DUMMY_HP - 12);
     expect(dummy(s, 1).hp).toBe(DUMMY_HP - 12);

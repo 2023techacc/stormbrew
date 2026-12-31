@@ -17,7 +17,9 @@ import {
   usePotion,
   toggleExposure,
   type CombatSetup,
+  HAND_SIZE,
 } from '../src/core/combat';
+import { CLEAR_DRAW } from '../src/core/weather';
 import { findBrew } from '../src/core/brewing';
 import type { MapNode } from '../src/core/map';
 import {
@@ -182,15 +184,6 @@ describe('relics', () => {
     expect(s.cauldron).toEqual(['water']);
     expect(s.player.block).toBe(DEWCATCHER_BLOCK);
   });
-
-  it('Cloud Seed starts fights in a weather from your sky', () => {
-    expect(newCombat(['cloudSeed'], { sky: ['rain'] }).weather.current).toBe('rain');
-    // With a mixed sky, it never starts Clear skies when another weather is there.
-    for (let seed = 0; seed < 10; seed++) {
-      expect(newCombat(['cloudSeed'], { seed }).weather.current).not.toBe('clear');
-    }
-    expect(newCombat([]).weather.current).toBe('clear');
-  });
 });
 
 describe('infused cards', () => {
@@ -283,7 +276,7 @@ describe('more relics', () => {
   it('the Sunlit Lantern draws an extra card in Clear skies', () => {
     const deck = Array<string>(12).fill('defend');
     const s = newCombat(['sunlitLantern'], { deck });
-    expect(s.hand).toHaveLength(6);
+    expect(s.hand).toHaveLength(HAND_SIZE + CLEAR_DRAW + 1);
     lockWeather(s, 'rain');
     endTurn(s);
     expect(s.hand).toHaveLength(5);

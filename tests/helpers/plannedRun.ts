@@ -3,6 +3,7 @@ import type { MapNode } from '../../src/core/map';
 import type { Rng } from '../../src/core/rng';
 import {
   GOLD_REWARD,
+  MAX_DISTILLS,
   INFUSE_ELEMENTS,
   RARE_CHANCE,
   SHOP_PRICES,
@@ -12,7 +13,7 @@ import {
   buyRelic,
   buySky,
   canInfuse,
-  chartSky,
+  canTune,
   currentNode,
   infuseCard,
   relicsLeft,
@@ -20,15 +21,17 @@ import {
   rest,
   restHealAmount,
   skyRemovalBlocked,
+  tuneCard,
   type RunState,
   beltSize,
 } from '../../src/core/run';
-import type { ElementId } from '../../src/core/types';
+import type { ElementId, WeatherId } from '../../src/core/types';
+import { WEATHER_IDS } from '../../src/core/weather';
 import { ACTS, LAST_ACT, getAct } from '../../src/data/acts';
 import { RARE_POOL, REWARD_POOL } from '../../src/data/cards';
 import type { EventOption, EventOutcome } from '../../src/data/events';
 import { levelRule } from '../../src/data/levels';
-import { FightModel } from './fightModel';
+import { FightModel, type FightGuess } from './fightModel';
 import trained from './fightModel.json';
 import type { RunPolicy } from './smartplay';
 
@@ -53,9 +56,11 @@ export interface PlanOptions {
   lasting: number;
   /** What each HP left at the end of the act is worth. */
   carry: number;
+  /** How much more than the best card a brew has to save to use a distill on it now, unless more would be wasted. */
+  distill: number;
 }
 
-export const PLAN: PlanOptions = { death: 150, gold: 0.03, later: 0.7, lasting: 0.15, carry: 0.1 };
+export const PLAN: PlanOptions = { death: 150, gold: 0.03, later: 0.7, lasting: 0.15, carry: 0.1, distill: 12 };
 
 /** Event outcomes that last for the rest of the run. */
 const LASTING_OUTCOMES: readonly EventOutcome['type'][] = ['maxHp', 'relic', 'infuse', 'removeCard', 'swapCard', 'rareCard', 'removeSky', 'chooseSky'];
@@ -63,7 +68,41 @@ const LASTING_OUTCOMES: readonly EventOutcome['type'][] = ['maxHp', 'relic', 'in
 /** HP values the path search tells apart. */
 const HP_STEP = 5;
 
+/** How often each weather, best first, is the best of those a fight offers (see rollWeathers in core/run.ts). */
+export function bestOdds(order: readonly WeatherId[], relics: readonly string[]): number[] {
+  const size = relics.includes('cloudSeed') ? 3 : 2;
+  const offers = Array.from({ length: 2 ** order.length }, (_, bits) => order.filter((__, i) => bits & (2 ** i))).filter(
+    (offer) => offer.length === size && (!relics.includes('thunderDrum') || offer.includes('storm')),
+  );
+  return order.map((id) => offers.filter((offer) => offer[0] === id).length / offers.length);
+}
+
 export function plannedPolicy(model: FightModel, options: PlanOptions = PLAN): RunPolicy {
+  const costOf = (g: FightGuess) => g.hpLost + g.risk * options.death;
+
+  /**
+   * What encounters would cost, choosing the best of the weathers each fight offers: the average over
+   * all the offers there can be, before knowing which enemies it will be.
+   */
+  const guess = (run: RunState, encounters: readonly (readonly string[])[], hps: readonly number[]): FightGuess[][] => {
+    const byWeather = WEATHER_IDS.map((weather) => {
+      const guesses = model.guess(run, weather, encounters, hps);
+      return { weather, guesses, cost: guesses.flat().reduce((sum, g) => sum + costOf(g), 0) };
+    }).sort((a, b) => a.cost - b.cost);
+    const odds = bestOdds(byWeather.map((w) => w.weather), run.relics);
+    return encounters.map((_, e) =>
+      hps.map((__, h) => {
+        const mean = { hpLost: 0, risk: 0 };
+        byWeather.forEach(({ guesses }, w) => {
+          const g = guesses[e]?.[h];
+          mean.hpLost += (odds[w] ?? 0) * (g?.hpLost ?? 0);
+          mean.risk += (odds[w] ?? 0) * (g?.risk ?? 0);
+        });
+        return mean;
+      }),
+    );
+  };
+
   /** What the fights to come will cost a run like this, played at a typical HP. */
   const futureCost = (run: RunState): number => {
     let total = 0;
@@ -78,8 +117,8 @@ export function plannedPolicy(model: FightModel, options: PlanOptions = PLAN): R
         [act.encounters.elite, 1.2 * left],
         [act.encounters.boss, 1],
       ] as const) {
-        const guesses = model.guess(run, tier, hps).flat();
-        total += (weight * fights * guesses.reduce((sum, g) => sum + g.hpLost + g.risk * options.death, 0)) / guesses.length;
+        const guesses = guess(run, tier, hps).flat();
+        total += (weight * fights * guesses.reduce((sum, g) => sum + costOf(g), 0)) / guesses.length;
       }
     }
     return total;
@@ -89,7 +128,10 @@ export function plannedPolicy(model: FightModel, options: PlanOptions = PLAN): R
   const changed = (run: RunState, change: Partial<RunState>): RunState => ({ ...run, ...change });
   const withCard = (run: RunState, id: string) => changed(run, { deck: [...run.deck, { id }] });
   const withRelic = (run: RunState, id: string) =>
-    changed(run, { relics: [...run.relics, id], maxHp: run.maxHp + (id === 'heartyStew' ? 10 : 0) });
+    changed(run, {
+      relics: [...run.relics, id],
+      maxHp: run.maxHp + (id === 'heartyStew' ? 10 : 0),
+    });
   const without = <T>(items: readonly T[], index: number) => items.filter((_, i) => i !== index);
   const withInfusion = (run: RunState, index: number, infusion: ElementId) =>
     changed(run, { deck: run.deck.map((c, i) => (i === index ? { ...c, infusion } : c)) });
@@ -110,7 +152,7 @@ export function plannedPolicy(model: FightModel, options: PlanOptions = PLAN): R
   const distinct = (run: RunState, allowed: (i: number) => boolean = () => true) => {
     const seen = new Set<string>();
     return run.deck.flatMap((c, i) => {
-      const key = `${c.id}/${c.infusion ?? ''}`;
+      const key = `${c.id}/${c.infusion ?? ''}/${c.tuned ?? ''}`;
       if (!allowed(i) || seen.has(key)) return [];
       seen.add(key);
       return [i];
@@ -146,7 +188,7 @@ export function plannedPolicy(model: FightModel, options: PlanOptions = PLAN): R
     const steps = Math.ceil(run.maxHp / HP_STEP);
     const hps = Array.from({ length: steps + 1 }, (_, i) => Math.max(1, Math.min(run.maxHp, i * HP_STEP)));
     const average = (tier: string[][]) => {
-      const guesses = model.guess(run, tier, hps);
+      const guesses = guess(run, tier, hps);
       return hps.map((_, h) => ({
         hpLost: guesses.reduce((sum, g) => sum + (g[h]?.hpLost ?? 0), 0) / guesses.length,
         risk: guesses.reduce((sum, g) => sum + (g[h]?.risk ?? 0), 0) / guesses.length,
@@ -156,7 +198,7 @@ export function plannedPolicy(model: FightModel, options: PlanOptions = PLAN): R
     const chance = RARE_CHANCE.fight[Math.min(run.act, 3) - 1] ?? 0;
     const card = (cardGain(run, rng, REWARD_POOL) * (1 - chance) + cardGain(run, rng, RARE_POOL) * chance) * options.lasting;
     const relic = relicGain(run, rng) * options.lasting;
-    const infuse = Math.max(0, bestInfusion(run).gain, bestChart(run).gain) * options.lasting;
+    const infuse = Math.max(0, bestInfusion(run).gain) * options.lasting;
     const worth = (range: readonly [number, number]) => ((range[0] + range[1]) / 2) * options.gold;
     const healing = Math.ceil((run.maxHp * (levelRule(run.levels, 'restHeal') ?? 30)) / 100);
     // A shop turns gold into something better than it is worth anywhere else.
@@ -206,9 +248,21 @@ export function plannedPolicy(model: FightModel, options: PlanOptions = PLAN): R
       return next.sort((a, b) => b.value - a.value)[0]?.id;
     },
 
-    pickReward: (run, choices) => {
-      const { item, gain } = best(run, choices, (id) => withCard(run, id));
-      return gain > 0 ? item : undefined;
+    pickWeather(run, tier) {
+      const { encounters } = getAct(run.act);
+      const costs = run.weatherChoices.map((weather) => {
+        const guesses = model.guess(run, weather, tier === 'fight' ? encounters.hard : encounters[tier], [run.hp]).flat();
+        return { weather, cost: guesses.reduce((sum, g) => sum + costOf(g), 0) };
+      });
+      return costs.sort((a, b) => a.cost - b.cost)[0]?.weather;
+    },
+
+    pickReward: (run, choices, _, distilled = []) => {
+      const card = best(run, choices, (id) => withCard(run, id));
+      const brew = best(run, distilled, (id) => withCard(run, id));
+      const saved = run.distills >= MAX_DISTILLS ? 0 : options.distill;
+      if (brew.gain > 0 && brew.gain - Math.max(0, card.gain) > saved) return brew.item;
+      return card.gain > 0 ? card.item : undefined;
     },
 
     pickBossRelic: (run, ids) => best(run, ids, (id) => withRelic(run, id)).item,
@@ -246,10 +300,12 @@ export function plannedPolicy(model: FightModel, options: PlanOptions = PLAN): R
     visitRest(run, rng) {
       const value = ahead(run, rng);
       const infusion = bestInfusion(run);
-      const chart = bestChart(run);
       const healed = value(run.hp + restHealAmount(run)) - value(run.hp);
-      if (healed >= Math.max(infusion.gain, chart.gain, 0) * options.lasting) rest(run);
-      else if (chart.item !== undefined && chart.gain > infusion.gain) chartSky(run, chart.item);
+      const tuning = best(run, distinct(run, (i) => canTune(run.deck[i] ?? { id: '' })), (index) =>
+        changed(run, { deck: run.deck.map((c, i) => (i === index ? { ...c, tuned: true as const } : c)) }),
+      );
+      if (healed >= Math.max(infusion.gain, tuning.gain, 0) * options.lasting) rest(run);
+      else if (tuning.item !== undefined && tuning.gain > infusion.gain) tuneCard(run, tuning.item);
       else if (infusion.item) infuseCard(run, infusion.item.index, infusion.item.element);
     },
 
@@ -289,7 +345,7 @@ export function plannedPolicy(model: FightModel, options: PlanOptions = PLAN): R
           case 'chooseSky':
             return 0.5;
           case 'eliteFight': {
-            const guesses = model.guess(run, getAct(run.act).encounters.elite).flat();
+            const guesses = guess(run, getAct(run.act).encounters.elite, [run.hp]).flat();
             const mean = (pick: (g: (typeof guesses)[number]) => number) => guesses.reduce((sum, g) => sum + pick(g), 0) / guesses.length;
             const cost = now - value(Math.max(1, run.hp - mean((g) => g.hpLost)));
             return (relicGain(run, rng) + cardGain(run, rng, REWARD_POOL)) * options.lasting - cost - mean((g) => g.risk) * options.death;

@@ -8,13 +8,14 @@ import {
   canTakeCover,
   hasRelic,
   healingLeft,
-  healingLimit,
+  HEALING_PER_FIGHT,
   currentIntent,
   endTurn,
   enemyAttackDamage,
   enemyBrewPreview,
   enemyMoveBlock,
   isAlive,
+  cardCost,
   isAttuned,
   isSheltered,
   isWeathered,
@@ -35,13 +36,14 @@ import type {
   RecipeDef,
   CombatEvent,
   CombatState,
+  EnemyMove,
   EnemyState,
   LastingId,
   UnitRef,
   WeatherId,
 } from '../core/types';
 import { sandboxAddCard, sandboxRefillEnergy, sandboxSetWeather } from '../core/sandbox';
-import { WEATHER_IDS, modifyDamage, skyWeather, turnsUntilChange } from '../core/weather';
+import { MIN_BROUGHT_TURNS, WEATHER_IDS, modifyDamage, skyWeather, turnsUntilChange } from '../core/weather';
 import { CARDS, getCard } from '../data/cards';
 import { DISTILLED_CARDS } from '../data/distilled';
 import { getEnemy } from '../data/enemies';
@@ -248,7 +250,7 @@ export function showCombat(root: HTMLElement, options: CombatViewOptions): void 
       : alembicGamble(state, brew.recipe)
         ? t('combat.alembicBrew')
         : known(brew.recipe.id)
-          ? `${recipeName(brew.recipe.id)}${t('common.colon')}${plainText(recipeItem(brew.recipe.id), state.weather.current, !!state.player.statuses.weak)}`
+          ? `${recipeName(brew.recipe.id)}${t('common.colon')}${plainText(brewItem(brew.recipe.id, state), state.weather.current, !!state.player.statuses.weak)}`
           : t('combat.unknownBrew');
     const brewNote = brew ? `${t(overflow ? 'combat.overflowBrews' : 'combat.brews', { what })} ` : '';
     hint =
@@ -452,19 +454,7 @@ function renderEnemy(
   const attackWeather = move.weather ?? weather;
   const block = enemyMoveBlock(move, attackWeather);
   // A hunter's dive shows its bonus while you're out in the open.
-  const hunting = exposed && move.exposedBonus ? ICONS.hunter : '';
-  const hits = (move.hits ?? 1) > 1 ? `×${move.hits}` : '';
-  const intentParts = [
-    move.weather ? WEATHERS[move.weather].icon : '',
-    move.shatter ? ICONS.shatter : '',
-    move.damage
-      ? `${ICONS.attack} ${enemyAttackDamage(enemy, move, attackWeather, exposed)}${hits}${move.element === 'fire' ? ICONS.burn : ''}${hunting}`
-      : '',
-    block ? `${ICONS.block} ${block}` : '',
-    move.heal ? `${ICONS.heal} ${move.heal}` : '',
-    move.status ? `${ICONS[move.status.status]} ${move.status.amount}` : '',
-    move.stealElement ? ICONS.steal : '',
-  ].filter(Boolean);
+  const intentParts = moveIcons(move, enemyAttackDamage(enemy, move, attackWeather, exposed), block, exposed, state.rules?.statusExtra);
   // A brew fills up at the end of this turn: show its damage in the intent too.
   const brewing = enemyBrewPreview(enemy);
   const brewDamage = brewing?.effects.find((e) => e.type === 'damage');
@@ -556,7 +546,9 @@ function renderCard(state: CombatState, card: CardInstance, selected: boolean, d
     style: drawOrder >= 0 ? `--i: ${drawOrder}` : undefined,
     weak: !!state.player.statuses.weak,
     infusion: card.infusion,
-    attuned: isAttuned(def.id, state.weather.current),
+    tuned: card.tuned,
+    cost: cardCost(card, state.weather.current),
+    attuned: isAttuned(card, state.weather.current),
   });
 }
 
@@ -601,6 +593,10 @@ export function cardFace(
     attrs?: string;
     weak?: boolean;
     infusion?: ElementId | undefined;
+    /** What it costs right now, if that can differ. */
+    cost?: number;
+    /** Its Attuned bonus works in every weather. */
+    tuned?: boolean | undefined;
     note?: string;
     /** The card's Attuned bonus is active (it glows in the weather's color). */
     attuned?: boolean;
@@ -610,22 +606,23 @@ export function cardFace(
 ): string {
   const added = def.effects.find((e) => e.type === 'addElement');
   const element = added?.type === 'addElement' ? added.element : undefined;
-  const { infusion } = options;
+  const { infusion, cost = def.cost } = options;
   const infusionText = infusion ? ` ${t('card.addElement', { icon: ELEMENTS[infusion].icon })}` : '';
   const attunedTo = def.attuned?.weather;
   const name = cardName(def);
   const item = cardItem(def);
   const rare = def.rarity === 'rare';
-  const aria = t('card.aria', { name, cost: def.cost, text: plainText(item, weather, options.weak) + infusionText });
+  const aria = t('card.aria', { name, cost, text: plainText(item, weather, options.weak) + infusionText });
   return `
     <button class="card ${infusion ? 'infused' : ''} ${options.attuned ? 'attuned' : ''} ${rare ? 'rare' : ''} ${options.className ?? ''}" ${options.attrs ?? ''}
       style="--card-color: ${CARD_KIND_COLORS[def.kind]}${rare ? `; --rare-color: ${RARE_COLOR}` : ''}${attunedTo ? `; --attuned-color: ${WEATHERS[attunedTo].color}` : ''}${options.style ? `; ${options.style}` : ''}"
-      aria-label="${esc(aria)}${rare ? ` ${esc(t('card.rare'))}` : ''}${options.attuned ? ` ${esc(t('card.attunedNow'))}` : ''}">
+      aria-label="${esc(aria)}${rare ? ` ${esc(t('card.rare'))}` : ''}${options.tuned ? ` ${esc(t('card.tuned'))}` : ''}${options.attuned ? ` ${esc(t('card.attunedNow'))}` : ''}">
       ${rare ? `<span class="card-rarity" title="${esc(t('card.rare'))}">${ICONS.rare}</span>` : ''}
-      <span class="card-cost">${def.cost}</span>
+      <span class="card-cost ${cost < def.cost ? 'cheaper' : ''}">${cost}</span>
       ${element ? `<span class="card-element" style="--chip-color: ${ELEMENTS[element].color}">${ELEMENTS[element].icon}</span>` : ''}
       ${attunedTo && !element ? `<span class="card-element card-attuned" style="--chip-color: ${WEATHERS[attunedTo].color}" title="${esc(t('card.attunedTo', { weather: weatherName(attunedTo) }))}">${WEATHERS[attunedTo].icon}</span>` : ''}
       ${infusion ? `<span class="card-infusion" style="--chip-color: ${ELEMENTS[infusion].color}" title="${esc(t('card.infused'))}">${ELEMENTS[infusion].icon}</span>` : ''}
+      ${options.tuned ? `<span class="card-tuned" title="${esc(t('card.tuned'))}">${ICONS.tuned}</span>` : ''}
       <span class="card-name" style="--name-em: ${longestWordEm(name).toFixed(2)}">${esc(name)}</span>
       <span class="card-icon">${cardIcon(def)}</span>
       <span class="card-text">${richText(item, weather, options.weak)}${esc(infusionText)}</span>
@@ -703,7 +700,7 @@ function renderCauldron(state: CombatState, known: (recipeId: string) => boolean
     preview = alembicGamble(state, brew.recipe)
       ? `${stirNow} <strong>${RELIC_ICONS.alembic} ${esc(t('cauldron.randomBrew'))}</strong> · ${esc(t('cauldron.alembicNote'))}`
       : known(brew.recipe.id)
-        ? `${stirNow} <strong>${esc(recipeName(brew.recipe.id))}</strong> · ${richText(recipeItem(brew.recipe.id), weather, !!state.player.statuses.weak)}`
+        ? `${stirNow} <strong>${esc(recipeName(brew.recipe.id))}</strong> · ${richText(brewItem(brew.recipe.id, state), weather, !!state.player.statuses.weak)}`
         : `${stirNow} <strong>???</strong> · ${esc(t('cauldron.unknown'))}`;
   }
   if (state.bottleNext > 0) preview += ` <strong>${ICONS.potion} ${esc(t('cauldron.bottled'))}</strong>`;
@@ -727,7 +724,7 @@ function renderRecipeBook(state: CombatState, known: (recipeId: string) => boole
       ? `
     <li class="recipe">
       <span class="recipe-elements">${r.elements.map((e) => ELEMENTS[e].icon).join('')}</span>
-      <span class="recipe-body"><strong>${esc(recipeName(r.id))}</strong> ${richText(recipeItem(r.id), weather, !!state.player.statuses.weak)}</span>
+      <span class="recipe-body"><strong>${esc(recipeName(r.id))}</strong> ${richText(brewItem(r.id, state), weather, !!state.player.statuses.weak)}</span>
     </li>`
       : `
     <li class="recipe unknown">
@@ -742,7 +739,7 @@ function renderRecipeBook(state: CombatState, known: (recipeId: string) => boole
     })
     .join(t('list.sep'));
   const rules = t('recipes.rules', { slots: state.cauldronSlots, catches, sludge: recipeText(SLUDGE.id) });
-  const healing = t('recipes.healing', { max: healingLimit(state), left: healingLeft(state) });
+  const healing = t('recipes.healing', { max: HEALING_PER_FIGHT, left: healingLeft(state) });
   return `
     <span class="overlay" data-action="close">
       <span class="recipe-panel" role="dialog" aria-label="${esc(t('recipes.title'))}" data-action="none">
@@ -788,7 +785,7 @@ function renderForecast(state: CombatState): string {
         <span class="forecast-icon">${WEATHERS[current].icon}</span>
         <span class="forecast-text">
           <strong>${esc(skyName(state.weather.currentCard))}</strong>
-          <small>${esc(weatherEffect(current, state.rules))}</small>
+          <small>${esc(weatherEffect(current))}</small>
         </span>
       </span>
       ${
@@ -806,6 +803,20 @@ function renderForecast(state: CombatState): string {
   `;
 }
 
+/** An enemy's move as icons and numbers. */
+export function moveIcons(move: EnemyMove, damage: number, block: number, exposed: boolean, statusExtra = 0): string[] {
+  const hits = (move.hits ?? 1) > 1 ? `×${move.hits}` : '';
+  return [
+    move.weather ? WEATHERS[move.weather].icon : '',
+    move.shatter ? ICONS.shatter : '',
+    move.damage ? `${ICONS.attack} ${damage}${hits}${move.element === 'fire' ? ICONS.burn : ''}${exposed && move.exposedBonus ? ICONS.hunter : ''}` : '',
+    block ? `${ICONS.block} ${block}` : '',
+    move.heal ? `${ICONS.heal} ${move.heal}` : '',
+    move.status ? `${ICONS[move.status.status]} ${move.status.amount + statusExtra}` : '',
+    move.stealElement ? ICONS.steal : '',
+  ].filter(Boolean);
+}
+
 /** What standing out (or taking cover) means in the current weather. */
 function describeExposure(state: CombatState): string {
   const weather = state.weather.current;
@@ -817,17 +828,16 @@ function describeExposure(state: CombatState): string {
   return out + harm;
 }
 
+/** What isn't in the forecast bar itself, which shows what the weather does. */
 function describeForecast(state: CombatState): string {
-  const { current, forecast } = state.weather;
-  const next = forecast[0];
+  const next = state.weather.forecast[0];
   const turns = turnsUntilChange(state.weather, state.turn);
-  const now = `${weatherName(current)}${t('common.colon')}${weatherEffect(current, state.rules)}`;
   const change = hasRelic(state, 'skyAnchor')
-    ? ` ${ICONS.anchor} ${t('forecast.anchoredLong')}`
+    ? `${ICONS.anchor} ${t('forecast.anchoredLong')} `
     : next
-      ? ` ${turns === 1 ? t('forecast.next1', { sky: describeSkyCard(next) }) : t('forecast.next', { sky: describeSkyCard(next), n: turns })}`
+      ? `${turns === 1 ? t('forecast.next1', { sky: describeSkyCard(next) }) : t('forecast.next', { sky: describeSkyCard(next), n: turns })} ${t('forecast.beat', { n: MIN_BROUGHT_TURNS })} `
       : '';
-  return `${now}${change} ${describeExposure(state)} ${ICONS.sky} ${t('forecast.sky', { summary: summarizeSky(state.weather.skyDeck) })}`;
+  return `${change}${describeExposure(state)} ${ICONS.sky} ${t('forecast.sky', { summary: summarizeSky(state.weather.skyDeck) })}`;
 }
 
 /** "Monsoon (Rain, 5 turns)" or just "Storm" for a basic card. */
@@ -865,7 +875,7 @@ function describeEvents(state: CombatState, events: CombatEvent[]): string {
           : event.cause === 'enemy'
             ? t('ev.weatherEnemy', { enemy: actingEnemy, weather })
             : t('ev.weatherPlayer', { weather });
-      messages.push(`${WEATHERS[event.to].icon} ${what} ${weatherEffect(event.to, state.rules)}`);
+      messages.push(`${WEATHERS[event.to].icon} ${what} ${weatherEffect(event.to)}`);
     } else if (event.type === 'potion') {
       messages.push(`${ICONS.potion} ${t('ev.potion', { name: recipeName(event.recipeId) })}`);
     } else if (event.type === 'potionGained') {
@@ -897,10 +907,6 @@ function describeEvents(state: CombatState, events: CombatEvent[]): string {
       messages.push(`${ICONS.spoiled} ${t('ev.spoiled', { enemy: enemy(event.index) })}`);
     } else if (event.type === 'element' && event.fromWeather) {
       messages.push(t('ev.caught', { weather: weatherName(state.weather.current), ...element(event.element) }));
-    } else if (event.type === 'washAway') {
-      messages.push(t('ev.washAway', element(event.element)));
-    } else if (event.type === 'doused') {
-      messages.push(t('ev.doused', { enemy: enemy(event.index) }));
     } else if (event.type === 'spill') {
       messages.push(t('ev.spill', element(event.element)));
     } else if (event.type === 'exposure') {
@@ -935,6 +941,8 @@ function describeEvents(state: CombatState, events: CombatEvent[]): string {
 interface HasText {
   effects: readonly Effect[];
   text: string;
+  /** How much less its damage is than its effects say. */
+  less?: number | undefined;
 }
 
 /** A card's effects with its text in the current language. */
@@ -947,11 +955,16 @@ function recipeItem(id: string): HasText {
   return { effects: getRecipe(id).effects, text: recipeText(id) };
 }
 
+/** The same for brewing it now, when a weather level may have watered it down. */
+function brewItem(id: string, state: CombatState): HasText {
+  return { ...recipeItem(id), less: state.rules?.brewDamage };
+}
+
 /** The damage of the first damage effect, before and after weather and the player's Weak. */
 function damageNumbers(item: HasText, weather: WeatherId, weak = false): { base: number; now: number } | null {
   const effect = item.effects.find((e) => e.type === 'damage');
   if (!effect || effect.type !== 'damage') return null;
-  const modified = modifyDamage(effect.amount, effect.element, weather);
+  const modified = modifyDamage(Math.max(0, effect.amount - (item.less ?? 0)), effect.element, weather);
   return { base: effect.amount, now: weak ? Math.floor(modified * WEAK_MULTIPLIER) : modified };
 }
 

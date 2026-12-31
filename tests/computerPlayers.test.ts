@@ -14,7 +14,7 @@ import { ACTS } from '../src/data/acts';
 const DECK = ['strike', 'strike', 'defend', 'defend', 'gatherEmber', 'gatherDew', 'gatherStone', 'stir', 'scatterClouds', 'summonRain', 'pilfer', 'kindle'];
 
 const fight = (seed: number, enemies = ['cinderImp', 'mireWitch']): CombatState =>
-  createCombat({ seed, deck: DECK, enemies, playerHp: 60, playerMaxHp: 80, potions: ['tonic'], rules: { rainHeal: 1 } }).state;
+  createCombat({ seed, deck: DECK, enemies, playerHp: 60, playerMaxHp: 80, potions: ['tonic'], rules: { enemyHeal: 1 } }).state;
 
 describe('copying a fight', () => {
   it('gives the same as structuredClone, and playing the copy leaves the original alone', () => {
@@ -66,7 +66,7 @@ describe('the expert player', () => {
 describe('the fight model', () => {
   const model = new FightModel(trained);
   const total = (run: Parameters<FightModel['guess']>[0], tier: string[][], hp = 60) =>
-    model.guess(run, tier, [hp]).flat().reduce((sum, g) => sum + g.hpLost + 100 * g.risk, 0) / tier.length;
+    model.guess(run, 'clear', tier, [hp]).flat().reduce((sum, g) => sum + g.hpLost + 100 * g.risk, 0) / tier.length;
 
   it('knows every encounter, and that bosses are worse than ordinary fights', () => {
     const run = createRun(1);
@@ -87,10 +87,12 @@ describe('the fight model', () => {
   });
 
   it('makes choices that win more, even without the expert in fights', () => {
-    const wins = (planned: boolean) => {
+    // Without levels both win nearly every run. The heuristic one is quick, so its win rate (about 1 in 10) comes from many runs.
+    const levels = { storm: 5, rain: 5, heatwave: 5, snow: 5 };
+    const winRate = (runs: number, planned: boolean) => {
       const policy = planned ? trainedPolicy() : undefined;
-      return Array.from({ length: 24 }, (_, i) => smartRun(300 + i, undefined, smartTurn, policy).stats.won).filter(Boolean).length;
+      return Array.from({ length: runs }, (_, i) => smartRun(300 + i, levels, smartTurn, policy).stats.won).filter(Boolean).length / runs;
     };
-    expect(wins(true)).toBeGreaterThan(wins(false));
-  }, 120_000);
+    expect(winRate(12, true)).toBeGreaterThan(winRate(200, false));
+  }, 240_000);
 });

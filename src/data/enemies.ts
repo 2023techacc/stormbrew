@@ -76,7 +76,10 @@ export const ENEMIES: Record<string, EnemyDef> = {
     name: 'Bog Toad',
     maxHp: 35,
     moves: [
-      { name: 'Croak', weather: 'rain', block: 6 },
+      // Only every fifth turn, so the Rain can end: with the Rain levels' healing it dragged on for ever.
+      { name: 'Croak', weather: 'rain' },
+      { name: 'Tongue', damage: 8, stealElement: true },
+      { name: 'Belly Flop', damage: 13, attuned: { weather: 'rain', damage: 4 } },
       { name: 'Tongue', damage: 8, stealElement: true },
       { name: 'Belly Flop', damage: 13, attuned: { weather: 'rain', damage: 4 } },
     ],
@@ -204,8 +207,8 @@ export const ENEMIES: Record<string, EnemyDef> = {
     moves: [
       { name: 'Trumpet', weather: 'snow', block: 14 },
       // Shattering your Block is the real threat, so the hit itself is lighter.
-      { name: 'Trample', damage: 11, shatter: true, attuned: { weather: 'snow', damage: 2 } },
-      { name: 'Tusk Sweep', damage: 10, status: { status: 'weak', amount: 1 } },
+      { name: 'Trample', damage: 12, shatter: true, attuned: { weather: 'snow', damage: 2 } },
+      { name: 'Tusk Sweep', damage: 11, status: { status: 'weak', amount: 1 } },
     ],
     weathered: ['snow'],
   },
@@ -214,7 +217,7 @@ export const ENEMIES: Record<string, EnemyDef> = {
     name: 'Sleet Sprite',
     maxHp: 33,
     moves: [
-      { name: 'Chill', damage: 8, element: 'frost' },
+      { name: 'Chill', damage: 9, element: 'frost' },
       { name: 'Veil', block: 10 },
     ],
     // Brews Ice Lance at you every other turn.
@@ -226,8 +229,8 @@ export const ENEMIES: Record<string, EnemyDef> = {
     maxHp: 54,
     moves: [
       { name: 'Lower Horns', block: 12 },
-      { name: 'Charge', damage: 18, attuned: { weather: 'storm', damage: 6 } },
-      { name: 'Headbutt', damage: 10, status: { status: 'weak', amount: 1 } },
+      { name: 'Charge', damage: 20, attuned: { weather: 'storm', damage: 7 } },
+      { name: 'Headbutt', damage: 11, status: { status: 'weak', amount: 1 } },
     ],
     weathered: ['storm'],
   },
@@ -236,10 +239,10 @@ export const ENEMIES: Record<string, EnemyDef> = {
     name: 'Storm Eel',
     maxHp: 44,
     moves: [
-      { name: 'Jolt', damage: 5, hits: 2, element: 'spark' },
+      { name: 'Jolt', damage: 6, hits: 2, element: 'spark' },
       // Stirs up the sky: a Storm joins your sky for this fight.
       { name: 'Churn', block: 10, addSky: ['storm'] },
-      { name: 'Discharge', damage: 12, element: 'spark', attuned: { weather: 'storm', damage: 6 } },
+      { name: 'Discharge', damage: 13, element: 'spark', attuned: { weather: 'storm', damage: 7 } },
     ],
     weathered: ['storm'],
   },
@@ -311,9 +314,9 @@ export const ENEMIES: Record<string, EnemyDef> = {
     name: 'Lava Lizard',
     maxHp: 53,
     moves: [
-      { name: 'Scorch', damage: 8, element: 'fire', status: { status: 'burn', amount: 1 } },
+      { name: 'Scorch', damage: 10, element: 'fire', status: { status: 'burn', amount: 1 } },
       { name: 'Bask', weather: 'heatwave', block: 12 },
-      { name: 'Magma Spit', damage: 14, element: 'fire' },
+      { name: 'Magma Spit', damage: 17, element: 'fire' },
     ],
     weathered: ['heatwave'],
   },
@@ -322,10 +325,10 @@ export const ENEMIES: Record<string, EnemyDef> = {
     name: 'Storm Elemental',
     maxHp: 63,
     moves: [
-      { name: 'Whirl', damage: 4, hits: 3 },
+      { name: 'Whirl', damage: 5, hits: 3 },
       // Two short Storms join your sky for this fight.
       { name: 'Cyclone', block: 14, addSky: ['squall', 'squall'] },
-      { name: 'Lightning Lash', damage: 16, element: 'spark', attuned: { weather: 'storm', damage: 6 } },
+      { name: 'Lightning Lash', damage: 19, element: 'spark', attuned: { weather: 'storm', damage: 7 } },
     ],
     weathered: ['storm'],
   },
@@ -334,7 +337,7 @@ export const ENEMIES: Record<string, EnemyDef> = {
     name: 'Brass Automaton',
     maxHp: 70,
     moves: [
-      { name: 'Piston', damage: 12 },
+      { name: 'Piston', damage: 14 },
       { name: 'Plating', block: 16 },
     ],
     // Brews Plasma Bolt at you every other turn.
@@ -345,9 +348,9 @@ export const ENEMIES: Record<string, EnemyDef> = {
     name: 'Ember Wraith',
     maxHp: 42,
     moves: [
-      { name: 'Haunt', damage: 9, status: { status: 'weak', amount: 1 } },
+      { name: 'Haunt', damage: 11, status: { status: 'weak', amount: 1 } },
       { name: 'Soul Fire', block: 8, status: { status: 'burn', amount: 2 } },
-      { name: 'Wail', damage: 5, hits: 2 },
+      { name: 'Wail', damage: 6, hits: 2 },
     ],
     // A ghost: the weather passes right through it.
     sheltered: true,
@@ -359,8 +362,8 @@ export const ENEMIES: Record<string, EnemyDef> = {
     maxHp: 56,
     moves: [
       { name: 'Circle', block: 12 },
-      { name: 'Strike from Above', damage: 14, exposedBonus: 10 },
-      { name: 'Frenzy', damage: 4, hits: 3 },
+      { name: 'Strike from Above', damage: 17, exposedBonus: 12 },
+      { name: 'Frenzy', damage: 5, hits: 3 },
     ],
   },
 

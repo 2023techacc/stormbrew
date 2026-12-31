@@ -12,6 +12,7 @@ import {
   toggleExposure,
   type CombatSetup,
 } from '../src/core/combat';
+import { CLEAR_DRAW, STORM_ENERGY } from '../src/core/weather';
 import { BOSS_ID, MAP_FLOORS, type MapNode, type NodeType } from '../src/core/map';
 import {
   BOSS_RELIC_CHOICES,
@@ -175,7 +176,7 @@ describe('boss relics in fights', () => {
     const s = newCombat({ relics: ['philosophersStone'] });
     expect(s.player.maxEnergy).toBe(PLAYER_MAX_ENERGY + 1);
     expect(s.cauldronSlots).toBe(CAULDRON_SLOTS);
-    expect(s.hand).toHaveLength(HAND_SIZE - 1);
+    expect(s.hand).toHaveLength(HAND_SIZE + CLEAR_DRAW - 1);
   });
 
   it('the Grand Grimoire draws a card and gives Block whenever you brew', () => {
@@ -198,10 +199,9 @@ describe('boss relics in fights', () => {
     expect(s.potions).toHaveLength(1);
   });
 
-  it('the Thunder Drum: fights start in a Storm that gives energy and spares you', () => {
-    const s = newCombat({ relics: ['thunderDrum'], enemies: ['trainingDummy'] });
-    expect(s.weather.current).toBe('storm');
-    expect(s.player.energy).toBe(PLAYER_MAX_ENERGY + 1);
+  it('the Thunder Drum: a Storm gives energy and spares you', () => {
+    const s = newCombat({ relics: ['thunderDrum'], enemies: ['trainingDummy'], startWeather: 'storm' });
+    expect(s.player.energy).toBe(PLAYER_MAX_ENERGY + 1 + STORM_ENERGY);
     const events = endTurn(s);
     const bolts = events.filter((e) => e.type === 'damage' && e.source === 'lightning');
     expect(bolts).toHaveLength(1);

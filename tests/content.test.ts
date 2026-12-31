@@ -85,7 +85,7 @@ describe('weather-control cards', () => {
   });
 
   it('Hold the Sky restarts the countdown', () => {
-    const s = newCombat(['holdTheSky']); // a one-card deck: it's in hand every turn
+    const s = newCombat(['holdTheSky']); // a one-card deck: it's in hand every turn, and there's nothing to draw
     endTurn(s);
     endTurn(s); // turn 3: the weather would change next turn
     expect(s.weather.nextChangeTurn).toBe(4);
@@ -98,7 +98,8 @@ describe('weather-control cards', () => {
     const s = newCombat(['callLightning', 'defend', 'defend', 'defend', 'defend']);
     play(s, 'callLightning', 0);
     expect(s.weather.current).toBe('storm');
-    expect(s.enemies[0]?.hp).toBe(enemyHp('cinderImp') - 12);
+    expect(s.enemies[0]?.hp).toBe(enemyHp('cinderImp') - 14);
+    expect(s.cauldron).toEqual(['spark']);
   });
 
   it('Double Boil brews twice', () => {

@@ -56,10 +56,10 @@ Start run → Map (choose path) → Node
 
 | Weather    | Global effect (everyone)                                  | Brewing interaction                  |
 |------------|-----------------------------------------------------------|--------------------------------------|
-| **Clear**  | No modifiers. The baseline.                                | —                                    |
+| **Clear**  | Out in the open, draw 1 more card each turn (§12.37).        | —                                    |
 | **Rain**   | Fire damage −25%.                                          | Adds a free **Water** to every brew  |
-| **Storm**  | End of each round: a lightning bolt hits a random unit for 5. | Adds a free **Spark** to every brew  |
-| **Heatwave** | Everyone gains 1 Burn per turn. Fire damage +25%.       | Adds a free **Fire** to every brew   |
+| **Storm**  | Out in the open, 1 more energy each turn (§12.40). End of each round: a lightning bolt hits a random unit for 5. | Adds a free **Spark** to every brew  |
+| **Heatwave** | Everyone gains 1 Burn per turn. Fire damage +25%. Attack cards deal 12 more to burning enemies. | Adds a free **Fire** to every brew   |
 | **Snow**   | Block is **not** removed at turn start (both sides).       | Adds a free **Frost** to every brew  |
 | *Later:* **Fog** | Intents hidden; 20% miss chance on attacks.         | Brew results hidden until resolved   |
 | *Later:* **Gale** | Top card of draw pile discarded each turn; Air +1. | Air elements count double            |
@@ -84,10 +84,12 @@ earlier rule where every brew got the weather's element for free.
 4. **Other sources**: map events, act themes (Act 2 leans toward Snow and Storm),
    boss phases.
 
-Changing the weather with a card, brew or enemy move **restarts the countdown**:
-the new weather lasts a full N turns (for an enemy's change, counting from your
-next turn). Summoning the weather that is already active extends it, so the
-player can hold a good weather by recasting it. The forecast (what comes next)
+**The sky keeps its own beat**: changing the weather with a card, brew or enemy
+move doesn't move the next change, except that the new weather gets at least 2
+of your turns (for an enemy's change, counting from your next turn). So the
+forecast can be planned around, and the sky's turn comes even against a boss that
+changes the weather all the time (§12.27). *Hold the Sky* is the one card that
+stops the beat, for 3 turns. The forecast (what comes next)
 stays the same; if it showed the weather that was just summoned, it skips ahead
 so the next change always changes something.
 
@@ -205,6 +207,7 @@ How elements improve your deck between fights:
   used) turn an in-fight brew into a **Potion** that you can keep and use in a
   later fight. This is the only way to make potions yourself; potions can also
   drop as rewards or be bought in shops.
+- Rest sites can **Tune** a card with a weather bonus: it then gets the bonus in every weather (§12.36).
 - Rest sites can **Infuse** a card (permanently add an element to it) instead
   of upgrading it.
 
@@ -226,34 +229,36 @@ How elements improve your deck between fights:
 
 67 cards are made by hand (`src/data/cards.ts`), 14 of them rare (§5.7), and
 every recipe adds two distilled cards (a Flask and an Essence, §11), 121 in all:
-- **Basics**: Strike, Defend, Brace, Ember Bolt, Thunderclap, *Hailstones*
+- **Basics**: Strike, Defend, *Brace* (8 Block, 1 Weak), *Ember Bolt* (Heatwave: add 🔥), Thunderclap, *Hailstones*
   (4 frost damage 3 times, add ❄️).
-- **Elements**: *Gather Ember / Dew / Stone / Gust*, *Twin Embers*, *Deluge*,
+- **Elements**: *Gather Ember / Dew / Stone / Gust*, *Twin Embers* (Heatwave:
+  +1 energy, draw 1), *Deluge*,
   *Riptide* (deal 5, add 💧), *Gale Force* (7 to ALL, add 🌬️, draw 1), *Earthen Wall*
-  (14 Block, add 🪨), *Static Charge* (add ⚡, draw 1; Storm: 5 Block), *Rime* (4 Block, add ❄️),
+  (14 Block, add 🪨🪨), *Static Charge* (add ⚡, draw 1; Storm: +1 energy, draw 1 more), *Rime* (6 Block, add ❄️),
   *Catch the Sky* (costs 0: add the weather's element, 2 Block), *Fan the Flames*
   (4 Burn, 4 Block, add 🌬️).
 - **Brewing**: *Stir*, *Double Boil*, *Simmer* (5 Block, brew), *Catalyst*
   (the next brew works twice), *Boil Over* (costs 0: empty the cauldron, 10 damage per
   element), *Bottle It*, *Whisk* (brew, 2 Block, draw 2).
-- **Weather**: *Summon Rain*, *Clear Skies*, *Kindle*, *Call Lightning*,
-  *First Frost*, *Cloudburst* (Rain, 12 to ALL, 4 Block), *Shift Winds*, *Hold the Sky*,
+- **Weather**: *Summon Rain*, *Clear Skies* (6 Block, draw 1), *Kindle* (Heatwave, 9 damage, add 🔥, 3 Burn),
+  *Call Lightning* (Storm, 14 damage, add ⚡),
+  *First Frost*, *Cloudburst* (Rain, 12 to ALL, add 💧💧), *Shift Winds*, *Hold the Sky* (this weather for 3 turns, 7 Block, draw 1),
   *Scatter Clouds* (change the next weather, 4 Block), *Weather Front* (the next weather comes now), *Fog Bank*
-  (7 Block, change the next weather).
+  (6 Block, 1 Weak to ALL, change the next weather).
 - **Attuned** (§3.3): *Frostbite* (add ❄️; Snow: 2 Weak), *Sunstrike* (add 🔥; Heatwave:
-  4 Burn), *Static Shock* (Storm: +1 energy), *Undertow* (2 Block; Rain: draw 2),
-  *Clarity* (Clear: draw 3), *Forked Lightning* (Storm: 6 to ALL too),
-  *Snowdrift* (6 Block; Snow: draw 2), *Heat Shimmer* (8 fire to ALL, add 🔥;
-  Heatwave: 6 Block).
+  hit again for 8), *Static Shock* (Storm: +1 energy, add ⚡, draw 1), *Undertow* (add 💧; Rain: draw 2),
+  *Clarity* (Clear: draw 3), *Forked Lightning* (Storm: 6 to ALL too, +1 energy, add ⚡),
+  *Snowdrift* (8 Block; Snow: draw 2), *Heat Shimmer* (8 fire to ALL, add 🔥;
+  Heatwave: hit ALL again for 8).
 - **Against enemy cauldrons**: *Pilfer* (6 Block if the enemy has a cauldron),
   *Curdle* (5 Block likewise). Weak against everyone else.
 - **Rare** (§5.7): *Conductor*, *Steady Hands*, *Sky Harvest* (Lasting),
   *Perfect Brew*, *Lightning Storm*, *Sunbreak*, *Hoarfrost*, *Avalanche*.
-- **To finish four kinds of deck** (§12.13). For Rain: *Raincoat* (6 Block;
-  Rain: 5 more), *Tidal Wave* (6 to ALL, add 💧; Rain: 5 more) and *Rising Tide*
+- **To finish four kinds of deck** (§12.13). For Rain: *Raincoat* (5 Block,
+  add 💧; Rain: 4 more), *Tidal Wave* (6 to ALL, add 💧; Rain: 5 more) and *Rising Tide*
   (rare, Lasting: each 💧 you add deals 4 to ALL). For Clear skies: *Sunbeam*
-  (9 damage; Clear: 6 more), *Basking* (5 Block; Clear: +1 energy) and *Noon
-  Sun* (rare, Lasting: each turn in Clear, 10 to ALL). For potions: *Flask
+  (9 damage, add 🔥; Clear: 6 more), *Basking* (8 Block; Clear: +1 energy) and *Noon
+  Sun* (rare, Lasting: each turn in Clear, 15 to ALL). For potions: *Flask
   Toss* (8 damage, 3 more for each potion you carry) and *Quick Mix* (rare: a
   random potion, once a fight). For catching the sky: *Skyfall* (9 damage, add
   the weather's element) and *Open Sky* (rare, Lasting: each element the
@@ -271,7 +276,7 @@ numbers come from the balance passes (§12). Acts 2 and 3 are in §5.6.
 | **Drizzle Slime** | 24 | Spit makes you Weak; Sheltered. Often the second enemy in a fight |
 | **Mire Witch** | 32 | Brews Fireball, then Tonic, in its own cauldron |
 | **Sky Hawk** | 27 | Hunter: its Dive hits 7 harder while you're Out |
-| **Bog Toad** | 35 | Calls Rain, steals your newest element, brews Mud; belly-flops harder in Rain |
+| **Bog Toad** | 35 | Calls Rain every fifth turn, steals your newest element, brews Mud; belly-flops harder in Rain |
 | **Rainmaker** | 32 | Shuffles a Monsoon into your sky; shields itself in Rain |
 | **Frost Golem** | 51 | Heavy Slams; brews Permafrost for itself, then Ice Lance at you |
 | **Snow Wolf** | 40 | Attuned: pounces 6 harder in Snow |
@@ -311,7 +316,7 @@ Strength over a fight.
 - **Sun Stone**: Heatwave never gives you Burn.
 - **Umbrella**: under cover, gain 4 Block at the start of your turn.
 - **Dewcatcher**: whenever the weather drops an element into your cauldron, gain 2 Block.
-- **Cloud Seed**: fights start in a weather from your sky instead of Clear.
+- **Cloud Seed**: choose from 3 weathers before each fight instead of 2.
 - **Alembic**: Sludge becomes a random brew of two base elements.
 - **Healing Herb**: heal 6 HP after each fight you win.
 - **Lucky Coin**: gain 10 extra gold from each fight.
@@ -411,7 +416,7 @@ have a catch):
 - **Philosopher's Stone**: +1 energy each turn; draw 1 card less each turn.
 - **Grand Grimoire**: whenever you brew, draw a card and gain 1 Block.
 - **Bottomless Flask**: carry 2 more potions; start each fight with a random potion.
-- **Thunder Drum**: fights start in a Storm; in a Storm, +1 energy each turn and
+- **Thunder Drum**: one of the weathers before each fight is always a Storm; in a Storm, +1 energy each turn and
   lightning only hits enemies.
 
 Part 2 of Milestone 10 added rare cards, relics, recipes, potions and events
@@ -432,10 +437,10 @@ Part 2 of Milestone 10 added rare cards, relics, recipes, potions and events
   - **Steady Hands** (1): every brew also gives 4 Block.
   - **Sky Harvest** (1): gain 6 Block; from then on, out in the open, you catch the weather's element
     twice each turn.
-  - **Thunderhead** (1): in Storm, every attack you play gives 4 Block.
-  - **Hearth** (1): every 🔥 that goes into your cauldron gives 3 Block.
+  - **Thunderhead** (0): ending a turn in Storm, each energy you have left deals 12 to ALL.
+  - **Hearth** (0): attack cards deal 8 more to burning enemies, in any weather.
 - **The other rares**: *Perfect Brew* (1: brew, and it works twice),
-  *Lightning Storm* (2: Storm, 20 to ALL), *Sunbreak* (0: Clear, +1 energy),
+  *Lightning Storm* (2: Storm, 18 to ALL, add ⚡⚡), *Sunbreak* (0: Clear, +1 energy),
   *Hoarfrost* (1: gain 4 Block, then double your Block, add ❄️) and *Avalanche* (1: damage equal to your
   Block), which reward piling up Block in Snow.
 - **Recipes**: *Overcharge* (⚡⚡: +2 energy), *Ice Storm* (❄️❄️: 2 Weak to
@@ -468,34 +473,33 @@ The rules are in `src/data/levels.ts`:
 
 | Level | ⛈️ Storm: enemies, recovery | 🌧️ Rain: supplies | ☀️ Heatwave: your body | 🌨️ Snow: your cards |
 |---|---|---|---|---|
-| 1 | Elites +15% HP | Fights give 25% less gold | 5 less max HP | Enemies start with 5 Block |
-| 2 | Start with 30 less gold | Potions drop 50% less often | A Heatwave gives you 1 more Burn each turn | Rare cards 50% less often in rewards |
-| 3 | Normal enemies +10% HP | When the sky or an enemy brings Rain, lose your 2 oldest elements | In the open in a Heatwave, cards and brews give 2 less Block | In Snow, play at most 4 cards a turn |
-| 4 | Resting heals 25%, not 30% | Rain puts out all Burn on enemies | Start fights with 1 Burn | Draw 1 card fewer on turn 1 |
-| 5 | Shops charge 20% more | In Rain, enemies recover 2 HP each turn | 1 less energy on turn 1 | 1 card fewer in card rewards |
-| 6 | Bosses +10% HP | Shops sell 1 relic fewer | Heatwaves don't burn enemies | When Snow starts, enemies gain 6 Block |
-| 7 | From Act 2, enemy hits deal 1 more | No potions in Rain | In the open in a Heatwave, your Burn doesn't wear off | 1 Slush card (which does nothing) joins every fight |
-| 8 | Recover only 70% of your missing HP between acts | End a turn in the open in Rain and your oldest element washes away | From Act 2, each brew in a Heatwave gives you 1 Burn | From Act 2, enemies gain 1 Block each turn |
-| 9 | Heal at most 5 HP in a fight, not 8 | Carry 1 potion fewer | Your Burn costs 1 more HP each turn | Start with 1 more Strike |
-| 10 | Each elite or boss attack costs at least 1 HP, even when blocked | On a turn that starts with new weather, catch no element | Each turn in the open in a Heatwave gives you 1 Weak | Each turn in the open in Snow, draw 1 card fewer |
+| 1 | Elites +15% HP | Fights give 35% less gold | 5 less max HP | Enemies start with 5 Block |
+| 2 | Start with 30 less gold | Potions drop 75% less often | Start the run missing 10 HP | Rare cards 50% less often in rewards |
+| 3 | Normal enemies +15% HP | Catch no element on turn 1 | The first Block you gain each turn is 1 less | Play at most 5 cards a turn |
+| 4 | Resting heals 25%, not 30% | Burn on enemies wears off 1 faster | Start fights with 1 Burn | Draw 1 card fewer on turn 1 |
+| 5 | Shops charge 20% more | Enemies recover 1 HP each turn | 1 less energy on turn 1 | 1 card fewer in card rewards |
+| 6 | Bosses +10% HP | Shops sell 1 relic fewer | Start fights with 1 Weak | Elites and bosses start with 10 more Block |
+| 7 | From Act 2, enemy hits deal 1 more | Beating an act's boss washes away your gold and potions | Beating an act's boss costs 4 max HP | 1 Slush card (which does nothing) joins every fight |
+| 8 | Recover only 70% of your missing HP between acts | Carry 1 potion fewer | Enemies give you 1 more Burn or Weak each time | From Act 2, enemies gain 1 Block each turn |
+| 9 | Elites and bosses deal 1 more damage per hit | From Act 2, your brews deal 5 less damage | Lose 1 HP at the start of each fight | Start with 1 more Strike |
+| 10 | Each elite or boss attack costs at least 1 HP, even when blocked | 1 distill fewer in each act | Another 5 less max HP | 1 more Slush card joins every fight |
 
 - **No clashes**: every rule changes its own number, so no rule replaces or
   multiplies another, whatever the mix.
 - **The top levels** (6–10) are for strong play. The ones that wear you down
-  the most wait for Act 2 (Heatwave 8, Snow 8) or for elites and bosses
-  (Storm 10), so a mix isn't lost in the first act.
-- **Always an answer**: a rule about a weather can be avoided by taking cover
-  (Rain 8, Heatwave 3, 7 and 10, Snow 10) or by planning around it, not only
-  endured.
+  the most wait for Act 2 (Rain 7 and 9, Snow 8) or for elites and bosses
+  (Storm 10, Snow 6), so a mix isn't lost in the first act.
+- **In every weather**: the ladders are named after weathers for what they wear down, but no rule asks for one.
+  Rules for one weather only said to stay out of it (§12.35, §12.36).
+- **Plain rules**: nothing that comes round every few turns, and next to nothing that waits for something to happen
+  (a reshuffle, new weather). There is nothing to keep track of, and long fights aren't punished more than short ones (§12.39).
+- **Rain 7** leaves what the boss itself gives you; spend the rest at a shop, or
+  drink it in the boss fight. **Rain 9** doesn't touch potions and Flask cards.
 - **Slush** costs 1 and does nothing, but playing it takes it out of the fight. It is only in the fight, never in the
   run's deck.
-- **No dodging**: from level 3 of a weather, the last card of that weather
-  can't leave your sky deck, at rest sites or in events. Below that, clearing
-  it from your sky is a fair answer.
-- **Rain you bring yourself** doesn't wash out the cauldron (Rain 3), and the
-  forecast shows the sky's rain coming, so you can brew first.
-- **In fights** the weather's text includes the rules that change it ("At most
-  4 cards a turn"), and 📋 next to your name lists every rule.
+- **Dodging is allowed**: a weather can be cleared from the sky deck at any level. It
+  costs an event and hardly helps (§12.22), so there is no lock any more.
+- **In fights**, 📋 next to your name lists every rule.
 - **Unlocking**: the first win opens level 1 on every ladder. After that,
   winning on a ladder's highest open level opens its next; one win can open
   levels on several ladders.
@@ -729,12 +733,12 @@ is fun in a single fight on a phone, the rest is adding content.
 | Engine | TypeScript + Vite, wrapped with Capacitor for mobile |
 | Art | Minimal for now (shapes, icons, color) |
 | Recipe order | Does not matter |
-| Weather timing | Each weather lasts a fixed 3 turns (weather cards can last 2 or 5), never random; any weather change restarts the countdown. 2 and 4 were tested too (§12) |
+| Weather timing | Each weather lasts a fixed 3 turns (weather cards can last 2 or 5), never random; weather that a card or enemy brings in between gets at least 2 turns, but doesn't restart the count (§12.27). 2 and 4 were tested too (§12) |
 | Brewing location | Only inside fights; potions come from Bottling, rewards, and shops |
 | Weather ↔ brewing | Exposure: out in the open, the weather drops its element (Rain → Water, Storm → Spark, Heatwave → Fire, Snow → Frost) into your cauldron each turn |
-| Identity | Built A (Exposure), B (enemy cauldrons), C (Sky Deck), D (Distilling: up to 2 of 3 rewards, repeats at 25%) |
+| Identity | Built A (Exposure), B (enemy cauldrons), C (Sky Deck), D (Distilling: 2 an act and 1 an elite, see §12.20) |
 | Sludge | Friendly: a failed brew gives 2 Block |
-| Act 1 structure | 10-floor branching map (4 lanes, paths never cross): fights, elites, events, rest sites, shops, then the boss. HP carries over (no free heal); rest sites heal 30%, Infuse or chart the sky |
+| Act 1 structure | 10-floor branching map (4 lanes, paths never cross): fights, elites, events, rest sites, shops, then the boss. HP carries over (no free heal); rest sites heal 30%, Infuse or tune a card |
 | Difficulty | A strong computer player wins about 60% of runs and random play never wins (§12). Healing brews are small (Tonic heals 2, Thaw 3, Downpour 3) and capped at 8 HP a fight, so fights can't be dragged out to heal |
 | Rewards | Fights: 12–18 gold + pick 1 of 3 cards; elites: 28–35 gold + a relic + a card. Now and then a card is rare, more often after elites and in later acts; after an act's boss all three are (§5.7). Start with 50 gold |
 | Shops | 2 common cards (40–55 gold) and 1 rare (70–85), 2 relics (110–140), a potion, a weather card and one card removal (60) per visit |
@@ -849,13 +853,14 @@ it is (cost).
   brew. Watching an enemy brew teaches you the recipe.
 - **C. The Sky Deck**: the forecast is drawn from your weather cards. You start
   with one of each basic weather; shops sell more (Monsoon, Squall, Heat Dome,
-  Deep Freeze, Calm, or basics), rest sites can **chart the sky** to remove one,
+  Deep Freeze, Calm, or basics), each fight offers two weathers to **start** in (§12.36),
   the Storm Caller shuffles Storms into your sky, and *Scatter Clouds* replaces
   the next forecast. (Special weathers like Dry Storm or Aurora are for later.)
 - **D. Distilling**: every recipe brewed in a fight (by you or an enemy) can be
   offered as a card afterwards, in one of two forms picked at random: a
   **Flask** (the brew as a card) or an **Essence** (adds the recipe's elements
-  to your cauldron). Both are generated from the recipe list: 2-element recipes
+  to your cauldron). (Since §12.20 this costs one of a few **distills** and no longer
+  takes the place of random reward cards; the rules below are the first version.) Both are generated from the recipe list: 2-element recipes
   cost 1, 3-element ones cost 2. To protect diversity:
   - Up to 2 of the 3 reward choices are distilled; **at least 1 is always a
     random card** from the normal pool.
@@ -1539,3 +1544,809 @@ levels are there for whoever wants more.
 
 Still hardly taken: Noon Sun, Clarity, Basking, Sunbeam, Weather Front and Shift Winds,
 which do work in decks built for them, and Hearth.
+
+### 12.18 Storm and Heatwave decks again
+
+After 12.17 both decks were only about level with random cards. Each card was tried
+with several changes in its own deck, then whole decks in the same fights. Attacks
+alone still save little HP. What helps is Block, or an element for the cauldron, on
+the cards the deck plays anyway.
+
+| Card | Change | Taken, no levels | Taken, all at 8 |
+|---|---|---|---|
+| Call Lightning | Adds ⚡; 10 damage, not 12 | 15% -> 30% | 61% -> 83% |
+| Lightning Storm | 8 Block; 16 damage, not 20 | 11% -> 22% | 47% -> 59% |
+| Forked Lightning | Storm: 4 Block too | 11% -> 15% | 37% -> 30% |
+| Static Shock | Storm: adds ⚡ too | 3% -> 2% | 14% -> 15% |
+| Kindle | 3 Block | 21% -> 47% | 39% -> 69% |
+| Twin Embers | Heatwave: 6 Block | 15% -> 31% | 35% -> 76% |
+| Sunstrike | Heatwave: 4 Block too | 35% -> 43% | 56% -> 59% |
+| Ember Bolt | Heatwave: adds 🔥 | 0% -> 12% | 26% -> 37% |
+
+| HP saved against random cards | Before | After | In Act 1, 2, 3 |
+|---|---|---|---|
+| Storm | +0.2 | +3.2 | 0.0, 2.1, 7.8 |
+| Heatwave | +1.5 | +2.9 | -0.4, 3.1, 6.3 |
+
+(959 fights, ±0.8; in the same fights Snow and catching the sky 4.3, Rain 4.8, Clear 0.0.)
+The Heatwave deck measured here no longer has Ember Bolt and Gather Ember, two plain
+cards that made it look about 1.5 worse than it was (so 0.5 in 12.17).
+
+**Bonuses that need the weather hardly change the difficulty; the others do.** With
+Call Lightning at 12 damage, Lightning Storm at 20 and Kindle at 5 Block, the heuristic
+player won 79% without levels. Taking back one card at a time, those three made
+up most of the rise and the five that need their weather almost none.
+
+**No endless turns.** ⚡⚡ gives 2 energy, so Static Shock could have paid for itself
+for ever. Random Storm decks of 6 cards never stopped 0.13% of the time (0.04% before),
+and none of 8 or more did. Drawing a card instead of adding ⚡ made it 1.55%.
+
+| Runs won | Before | After |
+|---|---|---|
+| Heuristic, no levels | 71% | 76.5% |
+| Heuristic, Storm / Rain / Heatwave / Snow at 10 | 19 / 32 / 17 / 18% | 27 / 40 / 19 / 23% |
+| Planned, all at 5 | 88% | 88% |
+| Planned, all at 8 | 35% | 41.5% |
+| Planned, all at 9 | 19.5% | 17% |
+| Planned, all at 10 | 2.5% | 6% |
+
+(±2 to 7 points.) `tests/balance.test.ts` now lets runs without levels be easy
+and checks instead that all four weathers at 10 are nearly out of reach.
+
+Still open: Rain at 10 is the easiest of the four by far (see 12.19); Static Shock, Thunderhead
+and Hearth are seldom taken without levels; and a Clear deck is now only level with random cards.
+
+### 12.19 Rain 10 again
+
+The better cards of 12.14 to 12.18 made Rain 10 much easier than the other three:
+40% of runs won by the heuristic player, against 19-27%. Going up the ladder one level at a
+time, Rain 3, 6, 7 and 9 cost 0 to 4 points each. Rain also ended the
+most runs in Act 1 (74% beat its boss) and the fewest later, so the new rules start after it.
+
+| Level | Was | Now |
+|---|---|---|
+| Rain 7 | No potions in Rain | Beating an act's boss washes away your gold and potions (not the boss's rewards) |
+| Rain 9 | Carry 1 potion fewer | From Act 2, your brews deal 5 less damage |
+
+Tried and dropped, on Rain 10 (40-42% before):
+
+- Enemies recovering 3 HP in Rain, not 2: 29%, but only 53% got past Act 1.
+- Rules that only work in Rain, from Act 2 (1 less energy or 1 to 3 less damage in the open, more
+  healing for enemies, healing when you brew): 0 to 4 points. It rains too seldom.
+- Brews dealing 30-50% less: no better than a fixed number.
+- No relics from elites: 33%, but then why fight them.
+- Only 1 boss relic to choose from *helped* the heuristic player (35% to 44%): it picks badly among three.
+
+| Runs won | Before | After |
+|---|---|---|
+| Heuristic, Storm / Rain / Heatwave / Snow at 10 | 27 / 40 / 19 / 23% | 27 / 28 / 19 / 23% |
+| Planned, Rain at 10 | - | 94.5% |
+| Planned, all at 5 | 88% | 92% |
+| Planned, all at 8 | 41.5% | 37.5% |
+| Planned, all at 9 | 17% | 7.5% |
+| Planned, all at 10 | 6% | 1.5% |
+
+(±2 to 7 points.) All four at 9 is now clearly harder. The model was trained again.
+Still open: neither player spends its gold or potions because a flood is coming, so Rain 7
+may be milder for a person; Rain 3 and 6 still do little.
+
+### 12.20 Distilling as a chance you spend
+
+Up to two of the three reward cards used to be distilled, so few of the made cards were
+ever seen: about 3 of each weather's cards a run, too few to build a deck around one.
+
+Now the reward is all random cards, and next to them you may **distill** instead:
+
+- 2 distills every act and 1 for every elite beaten; at most 3 saved up.
+- Two of the fight's brews are offered, each as a Flask or an Essence at random.
+- A recipe already distilled into the deck isn't offered again.
+
+Measured before building it (planned player, 100 runs without levels, 200 with all at 8):
+
+| | Before | All brews offered | Two offered |
+|---|---|---|---|
+| Runs with 4+ cards of one concept, no levels | 20% | 55% | 57% |
+| The same, all at 8 | 3% | 8% | 18% |
+| Cards two runs' decks share, all at 8 | 6.5% | 12.2% | 8.1% |
+| Runs with the most distilled card, all at 8 | 32% | 70% (Magma Essence) | 28% |
+
+One distilled card and two random ones did less (47% and 2% of runs with 4+). With 1 distill
+an act instead of 2 and all brews offered, wins and concepts were about the same.
+
+It made single ladders 3 to 13 points easier, so Storm 3 (normal enemies +15% HP, was +10%), Rain 1
+(35% less gold, was 25%) and Rain 2 (potions 75% less often, was 50%) got harder. Tried and
+dropped: enemies recovering 3 HP in Rain (31%, but only 64% got past Act 1, against 81%).
+
+| Runs won | Before | After |
+|---|---|---|
+| Heuristic, no levels | 76.5% | 82-84% |
+| Heuristic, Storm / Rain / Heatwave / Snow at 10 | 27 / 28 / 19 / 23% | 31-34 / 35-37 / 22 / 27% |
+| Planned, all at 5 | 92% | 94% |
+| Planned, all at 7 | 70% | 74% |
+| Planned, all at 8 | 37.5% | 35% |
+| Planned, all at 9 | 7.5% | 12.5% |
+| Planned, all at 10 | 1.5% | 3% |
+
+(±2 to 10 points; the planned runs are only 96 each, and the model was not trained again.)
+The planned player uses a distill when the brew is clearly better than the cards (a fixed
+limit) and ends a run with about 2 left, so it may save too much; a person may do better.
+
+**A flaw in the planned player.** It counted Block that lasts (in Snow) without a limit, and
+lost those points by winning. So with a big pile of Block in Snow it left the last enemy at
+1 HP and let the fight run to its 60-turn end, which counts as a loss. That is now capped
+(20 Block). On the same 104 runs with all at 8 it won 37.5% before and 50% after; looking a
+turn further ahead (`EXPERT`), 58%. The planned numbers above are from before the
+fix; after it, all at 7 / 9 / 10 gave 72 / 12.5 / 8% (104 runs each), so only 8 clearly moved.
+
+### 12.21 The Bog Toad that wouldn't end
+
+With all levels at 8, a Bog Toad alone took the planned player 21.5 turns on average and up to
+43. It called Rain (and gained 6 Block) every third turn, so the Rain never ended, and in
+Rain it recovers 2 HP a turn (Rain 5) on top of its Mud. Now it croaks every fifth turn, without
+Block: 12.4 turns alone, 11.8 with a Drizzle Slime (was 14.5). Less Block or less HP alone,
+or brewing something else, did less.
+
+Rain 10 got easier again with it: 41% of runs for the heuristic player (37% on the same seeds
+before), against 87% getting past Act 1 (80%).
+
+### 12.22 The weather fights start in, instead of charting the sky
+
+Taking a weather card out of the sky at a rest site was almost never worth it: the planned
+player did it in 1% of rests without levels and never with all at 8. Swapping a card for another
+weather, or adding the best of three, did no better (4% at most). The reason: fights start in Clear, the
+sky's first weather comes on turn 4, and any card or enemy that changes the weather starts
+that count again. **81-84% of fights without levels end before the sky brings anything** (62-66% with
+all at 8).
+
+So rest sites now set the **weather fights start in**, until another is chosen. A deck built for a
+weather loses 2 to 3 HP a fight less that way (all at 8: Storm 2, Rain 5, Snow 6, but Heatwave
+2 *more*). In whole runs the planned player chose it in 30% of rests without levels and 17% with all
+at 8, and its wins stayed within the error (98 against 100%, 52 against 48.5%, and 12 against 16% with all at 9).
+The Thunder Drum's Storm replaces an earlier choice.
+
+The lock on a weather's last card (from level 3) is gone: a player who spent every rest on dodging the
+one weather with 10 levels won as often as before, or up to 5 points less.
+
+**Weather cards removed in shops**: tested, not built. Even three cards fewer changed the HP lost in a fight by
+less than 1. Free of charge the planned player removed 3 a run without levels and 2 with all at 8, and won
+no more (100 against 100%, 51 against 55%).
+
+**Are the weathers balanced?** HP lost a fight in Acts 2 and 3, decks of one weather's cards starting
+in that weather (±1 or so):
+
+| | Storm | Heatwave | Rain | Snow | Clear | Random cards, Clear |
+|---|---|---|---|---|---|---|
+| No levels | 7.2 | 5.5 | 4.7 | 4.1 | 13.6 | 14.9 |
+| All at 8 | 21.3 | 30.5 | 26.7 | 22.8 | 33.4 | 46.4 |
+
+And what starting in a weather saves a deck of random cards, against Clear: Snow 2.8, Rain 1.6, Storm 1.4,
+Heatwave 0 (all at 8: 4.1 / 2.0 / 2.1 / -8.5). So a Clear deck is much the weakest, Snow is the
+weather that suits everyone, and with levels Heatwave is one to stay out of.
+
+One ladder at 10, heuristic player (2000 runs each, ±2): Storm 30%, Rain 40%, Heatwave 25%, Snow 31%. Rain is still the easy one.
+
+### 12.23 A stronger Clear deck
+
+A Clear deck did no better than random cards (12.22): Clear gives no element and its cards added none, so
+it hardly brewed, and it had little that hurts.
+
+| Card | Was | Now |
+|---|---|---|
+| Clear Skies | Clear, 6 Block | also draw 1 |
+| Sunbeam | 9 damage, Clear: 6 more | also adds 🔥 |
+| Basking | 5 Block, Clear: 1 energy | 8 Block |
+| Noon Sun | each turn in Clear, 10 to ALL | 15 to ALL |
+
+HP lost a fight in Acts 2 and 3, same fights: 17.2 before, 10.0 now (Storm deck 8.0, Rain 7.2,
+random cards 17.7); all at 8: 32.1 before, 20.9 now (Storm 18.8, Rain 24.0, random 45.3). Each change alone gave
+1.5 to 2.4.
+
+Every fight starts in Clear unless another weather is chosen, so these cards must not be the best in any
+deck. Two copies (one of a rare) in a deck of random cards saved: Sunbeam 2.3, Clear Skies 0.7, Basking -0.3, Noon
+Sun -0.7; Hailstones 4.1, Deluge 3.8 and Sunstrike 2.3 (±0.7).
+
+The heuristic player's wins hardly moved (84.5% without levels; one ladder at 10: Storm 31, Rain 39, Heatwave 23, Snow
+31%), nor did the planned player's (all at 8: 53 to 55%). The fight model was not trained again here
+(see 12.24), so the planned player still passed these cards over.
+
+### 12.24 Training the planned player again, and why it takes so many attacks
+
+**Training.** The first try, made as before, was worse: 35.5% of runs won with all at 8, against 57% for the old
+model on the same seeds. Two reasons:
+
+- The player in the fights now plays better, so only 586 of 57,000 fights were lost (1,644 before), and the
+  model learned little about danger. Half of the made-up runs now have every ladder at 5 to 10.
+- Luck: the same fights and another starting seed gave 49%. The model is now the average of three networks.
+
+The new model wins 70% with all at 8 on new seeds (old: 57%, 200 runs each, ±6.5), 19% with all at 9 (old: 12.5%, 96
+runs, ±7.5, so not certain) and 99% without levels. It takes Sunbeam six times as often (0.24 a deck), Basking in 7% of the
+decks that win and Noon Sun never.
+
+**Attacks.** Winning decks with all at 8 have 7.5 attack-role cards of 25 and only 3.6 for defence. What stops the enemies'
+damage in Act 3 (14 Block a turn, 83% of the damage stopped):
+
+| Block from | Share |
+|---|---|
+| Brews (played by drawing elements, also from attacks) | 45% |
+| Element, distilled and other cards | 25% |
+| Defence cards | 16% |
+| Attacks that also give Block | 6% |
+| The rest | 8% |
+
+Half of the attacks add an element, so they brew too, and 60% of the enemies are Weak at the end of a turn. Attacks are
+39% of the energy spent and 48% of the damage.
+
+The same elite and boss fights (169, Acts 2 and 3, all at 8) with some cards swapped, HP saved (±1.5 to 3.6):
+
+| Swap | HP saved | Fights won | Turns |
+|---|---|---|---|
+| None | 0 | 100% | 10.9 |
+| 2 attacks for defence cards | -5.5 | 95% | 13.5 |
+| 4 attacks for defence cards | -14.6 | 78% | 18.5 |
+| 2 Defends for attacks | +2.4 | 100% | 9.2 |
+| 2 Defends for Brace | +1.8 | 100% | 10.7 |
+| 3 Strikes for better attacks | +1.5 | 99% | 10.1 |
+| 3 Strikes for Brace | -3.3 | 96% | 12.4 |
+| 3 element cards for defence cards | -2.1 | 98% | 11.5 |
+
+In ordinary fights the same swaps are worth nothing either way (2 attacks for defence: +1.0 ±1.3). So long fights are what
+attacks shorten, and there every turn saved is one attack less to stop.
+
+### 12.25 Tested, not built: enemies that grow, and a quicker sky
+
+No enemy gets stronger as a fight goes on, and enemies' attacks hardly grow between acts: with all at 8, ordinary
+fights meet 9.7, 10.2 and 11.0 damage a turn in Acts 1 to 3, while the player's Block goes from 8.4 to 13.4.
+
+**Growth**, planned player with one-turn search, all at 8, 160 runs on the same seeds (±7.5):
+
+| Rule | Won | HP lost in ordinary fights, Acts 1/2/3 |
+|---|---|---|
+| Now | 68% | 9.1 / 7.4 / 6.1 |
+| Ordinary enemies' attacks +10% in Act 2, +20% in Act 3 | 54% | 9.1 / 9.3 / 9.0 |
+| Elites and bosses +2 attack from turn 7, again every 3 turns | 41% | 8.9 / 7.1 / 5.3 |
+| The same, only in Acts 2 and 3 | 62.5% | 9.1 / 7.4 / 6.4 |
+| That, and +20% in Act 3 | 54% | 9.1 / 7.4 / 9.2 |
+
+In Act 1 the growing Eye of the Storm cost 34 HP instead of 21. Without levels Acts 2 and 3 growing
+changed nothing (48 of 48 runs won either way).
+
+Growth in long fights makes Defence cards worse, not better: 2 attacks swapped for them cost 4.6 HP a fight now and 7.9 with
+growth; 4 cost 12.2 and 23.3 (205 elite and boss fights).
+
+**Does the weather matter in short fights?** It changes in most fights, but seldom because of the sky:
+
+| Fights where the weather is changed by | The player | An enemy | The sky | Anyone |
+|---|---|---|---|---|
+| Ordinary, no levels (4 turns) | 55% | 17% | 21% | 72% |
+| Ordinary, all at 8 (6 turns) | 54% | 23% | 39% | 81% |
+| Elites, all at 8 | 78% | 82% | 15% | 96% |
+| Bosses, all at 8 | 86% | 96% | 12% | 98% |
+
+So the forecast and the sky deck are what hardly matters. With the first weather lasting 2 turns the sky comes in 48% of
+ordinary fights (all at 8), and with every basic weather lasting 2 turns in 60%, and in 69% of elite fights; runs won: 66% and
+60% (now 68%, ±7.5). Cards with a bonus in some weather are rarely played in it: 0.04 to 0.08 a turn.
+
+### 12.26 Stronger attacks in Acts 2 and 3, and a sky that turns every 2 turns
+
+**In the game:** the attacks of ordinary enemies hit 10% harder in Act 2 and 20% harder in Act 3 (rounded; elites, bosses
+and what enemies brew are the same). All at 8, 160 runs on the same seeds as 12.25, HP lost in ordinary fights in Acts 1 to 3:
+9.1 / 9.0 / 8.6 (before: 9.1 / 7.4 / 6.1), so later acts are no longer easier. Wins: planned player 56% (68%, ±7.5), and 48 of 48
+without levels. Heuristic player (1000 runs each, ±2.5 to 3): 73% without levels (84.5% before); one ladder at 10: Storm 20 (31),
+Rain 28 (39), Heatwave 16 (23), Snow 20% (31).
+
+**Tested, not built:** weather from the sky lasts 2 turns (long 4, short 1; the first weather too), while cards, brews and
+enemies still set it for 3. With the stronger attacks in both:
+
+| Fights where the sky changes the weather | Now | 2 turns |
+|---|---|---|
+| Ordinary, no levels | 22% | 34% |
+| Ordinary, all at 8 | 39% | 48% |
+| Elites, all at 8 | 19% | 29% |
+| Bosses, all at 8 | 14% | 12% |
+
+Wins stay the same (56 and 57% with all at 8), and decks of one weather lose nothing (within 0.4 HP a fight, 520 fights
+each, no levels and all at 8). It helps only a little because the length is not the main reason: every weather that a card or an
+enemy brings starts the count again, so the sky's turn keeps moving away.
+
+### 12.27 A sky that keeps its own beat
+
+The sky brings the next weather every 3 turns (or as long as its card says), whoever has changed the weather in between.
+Two versions: the beat never moves, or weather that a card, brew or enemy brings still gets at least 2 of your turns, which can
+put the sky off by a turn. Same seeds as 12.26.
+
+| Fights where the sky changes the weather | Now | Fixed beat | At least 2 turns |
+|---|---|---|---|
+| Ordinary, no levels | 22% | 47% | 36% |
+| Ordinary, all at 8 | 39% | 63% | 53% |
+| Elites, all at 8 | 19% | 80% | 70% |
+| Bosses, all at 8 | 14% | 32% | 27% |
+| **Won, all at 8** (160 runs, ±7.7) | 56% | 49% | 59% |
+
+HP that decks of one weather save against now (520 fights each; all at 8):
+
+| | Clear | Storm | Rain | Heatwave | Snow |
+|---|---|---|---|---|---|
+| Fixed beat | -2.4 | -2.0 | -3.6 | +0.3 | -5.6 |
+| At least 2 turns | +0.1 | -0.1 | -0.9 | +0.2 | -1.9 |
+
+Without levels every deck stays within 0.7. So the fixed beat costs weather decks too much, while with at least 2 turns only
+Snow loses something, and Snow is the best weather to start in (12.22).
+
+**In the game since:** the version with at least 2 turns. *Hold the Sky* gives the weather 3 turns from now, as before, so it is the
+one card that stops the sky. Played again with the real rules: 57.5% won with all at 8 (160 runs), the sky changes the weather
+in 53% of ordinary fights, 70% of elite and 26% of boss fights. Heuristic player (800 runs each, ±3): 72% without levels; one
+ladder at 10: Storm 20, Rain 30, Heatwave 16, Snow 18.5% (12.26: 73; 20, 28, 16, 20).
+
+### 12.28 Defence cards that do something else too
+
+Two copies of a card added to the planned player's decks, all at 8, elite, boss and ordinary fights, HP saved a fight (±1 or so). Cards that
+only block were behind those that also brew (Deluge 3.4 to 3.9, Hailstones 2.8 to 3.4):
+
+| Card | Was | Saved | Now | Saves |
+|---|---|---|---|---|
+| Brace | 9 Block | 1.9 | 8 Block, 1 Weak | 4.0 |
+| Earthen Wall | 14 Block, add 🪨 | 2.6 | add 🪨🪨 | 4.1 |
+| Raincoat | 6 Block, Rain: 5 more | 0.3 | 5 Block, add 💧, Rain: 4 more | 3.4 |
+| Rime | 4 Block, add ❄️ | 1.7 | 6 Block | 3.8 |
+| Fog Bank | 7 Block, change the next weather | 0.6 | 6 Block, 1 Weak to ALL, change the next weather | 2.9 |
+| Snowdrift | 6 Block, Snow: draw 2 | 0.0 | 8 Block | 1.3 |
+| Hold the Sky | 7 Block, stop the sky | 0.5 | also draw 1 | 1.2 |
+
+Snowdrift and Hold the Sky are measured outside the decks they are for. Stronger versions were left out: Raincoat with 6 Block and
+💧 saved 5.3, Earthen Wall with 16 Block and 🪨🪨 5.0, and a Snowdrift that adds ❄️ would have replaced Rime.
+
+Wins, before (12.27) and now: planned player all at 8, 57.5 and 66% (160 runs, ±7.5); heuristic player (800 runs, ±3) without levels 72 and
+75%, one ladder at 10: Storm 20 and 25, Rain 30 and 34.5, Heatwave 16 and 18, Snow 18.5 and 21%. The fight model hasn't been trained on
+these cards, the stronger attacks (12.26) or the sky's beat yet.
+
+### 12.29 The planned player trained on the new rules
+
+99,640 new fights with stronger enemies (12.26), the sky's beat (12.27) and the new Defence cards (12.28); each moment of a played run is
+now used for three fights, which gives almost three times as many. Won with all at 8: 69% (old model 57.5%, 400 runs each, ±4.7;
+200 of them 74.5 against 58.5% and 200 63 against 56.5%). All at 9: 24.5% (20.5%, 200 runs, ±6, so not certain). 48 of 48 without levels.
+
+Defence cards in the decks at the end of a run with all at 8 (copies a deck, 200 runs, before 12.28 and now): Fog Bank 0.04 and 0.27, Raincoat 0.15 and
+0.39, Earthen Wall 0.24 and 0.40, Brace 0.07 and 0.26, Rime 0.20 and 0.33, Hold the Sky 0.07 and 0.12, Snowdrift 0.01 and 0.07.
+Winning decks have 4.5 defence-role cards (3.8 before) and still 7.4 attacks.
+
+Taken in fewer than 3 runs of 100: Shift Winds (never), Whisk, Noon Sun, Hearth, Clarity, Catalyst, Perfect Brew, Weather Front, Scatter Clouds,
+Ember Bolt, Cloudburst and Double Boil.
+
+### 12.30 The fight model knows the first weather
+
+New inputs: the weather fights start in (or that the sky decides), and how much of the deck does more in it. The planned player now
+chooses its first weather at a rest site with the model instead of trying it in short fights (which won no more, 76.5 against 78.5%, and took
+over half as long again a run), and values cards for the weather it starts in.
+
+Trained on 142,000 fights, 42,000 more than 12.29, so part of the gain may come from the extra fights. Won with all at 8: 78.5% (12.29's
+model 69%, the same 400 runs, ±4). All at 9: 25.5% (24.5%, no real difference). 48 of 48 without levels.
+
+First weather at the end of 200 runs with all at 8, before and now: Clear (not changed, mostly) 78 and 62%, Snow 14 and 28%, Rain 7
+and 10%, Storm 2 and 0%, Heatwave never. Decks that start in Snow have 0.84 cards for it (0.33 before), nearly all Frostbite; decks that start in
+Rain 0.67 (1.14 before, but only 14 and 20 runs). They won 98% (Snow) and 90% (Rain) against 62% for Clear, which isn't a fair comparison: runs that end early never
+got to choose.
+
+### 12.31 The five first weathers compared
+
+The same runs played with each weather as the first one from the first fight on (never changed at a rest site; the Thunder Drum still
+replaces it). Won, %:
+
+| Player and levels | Clear | Rain | Storm | Heatwave | Snow |
+|---|---|---|---|---|---|
+| Planned, all at 8 (400 runs, ±5) | 71 | 87 | 70 | 29 | 90 |
+| Heuristic, no levels (800, ±3) | 77 | 91 | 84.5 | 81 | 96 |
+| Heuristic, Storm 10 (800, ±3.5) | 28.5 | 52 | 32 | 27 | 64 |
+| Heuristic, Rain 10 | 33 | 57 | 41 | 33 | 76 |
+| Heuristic, Heatwave 10 | 22 | 51 | 29 | 1 | 61 |
+| Heuristic, Snow 10 | 23 | 52 | 34 | 29 | 37 |
+
+- Snow and Rain are far better to start in than the others, for both players. Rain stays ahead even with Rain at 10.
+- Heatwave is about as good as Clear, until the Heatwave ladder's rules, most of which only count in a Heatwave, make it a trap. Snow's
+  ladder takes back about half of Snow's lead; Rain's and Storm's don't touch their own weather's.
+- Storm is a little better than Clear, or no different.
+- The planned player wins 97 to 100% with only Storm at 10 whatever the weather, so that says nothing about the weathers.
+
+**What each weather gives and costs.** The same runs again (heuristic player, Storm 10, 1,600 runs, ±3), with one part of the first
+weather switched off in turns 1 to 3. What each part adds to the wins, in points:
+
+| | Rain | Storm | Heatwave | Snow |
+|---|---|---|---|---|
+| Catching its element | +34 | +19 | +13.5 | +36 |
+| What else it does for you | none | +5 (lightning hits enemies) | +3 (enemies burn) | +9 (Block stays) |
+| What it does to you | fire is weaker (not measured) | −7 (lightning hits you) | −13 (you burn) | not measured |
+| All of it, against Clear | +26 | +8 | +4 | +37 |
+
+The two weathers that hurt you also have the weaker elements: even without their harm (+15 and +17) they stay behind Rain and Snow.
+
+### 12.32 Storm and Heatwave pay for their risk
+
+Every weather keeps the same shape (one element, the same number of turns). Changed instead: lightning that hits you gives 1 more energy next
+turn; burning enemies hit for 2 less in a Heatwave. Hurting enemies more hardly helps. HP saved a fight by starting in the weather,
+against Clear (planned player's decks, levels Storm, Rain and Snow at 8, first test 2,064 fights ±0.4; Rain 1.6, Snow 2.6):
+
+| Storm | | Heatwave | |
+|---|---|---|---|
+| As it was | 0.8 | As it was | 0.1 |
+| Bolt does 8 or 10 to enemies | 1.1, 1.2 | 2 or 3 Burn for enemies | 0.2, 0.3 |
+| Hits whoever has the most HP | 1.1 | You don't burn | 1.7 |
+| Gives enemies 1 Weak | 1.3 | **Burning enemies hit for 2 less** | **1.5** |
+| **Gives you 1 energy** | **1.6** | The same, 3 less | 2.2 |
+
+Cards, two copies in their own weather with the new rules (1,431 and 1,618 fights, ±0.5; Raincoat in Rain 2.1, Frostbite in Snow 1.8, Kindle 2.0): the Storm cards saved
+nothing (-0.7 to 0.3). Now Static Shock also gives 4 Block in Storm (5 saved 2.5), Static Charge 8 instead of 5 (1.8), Forked Lightning 8
+instead of 4 (2.0), and Call Lightning 8 damage and 3 Block instead of 10 damage (8 and 5 saved 3.2). Ember Bolt with 5 Block in a Heatwave only saved 0.4 and
+stays as it was; Hearth (0.0) and Thunderhead (0.1) are still weak.
+
+Wins with each first weather, the heuristic player, points above Clear (1,200 runs, ±4) with Storm at 10: Rain +28, Snow +39, Storm +12 (about +9 before),
+Heatwave +18 (+3 before). With Heatwave at 10 it is still a trap (1.5% wins). Planned player all at 8 (200 runs, not trained on this):
+Storm 75.5%, Heatwave 41.5% (29% before), Clear 74%.
+
+### 12.33 Heatwave attacks, and fewer cards give Block
+
+Block had crept into most fixes, because the measure is HP saved a fight and Block is the shortest way there: 13 of 55 cards
+gave Block in 0.18 and 35 of 68 after 12.32, attack cards 1 of 19 and then 11 of 24, weather bonuses 0 of 8 and then 7 of 16. Now 23 cards, one
+attack (Pilfer) and one weather bonus (Raincoat). **A card is not fixed by adding Block**, unless defending is what it is for. Each
+weather's cards have their own way: Storm energy and cards, Heatwave damage and Burn, Rain elements and cards, Snow Weak and Block.
+
+**Heatwave** no longer tires burning enemies (12.32). Attack cards deal 5 more to burning enemies instead. HP saved a fight against Clear,
+and turns a fight (1,278 fights, ±0.5; no rule -0.7 and 8.7 turns, Rain 1.6 and 9.7):
+
+| In a Heatwave | Saves | Turns |
+|---|---|---|
+| Burning enemies hit for 2 less (12.32) | 0.6 | 8.6 |
+| **Attack cards deal 4 or 6 more to burning enemies** (5 chosen) | 0.5, 1.0 | 7.9, 7.5 |
+| Attack cards deal 50% more | 0.6 | 7.6 |
+| The same, and enemies 25% more | -0.2 | 7.6 |
+| The first attack each turn gives 1 energy | 1.1 | 8.1 |
+| The first attack each turn draws a card | 0.4 | 8.3 |
+| Attack cards add 2 or 3 Burn | -0.4, -0.3 | 7.7, 7.3 |
+| Enemies' Burn hurts twice as much | -0.5 | 8.3 |
+
+**Cards** (two copies, in their weather, 1,281 to 1,834 fights, ±0.6): with Block, and what they do now.
+
+| Card | With Block | Now | Saves |
+|---|---|---|---|
+| Static Shock | 1.6 | Storm: +1 energy, add ⚡, draw 1 | 1.5 |
+| Static Charge | 1.1 | Storm: +1 energy, draw 1 more | 1.2 |
+| Forked Lightning | 1.4 | Storm: 6 to ALL, +1 energy, add ⚡ | 1.3 |
+| Call Lightning | 1.8 | 14 damage, add ⚡ | 1.0 |
+| Lightning Storm | 0.8 | 18 to ALL, add ⚡⚡ | 1.5 |
+| Kindle | 2.1 | 9 damage, add 🔥, 3 Burn | 1.4 |
+| Twin Embers | 0.8 | Heatwave: +1 energy, draw 1 | 1.4 |
+| Sunstrike | 1.2 | Heatwave: hit again for 8 | 0.9 |
+| Heat Shimmer | 1.1 | Heatwave: hit ALL again for 8 | 0.8 |
+| Undertow (in Rain) | -0.5 | add 💧 | 2.2 |
+| Cloudburst (from Clear) | -1.9 | add 💧💧 | 2.0 |
+
+More damage or Burn alone hardly helps (Lightning Storm with 22 to ALL -1.4); elements, energy and cards do.
+
+Wins with each first weather, points above Clear, heuristic player with Storm at 10 (1,200 runs, ±4): Rain +27.5, Snow +39, Storm +17,
+Heatwave +21.5. Without levels (800, ±3): +10, +12, +5, +9.5. With Heatwave at 10 it wins 3% of runs started in one. Planned player all at 8
+(200 runs, ±6, not trained on this): Clear 81, Rain 92.5, Storm 83, Heatwave 41, Snow 96.5%. The game got easier: Clear was 74% in 12.32.
+
+### 12.34 Thunderhead, Hearth, the codex, and why Heatwave levels hurt
+
+**Thunderhead** and **Hearth** gave Block, against 12.33, and saved about nothing. They were measured in decks with six Storm or seven
+Heatwave cards added (HP saved a fight by one copy, 1,978 and 2,072 fights, ±0.4): as they were 0.6 and 0.4. Thunderhead: 1 energy a turn -0.8, a bolt for each attack
+-0.1, the first attack each turn draws 2 0.5, each energy left deals 14 to ALL 0.1; **at cost 0 with 12 to ALL 0.8**. Hearth: attacks add 2 Burn -1.4,
+5 damage to ALL for each 🔥 -0.2, a card for each 🔥 -0.4, burning enemies take 8 more from attack cards 0.0; **at cost 0 1.0**. A Lasting card that does nothing the
+turn it is played costs too much at 1 energy. Thunderhead is the first card that uses the energy you have left; there is no card that
+spends all of it.
+
+**Codex** (title screen, `src/ui/codexView.ts`): every card (by group and weather), relic, brew, enemy and weather, nothing hidden for now. To unlock
+things later, hide them there; the Grimoire still fills up by brewing.
+
+**Heatwave levels.** Without them starting in a Heatwave is worth about 24 points over Clear (Storm 10), with Heatwave at 10 it wins 3.5% against 34%
+(600 runs, ±4). No single rule does it: with only one of the eight rules about heat or Burn it wins 87 to 94% (95% with none), and leaving any
+one of them out of level 10 wins 4 to 9%. They multiply: more Burn a turn (2), Burn that stays (7) and Burn that hurts more (9) turn three turns in the open from
+3 HP into 53 (9 under cover), since Burn is paid again every turn until it wears off. Leaving those three out wins 18%. Level 6 also stops Heatwaves from burning enemies, which
+takes away what the Heatwave gives attack cards.
+
+### 12.35 Tested, not built: more weathers in a run
+
+A run settles on one weather to start in, but fights don't stay in it. Planned player, all at 8 (155 runs): 93% of fights start in the
+same weather as the one before and a run starts fights in 2.0 different weathers, never a Heatwave. Inside a fight there are 2.7
+weathers in 7 turns, and 41% of turns are in the weather it started in.
+
+**Rules bound to a weather** (13 of the 40: 4 Rain, 6 Heatwave, 3 Snow) mostly tell you to stay out of that weather. What they cost in
+wins, one ladder at 10 (heuristic player, 600 runs each, ±5.5): starting in their own weather Heatwave 54, Snow 28, Rain 10 points; starting in
+another 6 to 12 (Rain's 2 to 9).
+
+**Ways to start in more weathers**, planned player, all at 8. *Without* means without those 13 rules (nothing put in their place):
+
+| Fights start in | Runs | Won | Different weathers a run |
+|---|---|---|---|
+| Now | 155 | 83% ±6 | 2.0 |
+| One weather an act, drawn | 166 | 63% ±7 | 2.7 |
+| A different one each fight, drawn | 166 | 61% ±7 | 4.8 |
+| The better of two drawn, never the last fight's | 119 | 83% ±7 | 3.9 |
+| Any but the last fight's | 109 | 93% ±5 | 2.4 |
+| Now, *without* | 160 | 94% ±4 | 2.1 |
+| The better of two, *without* | 160 | 96% ±3 | 4.3 |
+
+So overall rules alone don't bring more weathers into a run; a choice of two does, at no cost in wins. A Heatwave is still almost never chosen
+(0 to 2%), with or without its rules.
+
+### 12.36 A choice of two weathers, rules for every weather, and tuning a card
+
+**In the game:** before each fight you choose the weather it starts in from two, never the last fight's. The map shows them. The Cloud
+Seed offers three, the Thunder Drum always a Storm. The 12 level rules that only counted in one weather are replaced (§5.8).
+
+**The next fight in any weather, at a rest site: tested, not built.** It saves 0.4 HP (751 fights, ±0.7), once, where resting heals about 20.
+Best of two is already nearly as good as best of five. Holding that weather all fight, or an element or two more with it, adds nothing;
+2 energy more on the first turn saves 3.4, once. What lasts, HP saved in each fight to come (all at 8, planned player's decks, 1,202 fights):
+
+| Tune one card | Infuse one | Copy one | Remove one |
+|---|---|---|---|
+| **2.8 ±0.9** (a random one that can be) | 1.8 ±0.6 | 1.5 ±0.9 | 1.1 ±0.8 |
+
+So rest sites **tune** a card: its weather bonus works in every weather. It fits fights that keep changing weather. 38% of the measured decks
+had no card with a bonus; then there is nothing to tune. The planned player tunes in 16% of rests with all at 8 and 30 to 50% with fewer levels.
+
+**The new rules.** Heuristic player, one ladder at 10 (1,200 runs, ±3): Storm 73.5, Rain 74, Snow 64, Heatwave 50% (it was 5 to 75% before, depending
+on the weather runs started in). No levels: 97%. A first version of the Heatwave ladder won 7%, since more Burn and Burn that hurts more
+multiplied again, so no rule makes Burn hurt more now.
+
+All at 8 the first version won 18% (215 runs, ±5; 83% before the change), since nothing about the rules can be dodged any more. Each of ten rules cost
+about 2 HP a fight. Losing an element to new weather and HP to reshuffling were the heavy ones and moved to level 10, the washing away, the Burn and
+the guard were eased: **39.5%** (215 runs, ±6.5), 3.8 starting weathers a run (2.0 before).
+
+Taken when offered, all at 8: Snow 87, Rain 79, Storm 56, **Heatwave 48**, Clear 0%. Heatwave was never chosen before; now Clear is the one nobody wants.
+The planned player was trained again and weighs all five weathers for each choice.
+
+### 12.37 Clear skies draw a card, and win rates by level
+
+Clear did nothing while the others drop an element, so nobody chose it. HP saved a fight against the old Clear, the same fights
+started in each (all at 8, 482 fights, ±1.0): Snow 2.6, Rain 2.4, Storm 0.4, Heatwave -0.4; Clear with **1 more card a turn 1.2**, 2 more cards 1.2,
+1 energy 1.8, a card and 1 energy every other turn 2.8, both every turn 3.5. A second card adds nothing without energy to play it.
+
+**In the game:** out in the open in Clear skies you draw 1 more card each turn; under cover you don't. That puts Clear between the others without
+an element, and the Sunlit Lantern adds another card. Chosen when offered (planned player): 51% without levels, 34 to 42% on most, 22% with all at 8 (0% before).
+
+Win rates. Heuristic player: 1,200 runs (±3). Planned player, trained again on 71,000 fights (R2 0.77): 120 runs (±9 at most).
+
+| Levels | Heuristic | Planned |
+|---|---|---|
+| None | 97.9% | 99% |
+| Storm 10 | 74.7% | 100% |
+| Rain 10 | 75.6% | 100% |
+| Snow 10 | 64.9% | 100% |
+| Heatwave 10 | 52.1% | 100% |
+| All at 3 | 57.3% | 100% |
+| All at 5 | 10.7% | 99% |
+| All at 8 | 0% | 49% |
+| All at 10 | not run | 1% |
+
+Open: the planned player now knows of tuned cards, but takes tuning in 0 to 5% of rests. The model only sees how much of the deck is tuned, not which
+card, though tuning a random card measured best in §12.36. Heatwave is chosen 2 to 8% of the time except at all 8 (29%) and all 10 (57%).
+
+### 12.38 A stronger Heatwave
+
+In a Heatwave attack cards deal **12** more to burning enemies (5 before). HP saved a fight against starting in Clear (with its extra card), the same fights:
+
+| Fight starts in | All at 8 (505 fights, ±1.1) | All at 3 (558, ±0.5) |
+|---|---|---|
+| Rain, Snow | 1.6, 1.5 | 1.1, 1.0 |
+| Storm | -1.4 | 0.1 |
+| Heatwave with 5 (before) | -1.2 | 0.1 |
+| Heatwave with 8 | 0.3 | 0.4 |
+| **Heatwave with 12** | **1.7** | **0.7** |
+| 5, and the first attack each turn gives 1 energy | 2.2 | 1.0 |
+| 5, and the first attack gives 1 energy and draws 1 | 3.7 | 1.4 |
+| 8, and enemies gain 2 Burn a turn | 0.7 | 0.4 |
+
+The energy did as well, but energy is what a Storm gives; damage keeps the weathers apart.
+
+Planned player, trained again (R2 0.76), 120 runs each. Heatwave taken when offered, and wins (before, §12.37):
+
+| Levels | Heatwave taken | Wins |
+|---|---|---|
+| None | 28% (3) | 100% (99) |
+| All at 3 | 37% (2) | 99% (100) |
+| All at 5 | 46% (3) | 97.5% (99) |
+| Heatwave 10 | 54% (6) | 100% (100) |
+| All at 8 | 67% (29) | 55% ±9 (49 ±9) |
+| All at 10 | 98% (57) | 4% (1) |
+
+Heuristic player, one ladder at 10 (1,200 runs, ±3): Storm 82, Rain 83.5, Snow 76, Heatwave 63%; all at 3 72.5%, all at 5 17.5%. Part of the gain is
+that it now chooses a Heatwave more readily (`START_VALUE`). **Storm is now the weakest:** taken 6 to 11% on low levels (32 to 49% before), 25% with all at 8 or 10.
+
+**The numbers between 8 and 12**, a larger test on new fights (HP saved a fight against starting in Clear):
+
+| Starts in | All at 3 (762 fights, ±0.4) | All at 8 (1,310, ±0.7) | All at 10 (655, ±1.4) |
+|---|---|---|---|
+| Rain, Snow | 0.9, 1.1 | 2.0, 1.8 | 2.9, 2.7 |
+| Heatwave with 8 | 0.1 | -0.8 | 4.8 |
+| 9 | 0.3 | 0.0 | 5.5 |
+| 10 | 0.6 | 0.3 | 6.3 |
+| 11 | 0.5 | 0.8 | 6.4 |
+| **12** (in the game) | 0.5 | 0.9 | 7.4 |
+
+12 and 11 differ by 0.0 ±0.1 at 3, 0.1 ±0.3 at 8 and 0.9 ±0.4 at 10. So at 8 a Heatwave with 12 is still 1.0 ±0.6 behind Rain and Snow, not level with
+them as the first test had it, while with all at 10 even 8 is ahead: this number can't fix that one.
+
+**Why a Heatwave runs away with all at 10.** Its fights are short, and the rules added at 9 and 10 bite harder the longer a fight lasts. HP saved a fight by
+starting in a Heatwave rather than in Rain or Snow (their mean), in fights of runs with all at 10 (1,283 and 1,115 fights):
+
+| Left out | Heatwave ahead by | Turns: Rain, Snow, Heatwave |
+|---|---|---|
+| Nothing | 4.5 ±0.9 (again: 4.2 ±1.0) | 8.3, 7.9, 4.4 |
+| All seven fight rules of levels 9 and 10 | -0.2 ±0.6 | 7.4, 7.0, 4.1 |
+| Less energy every 5 turns | 2.5 ±0.8 | |
+| New weather spills an element | 2.6 ±0.9 | |
+| Reshuffling costs HP | 2.8 ±0.9 | |
+| A card fewer every 4 turns | 3.4 ±0.9 | |
+| 1 HP through Block; the healing cap | 4.0, 4.0 ±1.0 | |
+
+It is an Act 1 matter: 5.2 ±0.9 there and 1.3 ±1.9 later. With all at 10 81% of the fights are in Act 1, since few runs get further (44% with all at 8, 35% at 3).
+So the same three rules both end runs early and favour the Heatwave. Not changed yet.
+
+### 12.39 Plain level rules
+
+Rules that came round every few turns, or waited for a reshuffle, new weather or a second brew, are gone: 11 replaced (§5.8 has the new ones). Kept, since they are
+the same every turn: enemies recover 1 HP (Rain 5) and gain 1 Block from Act 2 (Snow 8).
+
+**The Heatwave no longer runs away.** In fights with all at 10 it was ahead of Rain and Snow by 4.5 ±0.9 HP a fight, now by 0.5 ±1.1 (368 fights, before the numbers below were eased).
+First Heatwave 9 took 2 HP a fight, Heatwave 10 another 10 max HP and Snow 10 added 2 Slush: Heatwave 10 then won 22% (heuristic player) and the second Slush alone cost 3 HP a
+fight. They are 1, 5 and 1 now.
+
+| Levels | Heuristic (1,200 runs, ±3) | before | Planned, trained again (120 runs) | before |
+|---|---|---|---|---|
+| Storm 10 | 82% | 82 | | |
+| Rain 10 | 83% | 83.5 | | |
+| Snow 10 | 76% | 76 | | |
+| Heatwave 10 | 42% | 63 | 100% | 100 |
+| All at 5 | 12% | 17.5 | 99% | 97.5 |
+| All at 8 | | | 74% ±8 | 55 ±9 |
+| All at 10 | | | 13% ±6 | 4 ±4 |
+
+Weather taken when offered (planned player):
+
+| Levels | Clear | Rain | Storm | Heatwave | Snow |
+|---|---|---|---|---|---|
+| All at 5 | 56% | 84 | 16 | 23 | 80 |
+| All at 8 | 80% | 79 | 14 | 35 | 54 |
+| All at 10 | 74% (27) | 73 (37) | 10 (25) | 79 (98) | 30 (80) |
+
+**The healing cap.** Healing up to 8 instead of 5 (without Storm 9) saves 0.1 HP a fight with all at 10 and nothing at 8, so that rule does next to nothing. No cap at all saves 0.2, but these
+players never drag a fight out on purpose, which is what the cap of 8 is for (§12.10). Not changed yet.
+
+Open: Storm is the weather nobody wants (10 to 16%).
+
+### 12.40 A Storm you can count on
+
+A Storm gave energy only when lightning struck you. HP saved a fight against starting in Clear (all at 8, 469 fights, ±0.8): Rain 0.6, Snow 0.1, Heatwave -1.2,
+Storm as it was -0.9; 2 energy when struck -0.6; 1 energy wherever the bolt lands -0.8; a bolt of 12 for enemies -0.6; you and an enemy both struck -0.8;
+**1 energy each turn in the open 0.5**; the same with a bolt of 8 for enemies 0.7. In the game: 1 energy each turn in the open, the bolt as it was.
+Storm 9 was "heal at most 5 HP in a fight, not 8", which did nothing (§12.39); now elites and bosses deal 1 more damage per hit. The cap of 8 stays.
+
+Planned player, trained again, 120 runs each (heuristic player: Storm 10 78%, Rain 81, Heatwave 45, Snow 72, all at 5 12%):
+
+| Levels | Wins | Clear | Rain | Storm | Heatwave | Snow |
+|---|---|---|---|---|---|---|
+| None | 98% | 14 | 74 | 56 | 28 | 80 |
+| Storm 10 | 100% | 10 | 80 | 65 | 29 | 73 |
+| Heatwave 10 | 99% | 36 | 88 | 66 | 4 | 64 |
+| All at 5 | 98% | 32 | 68 | 85 (16) | 12 | 60 |
+| All at 8 | 75% ±8 | 61 | 64 | 92 (14) | 6 (35) | 37 |
+| All at 10 | 12.5% ±6 | 71 | 60 | 89 (10) | 36 (79) | 6 |
+
+How often a weather is taken makes small differences look big. The same fights in all five, HP saved against their mean:
+
+| | Clear | Rain | Storm | Heatwave | Snow |
+|---|---|---|---|---|---|
+| All at 5 (259 fights, ±0.5) | 0.6 | 0.7 | 0.2 | **-1.7** | 0.2 |
+| All at 8 (481, ±0.5) | 0.2 | 0.7 | 0.7 | **-1.7** | 0.0 |
+| All at 10 (220, ±1.2) | 0.8 | 0.0 | 0.2 | -0.1 | -0.9 |
+
+So four weathers are within a HP of each other, and the Heatwave is about 2 behind them up to level 8. These are the decks of a player who seldom chooses one.
+
+### 12.41 The Heatwave with a deck made for it
+
+§12.40 measured the Heatwave with the decks of a player who seldom chooses one. Letting the planned player value every card for one weather only
+hardly changes its decks (0.2 more Sunstrikes a run), so that says little. Instead: decks of real runs (23 cards on average) with six of the cards they had added replaced by
+six of one weather, the same places and the same fights, started in each weather (all at 8, 494 fights; all at 5, 176).
+
+| Six cards for | HP saved in their own weather, against the other four: at 8 | at 5 | Whole deck in its own weather, against the run's own deck: at 8 | at 5 |
+|---|---|---|---|---|
+| Clear | 2.4 ±1.0 | 0.6 ±0.9 | **-4.7 ±1.1** | **-2.4 ±0.9** |
+| Rain | 1.2 ±0.5 | 0.7 ±0.6 | 2.9 ±0.7 | 2.1 ±0.9 |
+| Storm | 2.3 ±0.7 | 2.0 ±0.7 | 0.8 ±0.9 | 1.0 ±1.0 |
+| **Heatwave** | **0.7 ±0.7** | 0.7 ±0.8 | 0.9 ±1.0 | 0.4 ±1.1 |
+| Snow | 0.5 ±0.7 | 1.0 ±0.6 | 1.0 ±0.8 | 1.0 ±0.8 |
+
+(Heatwave: Kindle, Twin Embers, Sunstrike, Heat Shimmer, Ember Bolt, Hearth. "The run's own deck" is its mean over the five weathers.)
+
+- **With its cards the Heatwave is as good as the others**, and such a deck is level with Storm and Snow decks. Without them it is the worst choice (1.4 behind at 8).
+  So it is a weather to build for, and its effect needn't change.
+- With all at 8 it fades: 2.5 ±1.1 ahead in Act 2, 1.1 ±1.0 behind in Act 3. Not looked into.
+- **The Clear deck is the weak one**: its six cards (Clarity, Weather Front, Sunbeam, Basking, Clear Skies, Noon Sun) are much worse than what runs take anyway.
+
+### 12.42 Clear: play many cards, for nothing
+
+Clear skies draw cards, but nothing in Clear gave energy to play them. HP saved a fight by six Clear cards in the decks of real runs against the run's own deck,
+all fights started in Clear (all at 8 / all at 4; each group of rows is its own set of fights):
+
+| Six Clear cards | At 8 | At 4 |
+|---|---|---|
+| As they were | -4.6 ±1.3 | -2.1 ±1.1 |
+| Sunbeam and Basking cost 0 in Clear | -5.0 ±1.5 | -2.0 ±1.0 |
+| Also: Noon Sun deals 5 for each card played for 0 | -4.3 ±1.5 | -2.3 ±1.1 |
+| Also: Dazzle, 4 for each card played this turn, for Weather Front | -2.0 ±1.3 | -1.2 ±1.1 |
+| Also: Noon Sun 8 | -1.6 ±1.2 | -1.2 ±1.1 |
+| (second set) the same | -1.9 ±1.1 | -1.2 ±1.1 |
+| ... Noon Sun 12 / Dazzle 5 / Sunbeam 13 | -1.0 / -1.4 / -1.3 | -0.4 / -1.1 / -0.9 |
+| ... Clear Skies draws 2 instead of 6 Block | -3.4 ±1.2 | -2.0 ±1.1 |
+| (third set) **Noon Sun 12, Dazzle 5, Sunbeam 12** | **-0.4 ±1.1** | **-0.4 ±1.1** |
+| Rain cards / Storm cards in a Storm, the same fights | 2.1 / 1.0 | 2.5 / 0.9 |
+
+Being free did nothing alone; the cards that reward playing many made the difference. Endless turns were already possible with several Clarities in 14 cards or fewer;
+250 damage in the first turn now happens in at most 0.17% of such random decks, and never from 16 cards. Winning decks of the planned player have 21 or more.
+
+Planned player, trained again, 120 runs each (before in brackets):
+
+| Levels | Wins | Clear taken when offered |
+|---|---|---|
+| None | 100% (98) | 25% (14) |
+| All at 5 | 97% (98) | 45% (32) |
+| All at 8 | 71% ±8 (75) | 80% (61) |
+| All at 10 | 12% ±6 (12.5) | 92% (71) |
+
+Dazzle is taken in 63% of its offers at all 8 and 32% without levels (51 runs each, 27 and 50 offers; any card 46% and 29%), Sunbeam 29% and 23%.
+Clarity and Noon Sun were never taken: they need the rest of the deck, and the model judges cards mostly one by one.
+
+**Random play wins more.** Without levels, 600 runs each: 0% in 0.19.0, 2.7% with the choice of two weathers, 4.7% with Heatwave 12, 6.2% with the new Storm, 7.8% now.
+That is fine for runs without levels: `tests/balance.test.ts` now plays 100 of them and allows 15.
+
+### 12.43 Does the strong player see combinations?
+
+Partly. Two copies of a card were added to decks of real runs, as they were ("alone") and with six cards that go with it in place of six others. HP saved a fight,
+in the card's weather, all at 8, 521 fights:
+
+| Card added | Alone: real | Model | With its cards: real | Model | Gain from its cards: real | Model |
+|---|---|---|---|---|---|---|
+| Rising Tide (Rain) | -0.6 ±0.9 | -0.4 | **2.9 ±1.2** | 0.6 | **3.5 ±1.3** | 1.1 |
+| Dazzle (Clear) | -0.4 ±1.0 | 0.2 | 0.8 ±1.0 | 1.3 | 1.2 ±1.4 | 1.1 |
+| Noon Sun (Clear) | -2.4 ±1.0 | -1.5 | -1.7 ±1.2 | -2.0 | 0.7 ±1.5 | -0.5 |
+| Clarity (Clear) | -0.8 ±0.9 | -1.6 | -0.4 ±1.0 | -1.6 | 0.4 ±1.3 | 0.0 |
+
+- The network does learn some: it sees Dazzle's, and the direction but only a third of Rising Tide's.
+- It learns little about rare cards with few partners: random decks seldom hold a card together with the ones that go with it.
+- Choosing is one step at a time: a card is worth what it does for the deck now, not for the deck it could become.
+- So the player is right to leave Noon Sun: **it is weak even among its own cards.** (§12.42 left this open.)
+
+Ways to teach it: training decks built around a weather or an element, and looking ahead to the cards likely to come.
+
+### 12.44 Teaching the strong player combinations
+
+Two changes to the training, tried one on top of the other:
+
+1. Half of the random decks and a third of the decks from real runs are built around an element, a weather, brewing, changing the weather or free cards (`THEMES` in `makeFights.ts`).
+2. Seven new numbers tell the network how many partners a card has in the deck (`BUILDS_ON` in `fightFeatures.ts`): Rising Tide, Conductor, Steady Hands, Noon Sun, Dazzle, Thunderhead and Hearth.
+   The partners are written by hand; the network only learns what they are worth.
+
+How much more HP two copies save among their cards than alone, 762 new situations at all 8:
+
+| Card | Real | Before | Decks only | Decks and partners |
+|---|---|---|---|---|
+| Rising Tide | 3.6 ±1.2 | 1.0 | 1.7 | **3.6** |
+| Conductor | 2.3 ±1.0 | 0.4 | 0.5 | 1.6 |
+| Dazzle | 1.3 ±1.2 | 1.0 | 1.2 | 1.4 |
+| Steady Hands | 6.0 ±1.7 | **2.9** | 2.1 | 2.2 |
+| Hearth | -0.5 ±1.1 | 0.1 | 0.2 | 0.9 |
+| Hoarfrost (no number of its own) | -0.8 ±1.1 | -0.2 | -0.6 | -0.6 |
+| HP lost, R2 on these fights | | 0.486 | 0.495 | 0.503 |
+
+Wins on the same seeds (all 5: 60 runs, the others 240):
+
+| Levels | Before | Decks only | Decks and partners | Difference to before |
+|---|---|---|---|---|
+| All at 5 | 100% | 100% | 98% | -1.7 ±3.2 |
+| All at 8 | 75% ±5 | 75% ±5 | 79% ±5 | +4.2 ±7.3 |
+| All at 10 | 8% ±4 | 12% ±4 | 11% ±4 | +2.9 ±5.1 |
+
+- The model with both is used now. It sees combinations better, but **that it wins more is not shown**: the differences are within the error.
+- Rising Tide is taken in 26% of its offers at all 8 (12% before) and 38% at all 10 (17%), Thunderhead 67% (55%) and 83% (58%). Heatwave starts 24% of fights at all 10 (15%).
+- Noon Sun and Clarity are still left (at most 2%). Noon Sun is weak even among its cards (§12.43).
+- Steady Hands is seen a little worse than before, and Hearth is given a gain that was not measured.
+- Choosing is still one step at a time: the player doesn't take a card for the deck it could become.

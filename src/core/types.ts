@@ -61,7 +61,9 @@ export type Effect =
   /** Doubles the player's Block. */
   | { type: 'doubleBlock' }
   /** Deals damage equal to the player's Block to the target. */
-  | { type: 'blockDamage' };
+  | { type: 'blockDamage' }
+  /** Deals this much for each card played this turn, itself included, in one hit. */
+  | { type: 'playedDamage'; each: number };
 
 /** Lasting cards ('power') leave the fight when played; their effect stays. */
 export type CardKind = 'attack' | 'skill' | 'power';
@@ -76,8 +78,8 @@ export interface CardDef {
   kind: CardKind;
   target: CardTarget;
   effects: Effect[];
-  /** Attuned: extra effects when the card is played in this weather. */
-  attuned?: { weather: WeatherId; effects: Effect[] };
+  /** Attuned: extra effects when the card is played in this weather. A `free` card costs 0 in it. */
+  attuned?: { weather: WeatherId; effects: Effect[]; free?: true };
   /** Rare cards are offered less often (see core/run.ts); other cards are common. */
   rarity?: 'rare';
   /** Rules text. `{damage}` is replaced with the card's current damage. */
@@ -98,10 +100,11 @@ export interface RecipeDef {
   cardText?: string;
 }
 
-/** A card in the run's deck. An infused card also adds its element when played. */
+/** A card in the run's deck. An infused card also adds its element when played; a tuned one is Attuned in every weather. */
 export interface DeckCard {
   id: string;
   infusion?: ElementId;
+  tuned?: true;
 }
 
 /** A specific copy of a card in a fight. `uid` tells duplicate copies apart. */
@@ -109,6 +112,7 @@ export interface CardInstance {
   uid: number;
   defId: string;
   infusion?: ElementId;
+  tuned?: true;
 }
 
 export interface EnemyMove {
@@ -205,36 +209,32 @@ export interface WeatherState {
 /** Weather level rules that work during a fight, with their amounts (see data/levels.ts). */
 export type CombatRules = Partial<
   Record<
-    | 'healCap'
     | 'chip'
-    | 'rainSpill'
-    | 'rainDouse'
-    | 'rainHeal'
-    | 'rainPotions'
-    | 'rainWash'
-    | 'potionSlots'
-    | 'lateCatch'
-    | 'heatBurn'
-    | 'heatBlock'
+    | 'firstCatch'
+    | 'burnFades'
+    | 'enemyHeal'
+    | 'beltSlots'
+    | 'brewDamage'
+    | 'firstBlock'
     | 'startBurn'
+    | 'startWeak'
     | 'firstEnergy'
-    | 'heatEnemies'
-    | 'burnStays'
-    | 'heatBrew'
-    | 'burnDamage'
-    | 'heatWeak'
+    | 'statusExtra'
+    | 'fightHp'
     | 'startBlock'
-    | 'snowPlays'
+    | 'bossBlock'
+    | 'maxPlays'
     | 'firstDraw'
-    | 'snowfall'
     | 'slush'
-    | 'enemyGuard'
-    | 'snowDraw',
+    | 'moreSlush'
+    | 'enemyGuard',
     number | undefined
   >
 >;
 
 export interface CombatState {
+  /** Whether a card, brew or potion gave you Block this turn, for a level rule. */
+  blocked?: boolean;
   /** Missing in fights saved before weather levels. */
   rules?: CombatRules;
   player: PlayerState;
@@ -278,9 +278,7 @@ export type CombatEvent =
   /** An element went into the cauldron (from a card, or caught from the weather). */
   | { type: 'element'; element: ElementId; fromWeather?: boolean }
   /** Rain put out an enemy's Burn (a weather level rule). */
-  | { type: 'doused'; index: number }
   /** An element washed out of the cauldron at the end of the turn (a weather level rule). */
-  | { type: 'washAway'; element: ElementId }
   /** A weather element was lost because the cauldron was full. */
   | { type: 'spill'; element: ElementId }
   | { type: 'exposure'; exposed: boolean }

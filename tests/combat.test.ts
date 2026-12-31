@@ -9,6 +9,7 @@ import {
   playCard,
   type CombatSetup,
 } from '../src/core/combat';
+import { CLEAR_DRAW } from '../src/core/weather';
 import type { CombatState } from '../src/core/types';
 import { STARTER_DECK } from '../src/data/cards';
 import { enemyHp, enemyMove } from './helpers/data';
@@ -41,8 +42,8 @@ describe('combat setup', () => {
   it('starts turn 1 with a full hand and full energy', () => {
     const s = newCombat();
     expect(s.turn).toBe(1);
-    expect(s.hand).toHaveLength(HAND_SIZE);
-    expect(s.drawPile).toHaveLength(STARTER_DECK.length - HAND_SIZE);
+    expect(s.hand).toHaveLength(HAND_SIZE + CLEAR_DRAW);
+    expect(s.drawPile).toHaveLength(STARTER_DECK.length - HAND_SIZE - CLEAR_DRAW);
     expect(s.player.energy).toBe(PLAYER_MAX_ENERGY);
     expect(s.status).toBe('playing');
     expect(s.enemies[0]?.hp).toBe(IMP_HP);
@@ -149,13 +150,23 @@ describe('ending the turn', () => {
     endTurn(s);
     expect(s.turn).toBe(2);
     expect(s.player.energy).toBe(PLAYER_MAX_ENERGY);
-    expect(s.hand).toHaveLength(HAND_SIZE);
+    expect(s.hand).toHaveLength(HAND_SIZE + CLEAR_DRAW);
     expect(totalCards(s)).toBe(STARTER_DECK.length);
+  });
+
+  it('draws the extra card of Clear skies only out in the open', () => {
+    const s = newCombat();
+    s.player.exposed = false;
+    s.weather.nextChangeTurn = 99;
+    endTurn(s);
+    expect(s.weather.current).toBe('clear');
+    expect(s.hand).toHaveLength(HAND_SIZE);
   });
 
   it('shuffles the discard pile back in when the draw pile runs out', () => {
     const tenCards = ['strike', 'strike', 'strike', 'strike', 'strike', 'defend', 'defend', 'defend', 'defend', 'defend'];
-    const s = newCombat({ deck: tenCards });
+    const s = newCombat({ deck: tenCards, startWeather: 'rain' });
+    s.weather.nextChangeTurn = 99;
     endTurn(s); // turn 2 draws the last 5 cards
     expect(s.drawPile).toHaveLength(0);
     const events = endTurn(s); // turn 3 must reshuffle

@@ -5,10 +5,12 @@ import {
   MAX_POTIONS,
   NOON_SUN_DAMAGE,
   OPEN_SKY_BLOCK,
-  HEARTH_BLOCK,
+  HEARTH_DAMAGE,
   RISING_TIDE_DAMAGE,
   STEADY_HANDS_BLOCK,
-  THUNDERHEAD_BLOCK,
+  THUNDERHEAD_DAMAGE,
+  WEAK_MULTIPLIER,
+  cannotPlayReason,
   createCombat,
   endTurn,
   playCard,
@@ -27,7 +29,7 @@ import {
 } from '../src/core/run';
 import { SAVE_VERSION, makeRunSave, parseRunSave } from '../src/core/save';
 import type { CombatState } from '../src/core/types';
-import { CARDS, RARE_POOL, REWARD_POOL } from '../src/data/cards';
+import { CARDS, RARE_POOL, REWARD_POOL, getCard } from '../src/data/cards';
 import type { MapNode } from '../src/core/map';
 
 const DUMMY_HP = 999;
@@ -101,10 +103,18 @@ describe('new common cards', () => {
     expect(s.cauldron).toEqual([]);
   });
 
-  it('Fog Bank blocks and changes the next weather', () => {
-    const s = newCombat(['fogBank', ...filler()], { sky: ['rain', 'storm', 'heatwave', 'snow', 'clear'] });
+  it('Brace weakens the enemy it is played on', () => {
+    const s = newCombat(['brace', ...filler()], { enemies: ['cinderImp', 'cinderImp'] });
+    play(s, 'brace', 1);
+    expect(s.player.block).toBe(8);
+    expect(s.enemies.map((e) => e.statuses.weak ?? 0)).toEqual([0, 1]);
+  });
+
+  it('Fog Bank blocks, weakens every enemy and changes the next weather', () => {
+    const s = newCombat(['fogBank', ...filler()], { enemies: ['cinderImp', 'cinderImp'], sky: ['rain', 'storm', 'heatwave', 'snow', 'clear'] });
     const events = play(s, 'fogBank');
-    expect(s.player.block).toBe(7);
+    expect(s.player.block).toBe(6);
+    expect(s.enemies.map((e) => e.statuses.weak)).toEqual([1, 1]);
     expect(events).toContainEqual({ type: 'forecast' });
   });
 
@@ -119,17 +129,16 @@ describe('new common cards', () => {
     const inSnow = s.hand.length;
     play(s, 'snowdrift');
     expect(s.hand.length).toBe(inSnow - 1 + 2);
-    expect(s.player.block).toBe(12);
+    expect(s.player.block).toBe(16);
   });
 
-  it('Heat Shimmer hits every enemy, and gives Block in a Heatwave', () => {
+  it('Heat Shimmer hits every enemy, twice in a Heatwave', () => {
     const s = newCombat(['heatShimmer', ...filler()], { enemies: ['trainingDummy', 'trainingDummy'] });
     s.weather.current = 'heatwave';
     play(s, 'heatShimmer');
     for (const e of s.enemies) {
-      expect(e.hp).toBe(DUMMY_HP - Math.floor(amount('heatShimmer', 'damage') * 1.25)); // fire, +25% in a Heatwave
+      expect(e.hp).toBe(DUMMY_HP - Math.floor(amount('heatShimmer', 'damage') * 1.25) - Math.floor(8 * 1.25)); // fire, +25% in a Heatwave
     }
-    expect(s.player.block).toBe(6);
   });
 
   it('Hailstones hits three times', () => {
@@ -207,6 +216,33 @@ describe('Lasting cards', () => {
   });
 });
 
+describe('cards that do more in their own weather', () => {
+  /** The energy and cards the card gives, and what it leaves in the cauldron. */
+  const after = (id: string, startWeather: 'storm' | 'heatwave' | 'clear') => {
+    const s = newCombat([id, ...filler(9)], { startWeather });
+    s.cauldron = []; // what the weather dropped
+    toHand(s, id);
+    const { energy } = s.player;
+    const cards = s.hand.length;
+    play(s, id, 0);
+    return [s.player.energy - energy + 1, s.hand.length - cards + 1, s.cauldron];
+  };
+  it('Forked Lightning, Static Shock and Static Charge in Storm', () => {
+    expect(after('forkedLightning', 'storm')).toEqual([1, 0, ['spark']]);
+    expect(after('forkedLightning', 'clear')).toEqual([0, 0, []]);
+    expect(after('staticShock', 'storm')).toEqual([1, 1, ['spark']]);
+    expect(after('staticShock', 'clear')).toEqual([0, 0, []]);
+    expect(after('staticCharge', 'storm')).toEqual([1, 2, ['spark']]);
+    expect(after('staticCharge', 'clear')).toEqual([0, 1, ['spark']]);
+  });
+  it('Twin Embers and Ember Bolt in a Heatwave', () => {
+    expect(after('twinEmbers', 'heatwave')).toEqual([1, 1, ['fire', 'fire']]);
+    expect(after('twinEmbers', 'clear')).toEqual([0, 0, ['fire', 'fire']]);
+    expect(after('emberBolt', 'heatwave')).toEqual([0, 0, ['fire']]);
+    expect(after('emberBolt', 'clear')).toEqual([0, 0, []]);
+  });
+});
+
 describe('cards for Rain, Clear skies, potions and catching the sky', () => {
   const two = { enemies: ['trainingDummy', 'trainingDummy'] };
   const lost = (s: CombatState) => s.enemies.map((e) => DUMMY_HP - e.hp);
@@ -225,14 +261,14 @@ describe('cards for Rain, Clear skies, potions and catching the sky', () => {
       play(s, id, 0);
       return [s.player.block, ...lost(s), s.player.energy];
     };
-    expect(inWeather('raincoat', 'clear')).toEqual([6, 0, 0, 2]);
-    expect(inWeather('raincoat', 'rain')).toEqual([11, 0, 0, 2]);
+    expect(inWeather('raincoat', 'clear')).toEqual([5, 0, 0, 2]);
+    expect(inWeather('raincoat', 'rain')).toEqual([9, 0, 0, 2]);
     expect(inWeather('tidalWave', 'clear')).toEqual([0, 6, 6, 2]);
     expect(inWeather('tidalWave', 'rain')).toEqual([0, 11, 11, 2]);
-    expect(inWeather('sunbeam', 'rain')).toEqual([0, 9, 0, 2]);
-    expect(inWeather('sunbeam', 'clear')).toEqual([0, 15, 0, 2]);
-    expect(inWeather('basking', 'rain')).toEqual([5, 0, 0, 2]);
-    expect(inWeather('basking', 'clear')).toEqual([5, 0, 0, 3]);
+    expect(inWeather('sunbeam', 'rain')).toEqual([0, 12, 0, 2]);
+    expect(inWeather('sunbeam', 'clear')).toEqual([0, 12, 0, 3]);
+    expect(inWeather('basking', 'rain')).toEqual([8, 0, 0, 2]);
+    expect(inWeather('basking', 'clear')).toEqual([8, 0, 0, 3]);
   });
 
   it('Rising Tide hits every enemy for each Water, added or caught', () => {
@@ -252,44 +288,92 @@ describe('cards for Rain, Clear skies, potions and catching the sky', () => {
     expect(lost(s)).toEqual([RISING_TIDE_DAMAGE * 3, RISING_TIDE_DAMAGE * 3]);
   });
 
-  it('Hearth gives Block for each Fire, added or caught', () => {
-    const s = newCombat(['hearth', 'twinEmbers', 'gatherStone', ...filler()], two);
+  it('Hearth makes attack cards hit burning enemies harder, in any weather', () => {
+    const s = newCombat(['hearth', 'hearth', 'strike', 'strike', 'strike'], two);
     play(s, 'hearth');
-    s.cauldron = [];
-    play(s, 'twinEmbers');
-    play(s, 'gatherStone'); // Earth: only the card's own 4 Block
-    expect(s.player.block).toBe(HEARTH_BLOCK * 2 + 4);
-    s.cauldron = [];
-    s.weather.current = 'heatwave';
-    nextTurn(s);
-    expect(s.player.block).toBe(HEARTH_BLOCK);
+    play(s, 'strike', 0);
+    const plain = lost(s)[0] ?? 0;
+    enemy(s, 0).statuses.burn = 1;
+    play(s, 'strike', 0);
+    expect(lost(s)[0]).toBe(plain * 2 + HEARTH_DAMAGE);
+    play(s, 'hearth'); // two of them stack
+    play(s, 'strike', 0);
+    expect(lost(s)[0]).toBe(plain * 3 + HEARTH_DAMAGE * 3);
   });
 
-  it('Thunderhead gives Block for each attack in a Storm, also one that brings it', () => {
-    const s = newCombat(['thunderhead', 'thunderhead', 'strike', 'callLightning', 'summonRain'], two);
+  it('Thunderhead strikes every enemy for each energy left when a turn ends in a Storm', () => {
+    const s = newCombat(['thunderhead', ...filler()], two);
     play(s, 'thunderhead');
-    s.player.energy = 9;
-    play(s, 'strike', 0);
-    expect(s.player.block).toBe(0); // Clear
-    play(s, 'callLightning', 0);
-    expect(s.player.block).toBe(THUNDERHEAD_BLOCK);
-    play(s, 'thunderhead'); // not an attack; two of them stack
-    play(s, 'strike', 0);
-    expect(s.player.block).toBe(THUNDERHEAD_BLOCK * 3);
+    s.player.energy = 2;
+    endTurn(s); // Clear
+    expect(lost(s)).toEqual([0, 0]);
+    s.weather.current = 'storm';
+    s.player.exposed = false;
+    s.player.energy = 2;
+    const hits = endTurn(s).filter((e) => e.type === 'damage' && e.target.side === 'enemy' && e.source !== 'lightning');
+    expect(hits.map((e) => e.type === 'damage' && e.amount)).toEqual([THUNDERHEAD_DAMAGE * 2, THUNDERHEAD_DAMAGE * 2]);
+    s.weather.current = 'storm';
+    s.player.energy = 0;
+    expect(endTurn(s).some((e) => e.type === 'lastingEffect')).toBe(false);
   });
 
-  it('Noon Sun hits every enemy each turn, only in Clear skies, and can win the fight', () => {
-    const s = newCombat(['noonSun', ...filler()], two);
-    play(s, 'noonSun');
-    nextTurn(s);
-    expect(lost(s)).toEqual([NOON_SUN_DAMAGE, NOON_SUN_DAMAGE]);
+  it('Noon Sun hits every enemy for each card played for 0 in Clear skies, and can win the fight', () => {
+    const s = newCombat(['noonSun', 'basking', 'weatherFront', ...filler()], two);
+    const each = NOON_SUN_DAMAGE;
+    play(s, 'noonSun'); // costs 1, and isn't in play yet
+    expect(lost(s)).toEqual([0, 0]);
+    const cast = (id: string) => {
+      toHand(s, id);
+      play(s, id, 0);
+    };
+    s.player.energy = 9;
+    cast('defend');
+    expect(lost(s)).toEqual([0, 0]);
+    cast('basking');
+    expect(lost(s)).toEqual([each, each]);
     s.weather.current = 'rain';
-    nextTurn(s);
-    expect(lost(s)).toEqual([NOON_SUN_DAMAGE, NOON_SUN_DAMAGE]);
+    cast('basking');
+    expect(lost(s)).toEqual([each, each]);
     s.weather.current = 'clear';
-    for (const e of s.enemies) e.hp = NOON_SUN_DAMAGE;
-    nextTurn(s);
+    for (const e of s.enemies) e.hp = each;
+    cast('basking');
     expect(s.status).toBe('won');
+  });
+
+  it('Dazzle counts the cards played this turn, itself included, and Weak lowers its total', () => {
+    const s = newCombat(['dazzle', 'basking', ...filler()], two);
+    const { each } = getCard('dazzle').effects[0] as { each: number };
+    const cast = () => {
+      toHand(s, 'dazzle');
+      const before = lost(s)[0] ?? 0;
+      play(s, 'dazzle', 0);
+      return (lost(s)[0] ?? 0) - before;
+    };
+    expect(cast()).toBe(each);
+    toHand(s, 'basking');
+    play(s, 'basking');
+    expect(cast()).toBe(each * 3);
+    nextTurn(s);
+    s.weather.current = 'clear';
+    s.player.statuses.weak = 1;
+    toHand(s, 'basking');
+    play(s, 'basking');
+    expect(cast()).toBe(Math.floor(each * 2 * WEAK_MULTIPLIER));
+  });
+
+  it('a card that is free in Clear can be played with no energy, in any weather once tuned', () => {
+    const s = newCombat(['sunbeam', ...filler()], two);
+    s.player.energy = 0;
+    s.weather.current = 'rain';
+    const plain = { uid: 901, defId: 'sunbeam' };
+    const tuned = { uid: 902, defId: 'sunbeam', tuned: true as const };
+    s.hand = [plain, tuned];
+    expect(cannotPlayReason(s, plain)).not.toBeNull();
+    expect(cannotPlayReason(s, tuned)).toBeNull();
+    s.weather.current = 'clear';
+    expect(cannotPlayReason(s, plain)).toBeNull();
+    expect(playCard(s, 901, 0).ok).toBe(true);
+    expect(s.player.energy).toBe(0);
   });
 
   it('Open Sky gives Block and draws a card for each element the weather drops', () => {
@@ -356,7 +440,8 @@ describe('rare cards', () => {
     const s = newCombat(['lightningStorm', ...filler()], { enemies: ['trainingDummy', 'trainingDummy'] });
     play(s, 'lightningStorm');
     expect(s.weather.current).toBe('storm');
-    expect([enemy(s, 0).hp, enemy(s, 1).hp]).toEqual([DUMMY_HP - 20, DUMMY_HP - 20]);
+    expect([enemy(s, 0).hp, enemy(s, 1).hp]).toEqual([DUMMY_HP - 18, DUMMY_HP - 18]);
+    expect(s.cauldron).toEqual(['spark', 'spark']);
   });
 
   it('Sunbreak clears the sky and gives energy', () => {
@@ -410,7 +495,7 @@ describe('rarity', () => {
 
   it('after an act boss, every card offered is rare', () => {
     const run = createRun(5);
-    const choices = rewardChoices(run, ['fireball'], 'boss');
+    const choices = rewardChoices(run, 'boss');
     expect(choices).toHaveLength(3);
     for (const id of choices) expect(RARE_POOL).toContain(id);
   });
@@ -422,7 +507,7 @@ describe('rarity', () => {
       for (let seed = 1; seed <= 400; seed++) {
         const run = createRun(seed);
         run.act = act;
-        for (const id of rewardChoices(run, [], tier)) {
+        for (const id of rewardChoices(run, tier)) {
           total++;
           if (RARE_POOL.includes(id)) rare++;
         }
@@ -440,7 +525,7 @@ describe('rarity', () => {
     for (let seed = 1; seed <= 200; seed++) {
       const run = createRun(seed);
       run.act = 3;
-      const choices = rewardChoices(run, [], 'elite');
+      const choices = rewardChoices(run, 'elite');
       expect(new Set(choices).size).toBe(choices.length);
     }
   });

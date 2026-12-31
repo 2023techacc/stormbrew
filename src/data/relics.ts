@@ -30,7 +30,7 @@ export const RELICS: Record<string, RelicDef> = {
     name: 'Dewcatcher',
     text: 'Whenever the weather drops an element into your cauldron, gain 2 Block.',
   },
-  cloudSeed: { id: 'cloudSeed', name: 'Cloud Seed', text: 'Fights start in a weather from your sky instead of Clear.' },
+  cloudSeed: { id: 'cloudSeed', name: 'Cloud Seed', text: 'Choose from 3 weathers before each fight instead of 2.' },
   emberCharm: { id: 'emberCharm', name: 'Ember Charm', text: 'Whenever you apply Burn, apply 1 more.' },
   frostCharm: { id: 'frostCharm', name: 'Frost Charm', text: 'Whenever you apply Weak, apply 1 more.' },
   kiln: { id: 'kiln', name: 'Kiln', text: 'In a Heatwave, gain 1 extra energy each turn.' },
@@ -79,7 +79,7 @@ export const RELICS: Record<string, RelicDef> = {
   thunderDrum: {
     id: 'thunderDrum',
     name: 'Thunder Drum',
-    text: 'Fights start in a Storm. In a Storm, gain 1 extra energy each turn, and lightning only hits enemies.',
+    text: 'One of the weathers before each fight is always a Storm. In a Storm, gain 1 extra energy each turn, and lightning only hits enemies.',
     boss: true,
   },
 };
