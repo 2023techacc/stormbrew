@@ -731,7 +731,7 @@ export const CARDS: Record<string, CardDef> = {
     rarity: 'rare',
     attuned: { weather: 'clear', effects: [{ type: 'draw', amount: 1 }] },
     effects: [{ type: 'lasting', card: 'noonSun' }],
-    text: 'Lasting: each 0-cost card deals 12 to ALL. In Clear: draw 1.',
+    text: 'Lasting: 0-cost cards deal 12 to ALL. In Clear: draw 1.',
   },
   openSky: {
     id: 'openSky',
