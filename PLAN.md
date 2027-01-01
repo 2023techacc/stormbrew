@@ -2422,3 +2422,24 @@ HP saved a fight at all 8, 971 fights in the weather the planned player picks:
 - The planned player never tuned in 172 rests at all 8 and did 3 times in 144 without levels; it infused 49 and 118 times. Tuning and infusing measure the same, so this is partly the player:
   its model is told how many cards are tuned, not which.
 - Endless first turns, random decks of these cards started in Rain: none with up to 2 tuned, 1.3% with 4 tuned in 12 cards, none from 16 cards; with every card tuned 5.6%, 0.5% and none from 20.
+
+**Teaching the player which cards are tuned.** The model got one number for all tuned cards, and counted their weather bonus as working in 30% of turns. Now each card that can be tuned has its own number, and the bonus of a tuned card counts in full.
+On the same 971 fights, which training never saw:
+
+| | Real | Before | Now |
+|---|---|---|---|
+| Correlation with the real gain of tuning, 18 cards | | -0.04 | **0.73** |
+| Clarity / Static Shock / Static Charge | 1.5 / 1.2 / 1.1 | 0.7 / 0.6 / 0.6 | 1.5 / 1.2 / 0.9 |
+| Twin Embers / Forked Lightning | 1.6 / 1.4 | 0.7 / 0.6 | 1.0 / 0.6 |
+| Undertow | 0.2 | 0.6 | 0.3 |
+| A random card of the deck | 1.0 | 0.7 | 0.6 |
+
+240 runs each on the same seeds:
+
+| Levels | Wins before | Now | Difference | Rests: heal / infuse / tune | Runs that tune |
+|---|---|---|---|---|---|
+| All at 8 | 79% ±5 | 78% ±5 | -1.7 ±7.1 | 68% / 27% / 5% | 27% |
+| All at 10 | 15% ±5 | 14% ±4 | -1.7 ±5.7 | 76% / 17% / 7% | 21% |
+
+- It tunes the cards that gain most: Forked Lightning, Static Shock, Twin Embers and Sunbeam, and no longer never. Resting stays the usual choice at high levels.
+- It doesn't win more: tuning is worth about as much as the infusing it replaces. The new model is used because it judges tuning right, not because it plays better.
