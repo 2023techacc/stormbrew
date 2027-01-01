@@ -2402,3 +2402,23 @@ Trained again: taken in 64% of its offers at all 8 (97%) and 50% at all 10 (93%)
 **Why a buffed card jumps past 80%.** A reward shows two cards, and the planned player always takes the one it values more, so a pick rate says whether a card beats its rival, not by how much.
 Shifting the value of the 24 cards taken in 10 to 50% of 1635 offers moves their mean rate from 29% to 47% (+0.5 HP a fight), 63% (+1), 78% (+2) and 85% (+3).
 Compare the value in fitting and other decks instead. Eight of 65 cards were above 80%.
+
+### 12.46 Is tuning a card balanced?
+
+HP saved a fight at all 8, 971 fights in the weather the planned player picks:
+
+| Change | HP saved a fight |
+|---|---|
+| Tune a random card of the deck (729 fights with one to tune) | 1.0 ±0.4 |
+| Tune all of them | 1.4 ±0.5 |
+| Infuse a random card with a random element | 0.9 ±0.4 |
+| Tune one added card, mean of all 18 | 0.7 ±0.1 |
+| Best: Twin Embers 1.6, Clarity 1.5, Forked Lightning 1.4, Static Shock 1.2, Static Charge 1.1 | ±0.4 |
+| Worst: Undertow 0.2, Raincoat 0.3, Sunstrike 0.3, Snowdrift 0.3, Ember Bolt 0.4 | ±0.3 |
+| Noon Sun | 0.6 ±0.3 |
+
+- Not too strong: level with infusing, and tuning more cards adds little. Resting heals 17 HP when the player chooses it at all 8, as much as a tuned card saves in 17 fights; a run has about 16.
+- A quarter of the decks have nothing to tune; the others have 2.5 cards on average.
+- The planned player never tuned in 172 rests at all 8 and did 3 times in 144 without levels; it infused 49 and 118 times. Tuning and infusing measure the same, so this is partly the player:
+  its model is told how many cards are tuned, not which.
+- Endless first turns, random decks of these cards started in Rain: none with up to 2 tuned, 1.3% with 4 tuned in 12 cards, none from 16 cards; with every card tuned 5.6%, 0.5% and none from 20.
