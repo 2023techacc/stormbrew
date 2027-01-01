@@ -2350,3 +2350,96 @@ Wins on the same seeds (all 5: 60 runs, the others 240):
 - Noon Sun and Clarity are still left (at most 2%). Noon Sun is weak even among its cards (§12.43).
 - Steady Hands is seen a little worse than before, and Hearth is given a gain that was not measured.
 - Choosing is still one step at a time: the player doesn't take a card for the deck it could become.
+
+### 12.45 Noon Sun: any weather, for nothing
+
+Noon Sun cost 1 and worked only while the sky was Clear, but fights last 5 to 6 turns and the sky moves on. HP saved a fight by one copy, all at 8, fights started in Clear.
+"Clear cards" are decks of real runs with six cards swapped for Sunbeam ×2, Basking ×2, Stir and Dazzle. Each set has its own fights (795 and 706):
+
+| Noon Sun | Any deck | With Clear cards |
+|---|---|---|
+| (first set) As it was: cost 1, 12 in Clear | -1.1 ±0.7 | -0.2 ±0.7 |
+| Cost 0 | -0.2 | 0.3 |
+| Cost 0, 16 damage | 0.1 | 0.5 |
+| Cost 0, draw 1 | 0.2 | 1.0 |
+| Cost 0, 8 for every card in Clear | 0.7 | 0.7 |
+| Cost 0, 12 in any weather | 0.9 | 1.6 |
+| (second set) the same | 0.8 | 1.7 |
+| Cost 1, 12 / 16 in any weather | -0.4 / 0.1 | 1.3 / 2.0 |
+| Cost 0, 15 in any weather | 0.9 | 2.3 |
+| **Cost 0, 12 in any weather, draw 1** | **1.4 ±0.8** | **2.5 ±0.7** |
+| Rising Tide with Rain cards, for comparison | | 2.8 ±0.8 |
+
+It stays a card for Clear, where Sunbeam, Basking and Dazzle become free. More damage did little while the weather could switch it off.
+
+Endless turns, in random decks of Clear cards and Noon Sun only (3000 each): 5.1% with 12 cards (3.0% before), 0.1% with 16, none with 20.
+250 damage in the first turn: 4.0% with 12 cards (1.9%), 0.6% with 20 (0.03%).
+
+Planned player, trained again, on the same seeds (none and all 5: 60 runs, the others 240):
+
+| Levels | Before | Now | Difference | Noon Sun taken when offered |
+|---|---|---|---|---|
+| None | not run | 100% | | 92% |
+| All at 5 | 98% | 98% | 0.0 ±4.6 | 100% (0%) |
+| All at 8 | 79% ±5 | 84% ±5 | +5.4 ±6.8 | 97% (1%) |
+| All at 10 | 11% ±4 | 18% ±5 | +7.1 ±6.0 | 93% (2%) |
+
+- The old model in the new game wins as before: it never takes the card.
+- **It is now taken in any deck, not only in Clear ones**: more often than any other card (next: Kindle 93%, Hailstones 90%; next rare: Hoarfrost 78%).
+  Runs that hold it start as many fights in Clear as the others (23% and 19% in their second half, all at 8). A card that costs nothing and replaces itself is never a bad pick.
+
+**Noon Sun draws only in Clear.** To make it a choice again, its card is now drawn only in Clear skies. One copy, 660 new fights at all 8, by the weather they start in (±0.75):
+
+| Noon Sun draws | Clear | Clear, with Clear cards | Rain | Storm |
+|---|---|---|---|---|
+| Always | 1.5 | 1.9 | 1.4 | 1.0 |
+| Never | 1.1 | 1.4 | 0.9 | 0.2 |
+| **1 in Clear** | 1.5 | 1.8 | 0.9 | 0.2 |
+| 2 in Clear | 1.4 | 2.2 | 0.9 | 0.3 |
+
+Trained again: taken in 64% of its offers at all 8 (97%) and 50% at all 10 (93%). Wins 79% ±5 (84%) and 15% ±5 (18%), both changes within the error.
+
+**Why a buffed card jumps past 80%.** A reward shows two cards, and the planned player always takes the one it values more, so a pick rate says whether a card beats its rival, not by how much.
+Shifting the value of the 24 cards taken in 10 to 50% of 1635 offers moves their mean rate from 29% to 47% (+0.5 HP a fight), 63% (+1), 78% (+2) and 85% (+3).
+Compare the value in fitting and other decks instead. Eight of 65 cards were above 80%.
+
+### 12.46 Is tuning a card balanced?
+
+HP saved a fight at all 8, 971 fights in the weather the planned player picks:
+
+| Change | HP saved a fight |
+|---|---|
+| Tune a random card of the deck (729 fights with one to tune) | 1.0 ±0.4 |
+| Tune all of them | 1.4 ±0.5 |
+| Infuse a random card with a random element | 0.9 ±0.4 |
+| Tune one added card, mean of all 18 | 0.7 ±0.1 |
+| Best: Twin Embers 1.6, Clarity 1.5, Forked Lightning 1.4, Static Shock 1.2, Static Charge 1.1 | ±0.4 |
+| Worst: Undertow 0.2, Raincoat 0.3, Sunstrike 0.3, Snowdrift 0.3, Ember Bolt 0.4 | ±0.3 |
+| Noon Sun | 0.6 ±0.3 |
+
+- Not too strong: level with infusing, and tuning more cards adds little. Resting heals 17 HP when the player chooses it at all 8, as much as a tuned card saves in 17 fights; a run has about 16.
+- A quarter of the decks have nothing to tune; the others have 2.5 cards on average.
+- The planned player never tuned in 172 rests at all 8 and did 3 times in 144 without levels; it infused 49 and 118 times. Tuning and infusing measure the same, so this is partly the player:
+  its model is told how many cards are tuned, not which.
+- Endless first turns, random decks of these cards started in Rain: none with up to 2 tuned, 1.3% with 4 tuned in 12 cards, none from 16 cards; with every card tuned 5.6%, 0.5% and none from 20.
+
+**Teaching the player which cards are tuned.** The model got one number for all tuned cards, and counted their weather bonus as working in 30% of turns. Now each card that can be tuned has its own number, and the bonus of a tuned card counts in full.
+On the same 971 fights, which training never saw:
+
+| | Real | Before | Now |
+|---|---|---|---|
+| Correlation with the real gain of tuning, 18 cards | | -0.04 | **0.73** |
+| Clarity / Static Shock / Static Charge | 1.5 / 1.2 / 1.1 | 0.7 / 0.6 / 0.6 | 1.5 / 1.2 / 0.9 |
+| Twin Embers / Forked Lightning | 1.6 / 1.4 | 0.7 / 0.6 | 1.0 / 0.6 |
+| Undertow | 0.2 | 0.6 | 0.3 |
+| A random card of the deck | 1.0 | 0.7 | 0.6 |
+
+240 runs each on the same seeds:
+
+| Levels | Wins before | Now | Difference | Rests: heal / infuse / tune | Runs that tune |
+|---|---|---|---|---|---|
+| All at 8 | 79% ±5 | 78% ±5 | -1.7 ±7.1 | 68% / 27% / 5% | 27% |
+| All at 10 | 15% ±5 | 14% ±4 | -1.7 ±5.7 | 76% / 17% / 7% | 21% |
+
+- It tunes the cards that gain most: Forked Lightning, Static Shock, Twin Embers and Sunbeam, and no longer never. Resting stays the usual choice at high levels.
+- It doesn't win more: tuning is worth about as much as the infusing it replaces. The new model is used because it judges tuning right, not because it plays better.

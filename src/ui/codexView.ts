@@ -49,7 +49,7 @@ const GROUPS = {
 type Group = keyof typeof GROUPS;
 
 /** Lasting cards made for one weather, which nothing in their effects says. */
-const LASTING_WEATHER: Partial<Record<string, WeatherId>> = { noonSun: 'clear', thunderhead: 'storm', hearth: 'heatwave', risingTide: 'rain' };
+const LASTING_WEATHER: Partial<Record<string, WeatherId>> = { thunderhead: 'storm', hearth: 'heatwave', risingTide: 'rain' };
 
 /** The weathers a card brings or does more in. */
 export function cardWeathers(def: CardDef): WeatherId[] {

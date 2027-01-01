@@ -17,6 +17,7 @@ import { getSkyCard } from '../../src/data/sky';
 const ELEMENT_IDS: readonly ElementId[] = ['fire', 'water', 'earth', 'air', 'spark', 'frost'];
 const WEATHERS = ['clear', 'rain', 'storm', 'heatwave', 'snow'] as const;
 const CARD_IDS = [...Object.keys(CARDS), ...Object.keys(DISTILLED_CARDS)];
+const TUNABLE_IDS = CARD_IDS.filter((id) => getCard(id).attuned);
 const RELIC_IDS = Object.keys(RELICS);
 export const ENCOUNTER_KEYS = [...new Set(ACTS.flatMap((a) => Object.values(a.encounters).flatMap((tier: string[][]) => tier.map((e) => e.join('+')))))];
 const RULE_IDS = activeRules({ storm: maxLevel('storm'), rain: maxLevel('rain'), heatwave: maxLevel('heatwave'), snow: maxLevel('snow') }).map((r) => r.id);
@@ -25,7 +26,9 @@ const RULE_IDS = activeRules({ storm: maxLevel('storm'), rain: maxLevel('rain'),
 const TRAITS = ['cost', 'damage', 'damageAll', 'block', 'heal', 'draw', 'energy', 'burn', 'weak', 'brew', 'weather', 'lasting', 'other', 'attuned', ...ELEMENT_IDS] as const;
 type Trait = (typeof TRAITS)[number];
 
-function traitsOf(def: CardDef): Record<Trait, number> {
+/** A weather bonus counts for the share of turns it works: every turn on a tuned card. */
+function traitsOf(def: CardDef, tuned: boolean): Record<Trait, number> {
+  const inWeather = tuned ? 1 : 0.3;
   const traits = Object.fromEntries(TRAITS.map((id) => [id, 0])) as Record<Trait, number>;
   traits.cost = def.cost;
   const add = (e: Effect, share: number) => {
@@ -70,20 +73,21 @@ function traitsOf(def: CardDef): Record<Trait, number> {
     }
   };
   for (const e of def.effects) add(e, 1);
-  for (const e of def.attuned?.effects ?? []) add(e, 0.3);
-  if (def.attuned?.free) traits.cost -= def.cost * 0.3;
+  for (const e of def.attuned?.effects ?? []) add(e, inWeather);
+  if (def.attuned?.free) traits.cost -= def.cost * inWeather;
   traits.attuned = def.attuned ? 1 : 0;
   return traits;
 }
 const traitCache = new Map<string, number[]>();
-function cardTraits(id: string): number[] {
-  let traits = traitCache.get(id);
-  if (!traits) traitCache.set(id, (traits = Object.values(traitsOf(getCard(id)))));
+function cardTraits(id: string, tuned = false): number[] {
+  const key = tuned ? `${id}+` : id;
+  let traits = traitCache.get(key);
+  if (!traits) traitCache.set(key, (traits = Object.values(traitsOf(getCard(id), tuned))));
   return traits;
 }
 
 /** Lasting cards that work in one weather, without being Attuned to it. */
-const LASTING_WEATHER: Partial<Record<string, WeatherId>> = { noonSun: 'clear', thunderhead: 'storm' };
+const LASTING_WEATHER: Partial<Record<string, WeatherId>> = { thunderhead: 'storm' };
 /** The weather a card does more in, if there is one. */
 const suitedTo = (id: string): WeatherId | undefined => getCard(id).attuned?.weather ?? LASTING_WEATHER[id];
 
@@ -130,7 +134,7 @@ export const FEATURE_NAMES: readonly string[] = [
   ...WEATHERS.map((id) => `first:${id}`),
   'firstSuits',
   ...Object.keys(BUILDS_ON).map((id) => `with:${id}`),
-  'tuned',
+  ...TUNABLE_IDS.map((id) => `tuned:${id}`),
   'potions',
   'hp',
   'maxHp',
@@ -159,8 +163,8 @@ export function runFeatures(run: RunLike, first: WeatherId): Float64Array {
   add(at('deckSize'), run.deck.length / 10);
   for (const card of run.deck as readonly DeckCard[]) {
     add(at(`card:${card.id}`), share);
-    cardTraits(card.id).forEach((value, i) => add(TRAITS_AT + i, value * share));
-    if (card.tuned) add(at('tuned'), share);
+    cardTraits(card.id, card.tuned).forEach((value, i) => add(TRAITS_AT + i, value * share));
+    if (card.tuned) add(at(`tuned:${card.id}`), share);
     if (card.infusion) add(at(`infused:${card.infusion}`), share);
   }
   for (const id of run.relics) add(at(`relic:${id}`), 1);

@@ -72,7 +72,7 @@ export const ZH_CONTENT: ContentTable = {
     flaskToss: { name: '投掷药瓶', text: '造成8点伤害。每携带1瓶药水多3点。' },
     skyfall: { name: '天坠', text: '造成{damage}点伤害。加入天气的元素。' },
     risingTide: { name: '涨潮', text: '持续：每加入一个💧，对所有敌人造成4点伤害。' },
-    noonSun: { name: '正午烈日', text: '持续：晴天时，每打出0费牌，对所有敌人造成12点。' },
+    noonSun: { name: '正午烈日', text: '持续：每张0费牌对所有敌人造成12点。晴天时：抽1张牌。' },
     openSky: { name: '开阔天空', text: '持续：每接住一个天气元素，获得3点格挡，抽1张牌。' },
     thunderhead: { name: '雷云', text: '持续：风暴中结束回合时，每剩1点能量对所有敌人造成12点。' },
     hearth: { name: '炉火', text: '持续：攻击牌对灼烧的敌人伤害+8。' },
