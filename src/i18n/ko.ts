@@ -159,6 +159,7 @@ export const ko: Record<MessageKey, string> = {
   'combat.weathered': '날씨 내성: {weathers}의 해로운 효과를 받지 않습니다',
   'combat.sheltered': '은신: 날씨가 닿지 않습니다',
   'combat.hunter': '사냥꾼: 야외에 있으면 더 세게 공격해 옵니다',
+  'combat.shatter': '방어도에 {n}배 · 지금 맞으면 체력 −{hp}',
   'combat.spoiled': '변질됨',
   'combat.enemyBrews': '{name} 양조 중!',
   'combat.enemyCauldron': '적의 가마솥',
@@ -239,7 +240,7 @@ export const ko: Record<MessageKey, string> = {
   'ev.steal': '{enemy|이} 내 가마솥에서 {icon} {element|을} 훔쳤습니다!',
   'ev.enemyHeal': '{enemy|이} 체력을 {n} 회복했습니다.',
   'ev.healingLeft': '이 전투에서 더 회복할 수 있는 체력: {n}.',
-  'ev.shatter': '{enemy|이} 내 방어도를 부쉈습니다!',
+  'ev.shatter': '{enemy}의 공격이 방어도에 {n}배 피해를 줬습니다!',
   'ev.lasting': '{name|은} 전투가 끝날 때까지 지속됩니다.',
   'ev.triggered': '{name}!',
 

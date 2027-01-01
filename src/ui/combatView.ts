@@ -9,6 +9,7 @@ import {
   hasRelic,
   healingLeft,
   HEALING_PER_FIGHT,
+  SHATTER_MULTIPLIER,
   currentIntent,
   endTurn,
   enemyAttackDamage,
@@ -21,6 +22,7 @@ import {
   isWeathered,
   lastingCount,
   playCard,
+  shatterPreview,
   potionNeedsTarget,
   previewCardBrew,
   toggleExposure,
@@ -454,7 +456,8 @@ function renderEnemy(
   const attackWeather = move.weather ?? weather;
   const block = enemyMoveBlock(move, attackWeather);
   // A hunter's dive shows its bonus while you're out in the open.
-  const intentParts = moveIcons(move, enemyAttackDamage(enemy, move, attackWeather, exposed), block, exposed, state.rules?.statusExtra);
+  const damage = enemyAttackDamage(enemy, move, attackWeather, exposed);
+  const intentParts = moveIcons(move, damage, block, exposed, state.rules?.statusExtra);
   // A brew fills up at the end of this turn: show its damage in the intent too.
   const brewing = enemyBrewPreview(enemy);
   const brewDamage = brewing?.effects.find((e) => e.type === 'damage');
@@ -469,6 +472,7 @@ function renderEnemy(
     <button class="enemy unit ${targeting ? 'targetable' : ''}" data-enemy="${index}" data-unit="enemy-${index}"
       aria-label="${esc(t('combat.enemyAria', { name, hp: enemy.hp }))}">
       <span class="intent ${intentParts.length ? '' : 'idle'}" title="${esc(t('combat.nextMove', { move: moveName(move.name) }))}">${intentParts.join(' ') || esc(moveName(move.name))}</span>
+      ${move.shatter ? `<small class="intent-note">${esc(t('combat.shatter', { n: SHATTER_MULTIPLIER, hp: shatterPreview(state, move, damage) }))}</small>` : ''}
       <span class="enemy-body" style="--unit-color: ${look.color}">${look.icon}</span>
       <span class="unit-name">
         ${esc(name)}
@@ -808,7 +812,7 @@ export function moveIcons(move: EnemyMove, damage: number, block: number, expose
   const hits = (move.hits ?? 1) > 1 ? `×${move.hits}` : '';
   return [
     move.weather ? WEATHERS[move.weather].icon : '',
-    move.shatter ? ICONS.shatter : '',
+    move.shatter ? `${ICONS.shatter}${ICONS.block}×${SHATTER_MULTIPLIER}` : '',
     move.damage ? `${ICONS.attack} ${damage}${hits}${move.element === 'fire' ? ICONS.burn : ''}${exposed && move.exposedBonus ? ICONS.hunter : ''}` : '',
     block ? `${ICONS.block} ${block}` : '',
     move.heal ? `${ICONS.heal} ${move.heal}` : '',
@@ -924,7 +928,7 @@ function describeEvents(state: CombatState, events: CombatEvent[]): string {
     } else if (event.type === 'enemyHeal' && event.amount > 0) {
       messages.push(`${ICONS.heal} ${t('ev.enemyHeal', { enemy: enemy(event.index), n: event.amount })}`);
     } else if (event.type === 'shatter') {
-      messages.push(`${ICONS.shatter} ${t('ev.shatter', { enemy: actingEnemy })}`);
+      messages.push(`${ICONS.shatter} ${t('ev.shatter', { enemy: actingEnemy, n: SHATTER_MULTIPLIER })}`);
     } else if (event.type === 'relic') {
       messages.push(`${RELIC_ICONS[event.relic] ?? ''} ${t('ev.triggered', { name: relicName(event.relic) })}`);
     } else if (event.type === 'lasting') {

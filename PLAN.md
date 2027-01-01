@@ -371,8 +371,8 @@ before the next act's map. Floors count on across acts (Act 2 starts at floor
 12). Beating the Act 3 boss wins the run.
 
 New enemy moves: **many-hit attacks** (e.g. 4×3, so Weak and Block matter per
-hit), **self-healing**, and **shatter**, which breaks all your Block before the
-hit.
+hit), **self-healing**, and **shatter**, which deals 3 times its damage to
+Block (until §12.47 it broke all your Block before the hit).
 
 **Act 2: the Frostpeaks** (snow and storm). Snow keeps everyone's Block, and
 here the cold enemies *shatter* yours: in Snow their walls of ice pile up while
@@ -994,7 +994,7 @@ Two lessons from the tuning:
   player's Block too (the Frost Golem lost its Snow move for the same reason
   in §12.2). Act 2's cold enemies now **shatter** your Block, so Snow favours
   them instead. The first shatter hits were too strong (the Frost Wyrm won
-  79% of fights *against* the player), so shattering attacks hit lighter.
+  79% of fights *against* the player), so shattering attacks hit lighter (changed in §12.47).
 - Two-enemy fights in Act 3 were the biggest killers (about 40% lost at
   first); lower Burn and Weak on the Ember Wraith and a little less HP fixed
   them.
@@ -2443,3 +2443,30 @@ On the same 971 fights, which training never saw:
 
 - It tunes the cards that gain most: Forked Lightning, Static Shock, Twin Embers and Sunbeam, and no longer never. Resting stays the usual choice at high levels.
 - It doesn't win more: tuning is worth about as much as the infusing it replaces. The new model is used because it judges tuning right, not because it plays better.
+
+### 12.47 Shattering attacks can be blocked
+
+A shattering attack broke all your Block before it hit, which felt unfair, and was: nothing helped. Planned player, all at 8, against the four enemies that do it (Frost Mammoth, Glacier Titan, Rime Witch, Frost Wyrm):
+
+| | Shattering attacks | Their other attacks |
+|---|---|---|
+| HP lost to each | 10.6 | 0.9 |
+| Block gained that turn | 8.9 | 14.9 |
+| Block standing when it landed | 22.0 | 19.8 |
+| Enemy beaten first | 10% | 12% |
+
+It also made nearly all of these fights' difficulty: they cost 20.8 HP on average and about 0 without it. So it can't just go; the blow has to be heavier. HP lost a fight, each row in the same fights (1404 at all 8, 532 without levels):
+
+| Shattering | All at 8 | No levels | Fully blocked | Over 15 HP | Most | Wins of the simple player |
+|---|---|---|---|---|---|---|
+| Breaks all Block (before) | 19.8 | 5.1 | 6% | 1% | 20 | 93% |
+| Breaks half, damage ×2 | 15.4 | 3.2 | 32% | 15% | 37 | 86% |
+| Double damage to Block, damage ×2 | 15.3 | 3.1 | 33% | 15% | 37 | 86% |
+| **Triple damage to Block, damage ×1.5** | **15.0** | **3.1** | 23% | 9% | 30 | 92% |
+| Triple damage to Block, same damage | 7.1 | 1.1 | 48% | 0% | 20 | |
+| Four times to Block, same damage | 9.8 | 1.7 | 30% | 0% | 20 | |
+
+(The last four columns are at all 8.) Breaking half and double damage to Block are the same but for the Block left over.
+
+Now: 3 Block stop 1 damage. Trample 18 (was 12), Crush and Tail Sweep 20 (13), Ice Shards 6×3 (4×3), Glacial Bite 29 (19).
+Under the enemy's next move the fight says what it is and how much HP it would cost with the Block you have now.
