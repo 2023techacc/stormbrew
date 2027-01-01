@@ -161,6 +161,7 @@ export const ja: Record<MessageKey, string> = {
   'combat.weathered': '耐候：{weathers}の悪影響を受けない',
   'combat.sheltered': '遮蔽：天候の影響を受けない',
   'combat.hunter': 'ハンター：屋外にいると強く攻撃してくる',
+  'combat.shatter': 'ブロックに{n}倍・今ならHP−{hp}',
   'combat.spoiled': '変質',
   'combat.enemyBrews': '{name}を調合中！',
   'combat.enemyCauldron': '敵の大釜',
@@ -241,7 +242,7 @@ export const ja: Record<MessageKey, string> = {
   'ev.steal': '{enemy}に大釜の{icon}を盗まれました！',
   'ev.enemyHeal': '{enemy}のHPが{n}回復しました。',
   'ev.healingLeft': 'この戦闘で回復できる残り：{n}。',
-  'ev.shatter': '{enemy}にブロックを粉砕されました！',
+  'ev.shatter': '{enemy}の攻撃がブロックに{n}倍ダメージ！',
   'ev.lasting': '{name}は戦闘が終わるまで持続します。',
   'ev.triggered': '{name}！',
 

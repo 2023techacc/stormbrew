@@ -162,6 +162,7 @@ export const en = {
   'combat.weathered': 'Weathered: ignores harmful effects of {weathers}',
   'combat.sheltered': 'Sheltered: the weather never reaches it',
   'combat.hunter': "Hunter: hits harder when you're out in the open",
+  'combat.shatter': '{n}× to Block · now −{hp} HP',
   'combat.spoiled': 'spoiled',
   'combat.enemyBrews': 'brews {name}!',
   'combat.enemyCauldron': 'Its cauldron',
@@ -242,7 +243,7 @@ export const en = {
   'ev.steal': '{enemy} stole {icon} from your cauldron!',
   'ev.enemyHeal': '{enemy} healed {n} HP.',
   'ev.healingLeft': 'Healing left this fight: {n} HP.',
-  'ev.shatter': '{enemy} shattered your Block!',
+  'ev.shatter': '{enemy} dealt {n}× damage to your Block!',
   'ev.lasting': '{name} lasts for the rest of the fight.',
   // A relic or a Lasting card did its thing.
   'ev.triggered': '{name}!',

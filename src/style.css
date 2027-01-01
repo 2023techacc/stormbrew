@@ -486,6 +486,12 @@ button {
   font-weight: 700;
 }
 
+.intent-note {
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+
 .intent.idle {
   color: var(--text-muted);
   font-weight: 400;

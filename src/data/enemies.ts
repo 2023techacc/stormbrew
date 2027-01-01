@@ -186,7 +186,7 @@ export const ENEMIES: Record<string, EnemyDef> = {
     },
   },
   // ---------- Act 2: the Frostpeaks ----------
-  // Snow keeps everyone's Block, but here the cold enemies shatter yours: in Snow their walls
+  // Snow keeps everyone's Block, but here the cold enemies shatter yours (their attacks hit Block 3 times as hard): in Snow their walls
   // pile up while yours crack. Change the weather to break theirs.
 
   /** Comes in pairs; bites twice, harder at a player out in the open. */
@@ -206,8 +206,7 @@ export const ENEMIES: Record<string, EnemyDef> = {
     maxHp: 54,
     moves: [
       { name: 'Trumpet', weather: 'snow', block: 14 },
-      // Shattering your Block is the real threat, so the hit itself is lighter.
-      { name: 'Trample', damage: 12, shatter: true, attuned: { weather: 'snow', damage: 2 } },
+      { name: 'Trample', damage: 18, shatter: true, attuned: { weather: 'snow', damage: 2 } },
       { name: 'Tusk Sweep', damage: 11, status: { status: 'weak', amount: 1 } },
     ],
     weathered: ['snow'],
@@ -254,7 +253,7 @@ export const ENEMIES: Record<string, EnemyDef> = {
     maxHp: 105,
     moves: [
       { name: 'Deep Cold', weather: 'snow', block: 14 },
-      { name: 'Crush', damage: 13, shatter: true },
+      { name: 'Crush', damage: 20, shatter: true },
       { name: 'Frost Breath', damage: 11, element: 'frost', status: { status: 'weak', amount: 2 } },
     ],
     weathered: ['snow'],
@@ -267,7 +266,7 @@ export const ENEMIES: Record<string, EnemyDef> = {
     moves: [
       { name: 'Hex', damage: 12, status: { status: 'weak', amount: 1 } },
       { name: 'Snatch', damage: 11, stealElement: true },
-      { name: 'Ice Shards', damage: 4, hits: 3, shatter: true },
+      { name: 'Ice Shards', damage: 6, hits: 3, shatter: true },
     ],
     cauldron: { size: 3, gathers: ['frost', 'air', 'frost', 'water', 'frost', 'earth'] },
   },
@@ -292,7 +291,7 @@ export const ENEMIES: Record<string, EnemyDef> = {
     moves: [
       { name: 'Frozen Roar', weather: 'snow', block: 14 },
       { name: 'Ice Breath', damage: 9, hits: 2, element: 'frost' },
-      { name: 'Tail Sweep', damage: 13, shatter: true, status: { status: 'weak', amount: 1 } },
+      { name: 'Tail Sweep', damage: 20, shatter: true, status: { status: 'weak', amount: 1 } },
       { name: 'Hibernate', block: 12, heal: 8 },
     ],
     weathered: ['snow'],
@@ -300,7 +299,7 @@ export const ENEMIES: Record<string, EnemyDef> = {
       below: 0.5,
       moves: [
         { name: 'Blizzard Wings', weather: 'snow', damage: 7, hits: 3, element: 'frost' },
-        { name: 'Glacial Bite', damage: 19, shatter: true },
+        { name: 'Glacial Bite', damage: 29, shatter: true },
         { name: 'Permafrost Hide', block: 18 },
       ],
     },

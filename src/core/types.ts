@@ -124,7 +124,7 @@ export interface EnemyMove {
   block?: number;
   /** The enemy heals itself this much. */
   heal?: number;
-  /** Breaks all the player's Block before the attack lands. */
+  /** The attack deals SHATTER_MULTIPLIER times its damage to the player's Block. */
   shatter?: boolean;
   /** Changes the weather before attacking. */
   weather?: WeatherId;
@@ -299,7 +299,7 @@ export type CombatEvent =
   | { type: 'enemyBrew'; index: number; recipeId: string; used: ElementId[] }
   /** An enemy healed itself. */
   | { type: 'enemyHeal'; index: number; amount: number }
-  /** An enemy broke all of the player's Block. */
+  /** A shattering attack took this much of the player's Block. */
   | { type: 'shatter'; amount: number }
   | { type: 'relic'; relic: string }
   /** A Lasting card was played: it stays for the rest of the fight. */

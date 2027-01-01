@@ -161,6 +161,7 @@ export const zh: Record<MessageKey, string> = {
   'combat.weathered': '耐候：不受{weathers}的不利影响',
   'combat.sheltered': '庇护：天气影响不到它',
   'combat.hunter': '猎手：你身处露天时，它的攻击更猛',
+  'combat.shatter': '格挡受{n}倍伤害 · 现在生命−{hp}',
   'combat.spoiled': '已变质',
   'combat.enemyBrews': '正在调制{name}！',
   'combat.enemyCauldron': '它的坩埚',
@@ -241,7 +242,7 @@ export const zh: Record<MessageKey, string> = {
   'ev.steal': '{enemy}从你的坩埚里偷走了{icon}！',
   'ev.enemyHeal': '{enemy}恢复了{n}点生命。',
   'ev.healingLeft': '本场战斗还能恢复{n}点生命。',
-  'ev.shatter': '{enemy}击碎了你的格挡！',
+  'ev.shatter': '{enemy}对你的格挡造成了{n}倍伤害！',
   'ev.lasting': '{name}将持续到战斗结束。',
   'ev.triggered': '{name}！',
 

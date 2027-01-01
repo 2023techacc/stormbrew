@@ -11,6 +11,9 @@ import {
   potionCapacity,
   toggleExposure,
   type CombatSetup,
+  currentIntent,
+  enemyAttackDamage,
+  shatterPreview,
 } from '../src/core/combat';
 import { CLEAR_DRAW, STORM_ENERGY } from '../src/core/weather';
 import { BOSS_ID, MAP_FLOORS, type MapNode, type NodeType } from '../src/core/map';
@@ -231,15 +234,26 @@ describe('new enemy moves', () => {
     expect(enemy.hp).toBe(enemy.maxHp);
   });
 
-  it('a shattering attack breaks all your Block first', () => {
+  it('a shattering attack deals 3 times its damage to Block', () => {
     const s = newCombat({ enemies: ['frostMammoth'], playerHp: 500, playerMaxHp: 500 });
     const enemy = s.enemies[0];
     if (!enemy) throw new Error('no enemy');
     enemy.moveIndex = 1; // Trample
-    s.player.block = 30;
-    const events = endTurn(s);
-    expect(events).toContainEqual({ type: 'shatter', amount: 30 });
-    const hit = events.find((e) => e.type === 'damage' && e.target.side === 'player');
-    expect(hit && hit.type === 'damage' && hit.blocked).toBe(0);
+    const attack = (block: number) => {
+      const c = structuredClone(s);
+      c.player.block = block;
+      const move = currentIntent(c.enemies[0]!);
+      const expected = shatterPreview(c, move, enemyAttackDamage(c.enemies[0]!, move, c.weather.current, true));
+      const events = endTurn(c);
+      const hit = events.find((e) => e.type === 'damage' && e.target.side === 'player');
+      if (hit?.type !== 'damage') throw new Error('no hit');
+      expect(hit.amount).toBe(expected);
+      return { lost: hit.amount, blocked: hit.blocked, broke: events.find((e) => e.type === 'shatter') };
+    };
+    expect(attack(0)).toEqual({ lost: 18, blocked: 0, broke: undefined });
+    expect(attack(30)).toEqual({ lost: 8, blocked: 10, broke: { type: 'shatter', amount: 30 } });
+    expect(attack(60)).toEqual({ lost: 0, blocked: 18, broke: { type: 'shatter', amount: 54 } });
+    s.rules = { ...s.rules, chip: 1 }; // Storm 10: an attack never costs nothing
+    expect(attack(60).lost).toBe(1);
   });
 });

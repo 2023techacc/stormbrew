@@ -164,6 +164,7 @@ export const es: Record<MessageKey, string> = {
   'combat.weathered': 'Curtido: ignora los efectos dañinos de {weathers}',
   'combat.sheltered': 'Resguardado: el clima nunca lo alcanza',
   'combat.hunter': 'Cazador: golpea más fuerte si estás a la intemperie',
+  'combat.shatter': '×{n} al Bloqueo · ahora −{hp} PV',
   'combat.spoiled': 'echado a perder',
   'combat.enemyBrews': '¡prepara {name}!',
   'combat.enemyCauldron': 'Su caldero',
@@ -244,7 +245,7 @@ export const es: Record<MessageKey, string> = {
   'ev.steal': '¡{enemy} te roba {icon} del caldero!',
   'ev.enemyHeal': '{enemy} recupera {n} PV.',
   'ev.healingLeft': 'Curación restante en este combate: {n} PV.',
-  'ev.shatter': '¡{enemy} destroza tu Bloqueo!',
+  'ev.shatter': '¡{enemy} hace ×{n} de daño a tu Bloqueo!',
   'ev.lasting': '{name} dura hasta el final del combate.',
   'ev.triggered': '¡{name}!',
 

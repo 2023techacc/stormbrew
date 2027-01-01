@@ -62,6 +62,8 @@ export const BELT_POUCH_POTIONS = 1;
 /** Boss relics that give 1 extra energy each turn (each with a catch). */
 export const ENERGY_RELICS: readonly string[] = ['stormVow', 'philosophersStone'];
 export const SNOW_GLOBE_BLOCK = 3;
+/** How many times its damage a shattering attack deals to Block. */
+export const SHATTER_MULTIPLIER = 3;
 /** Lasting cards: the Conductor's damage to every enemy when the weather changes, Steady Hands' Block per brew. */
 export const CONDUCTOR_DAMAGE = 8;
 export const STEADY_HANDS_BLOCK = 4;
@@ -367,22 +369,22 @@ export function endTurn(state: CombatState): CombatEvent[] {
       enemy.hp += healed;
       events.push({ type: 'enemyHeal', index, amount: healed });
     }
-    if (move.shatter && state.player.block > 0) {
-      events.push({ type: 'shatter', amount: state.player.block });
-      state.player.block = 0;
-    }
     if (move.damage) {
+      const hadBlock = state.player.block;
+      const shatter: CombatEvent = { type: 'shatter', amount: 0 };
+      if (move.shatter && hadBlock > 0) events.push(shatter);
       const amount = enemyAttackDamage(enemy, move, state.weather.current, state.player.exposed);
       const hits = move.hits ?? 1;
       let lost = 0;
       for (let hit = 1; hit <= hits && isAlive(state.player); hit++) {
-        const { blocked, hpLost } = dealDamage(state.player, amount);
+        const { blocked, hpLost } = dealDamage(state.player, amount, move.shatter ? SHATTER_MULTIPLIER : 1);
         lost += hpLost;
         // The Storm ladder's chip damage: Block never stops an attack completely.
         const chip = amount > 0 && hit === hits ? Math.min(state.player.hp, Math.max(0, (state.rules?.chip ?? 0) - lost)) : 0;
         state.player.hp -= chip;
         events.push({ type: 'damage', target: { side: 'player' }, amount: hpLost + chip, blocked });
       }
+      shatter.amount = hadBlock - state.player.block;
     }
     if (move.status) {
       const { status } = move.status;
@@ -439,6 +441,14 @@ export function enemyAttackDamage(enemy: EnemyState, move: EnemyMove, weather: W
   const hunting = playerExposed ? (move.exposedBonus ?? 0) : 0;
   const amount = modifyDamage((move.damage ?? 0) + attuned + hunting + (enemy.damageBonus ?? 0), move.element, weather);
   return enemy.statuses.weak ? Math.floor(amount * WEAK_MULTIPLIER) : amount;
+}
+
+/** How much HP a shattering attack would cost the player with the Block they have now. */
+export function shatterPreview(state: CombatState, move: EnemyMove, amount: number): number {
+  const player = { ...state.player };
+  let lost = 0;
+  for (let hit = 0; hit < (move.hits ?? 1); hit++) lost += dealDamage(player, amount, SHATTER_MULTIPLIER).hpLost;
+  return amount > 0 ? Math.min(state.player.hp, Math.max(lost, state.rules?.chip ?? 0)) : 0;
 }
 
 /** How much Block an enemy's move gives it in this weather. */
