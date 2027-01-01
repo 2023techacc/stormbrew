@@ -6,11 +6,12 @@ import type { Levels } from './data/levels';
 import { langTag, setLanguage, type Lang } from './i18n';
 import { showCodex } from './ui/codexView';
 import { showCombat } from './ui/combatView';
+import { installHold } from './ui/hold';
 import { setVibrationEnabled } from './ui/haptics';
 import { showRun } from './ui/runView';
 import type { Settings } from './ui/settings';
 import { setSoundEnabled, unlockAudio } from './ui/sound';
-import { loadGrimoire, loadRecords, loadRun, loadSettings, saveSettings } from './ui/storage';
+import { guideDue, loadGrimoire, loadRecords, loadRun, loadSettings, saveGuide, saveSettings } from './ui/storage';
 import { showGrimoire, showRecords, showSettings, showLevelPicker, showTitle } from './ui/titleView';
 import { setEffectsEnabled } from './ui/weatherFx';
 
@@ -29,6 +30,10 @@ applySettings(settings);
 
 // Phones only allow sound after the player first touches the screen.
 document.addEventListener('pointerdown', unlockAudio);
+installHold();
+
+/** The first fight's guide. */
+const guide = { due: () => guideDue(records), done: () => saveGuide('done') };
 
 function applySettings(s: Settings): void {
   applyLanguage(s.language);
@@ -66,13 +71,15 @@ function goToTitle(): void {
           saveSettings(settings);
           applySettings(settings);
         },
+        guideDue: guide.due,
+        onGuide: () => saveGuide('again'),
         onBack: goToTitle,
       }),
   });
 }
 
 function startRun(start: { resume?: RunSave; levels?: Levels }): void {
-  showRun(root, { onExit: goToTitle, onNewRun: newRun, grimoire, records, ...start });
+  showRun(root, { onExit: goToTitle, onNewRun: newRun, grimoire, records, guide, ...start });
 }
 
 /** Starts a new run; after the first win, the player chooses weather levels first. */
@@ -93,6 +100,7 @@ function startSandbox(enemyIndex: number): void {
     state: createSandbox(enemy, Math.floor(Math.random() * 2 ** 32)),
     onFinished: () => startSandbox(enemyIndex),
     onExit: goToTitle,
+    onGuided: guide.due() ? guide.done : undefined,
     sandbox: { onNextEnemy: () => startSandbox(enemyIndex + 1) },
   });
 }

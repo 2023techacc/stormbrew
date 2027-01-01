@@ -1,10 +1,12 @@
 import type { NodeType } from '../core/map';
 import type { CardKind, ElementId, WeatherId } from '../core/types';
 import { getAct } from '../data/acts';
+import { enemyArt } from './art/enemies';
 
 /**
- * Minimal art: every visual identity (color + icon) lives here so real art can
- * replace it later without touching game code.
+ * Every visual identity (color + icon) lives here, so it can change without
+ * touching game code. Enemies and cards have pictures of their own (see art/);
+ * their icons here are for messages, which are plain text.
  */
 
 /** An icon and a color. Names come from the language files (src/i18n). */
@@ -126,7 +128,7 @@ export const EVENT_ICONS: Record<string, string> = {
   stormAltar: '🛐',
 };
 
-/** Card art for now is a single icon; cards without one use their kind's icon. */
+/** Cards in messages; cards without an icon use their kind's. */
 export const CARD_ICONS: Record<string, string> = {
   emberBolt: '🔥',
   summonRain: '🌧️',
@@ -244,6 +246,7 @@ export const ICONS = {
   deck: '🂠',
   hunter: '🎯',
   settings: '⚙️',
+  guide: '💡',
   steal: '🫳',
   double: '✴️',
   heal: '💚',
@@ -254,9 +257,9 @@ export const ICONS = {
   lasting: '♾️',
 } as const;
 
-/** A map spot's icon; an act's boss spot shows that act's boss. */
+/** A map spot's icon as HTML; an act's boss spot shows that act's boss. */
 export function nodeIcon(type: NodeType, act: number): string {
   if (type !== 'boss') return NODE_ICONS[type];
   const id = getAct(act).encounters.boss[0]?.[0];
-  return (id && ENEMY_LOOKS[id]?.icon) || NODE_ICONS.boss;
+  return (id && enemyArt(id)) || NODE_ICONS.boss;
 }

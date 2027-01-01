@@ -232,6 +232,9 @@ export interface SettingsActions {
   settings: Settings;
   onLanguage: (lang: Lang) => void;
   onToggle: (key: Toggle, on: boolean) => void;
+  /** Whether the next fight will start with the guide, and asking for that. */
+  guideDue: () => boolean;
+  onGuide: () => void;
   onBack: () => void;
 }
 
@@ -265,6 +268,12 @@ export function showSettings(root: HTMLElement, actions: SettingsActions): void 
             </span>
           </section>`,
         ).join('')}
+        <section class="settings-group" aria-label="${esc(t('settings.guide'))}">
+          <h3>${ICONS.guide} ${esc(t('settings.guide'))}</h3>
+          <span class="choice-row">
+            ${choice(actions.guideDue(), 'data-action="guide"', t(actions.guideDue() ? 'settings.guideSet' : 'settings.guideAgain'))}
+          </span>
+        </section>
         <button class="primary-button" data-action="back">${esc(t('common.back'))}</button>
       </main>
     `;
@@ -276,6 +285,7 @@ export function showSettings(root: HTMLElement, actions: SettingsActions): void 
     // After the change, so turning sound on answers with a tap and turning it off is silent.
     if (el.dataset.lang) actions.onLanguage(el.dataset.lang as Lang);
     else if (el.dataset.toggle) actions.onToggle(el.dataset.toggle as Toggle, el.dataset.on === '1');
+    else if (el.dataset.action === 'guide') actions.onGuide();
     playSfx('tap');
     if (el.dataset.toggle === 'vibration' && el.dataset.on === '1') buzz('medium');
     if (el.dataset.action === 'back') actions.onBack();

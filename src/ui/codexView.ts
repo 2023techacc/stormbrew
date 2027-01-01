@@ -23,11 +23,13 @@ import {
   weatherEffect,
   weatherName,
 } from '../i18n/content';
-import { moveIcons } from './combatView';
+import { cardArt } from './art/cards';
+import { enemyArt } from './art/enemies';
+import { moveIcons } from './combatInfo';
 import { esc } from './dom';
 import { playSfx } from './sound';
 import { baseText } from './text';
-import { CARD_KIND_COLORS, ELEMENTS, ENEMY_LOOKS, ICONS, NODE_ICONS, RELIC_ICONS, WEATHERS, cardIcon } from './theme';
+import { CARD_KIND_COLORS, ELEMENTS, ENEMY_LOOKS, ICONS, NODE_ICONS, RELIC_ICONS, WEATHERS } from './theme';
 import { setWeatherFx } from './weatherFx';
 
 const TABS = {
@@ -98,7 +100,7 @@ const heading = (text: string) => `<li class="codex-heading">${text}</li>`;
 
 function cardRow(def: CardDef): string {
   const rare = def.rarity === 'rare' ? ` ${ICONS.rare}` : '';
-  return row(cardIcon(def), esc(cardName(def)) + rare, esc(baseText({ effects: def.effects, text: cardText(def) })), {
+  return row(cardArt(def), esc(cardName(def)) + rare, esc(baseText({ effects: def.effects, text: cardText(def) })), {
     before: `<span class="codex-cost">${def.cost}</span>`,
     color: CARD_KIND_COLORS[def.kind],
   });
@@ -126,7 +128,7 @@ function enemyRow(def: EnemyDef): string {
     ? `<span class="codex-move"><strong>${esc(t('codex.phase2', { n: Math.round(def.phase2.below * 100) }))}</strong></span>${def.phase2.moves.map(moveLine).join('')}`
     : '';
   const look = ENEMY_LOOKS[def.id];
-  return row(look?.icon ?? '', esc(enemyName(def.id)), `${ICONS.hp} ${def.maxHp} ${traits.join(' ')}${def.moves.map(moveLine).join('')}${phase2}`, {
+  return row(enemyArt(def.id), esc(enemyName(def.id)), `${ICONS.hp} ${def.maxHp} ${traits.join(' ')}${def.moves.map(moveLine).join('')}${phase2}`, {
     ...(look ? { color: look.color } : {}),
   });
 }

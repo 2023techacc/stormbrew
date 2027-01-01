@@ -69,7 +69,9 @@ import {
   weatherEffect,
   weatherName,
 } from '../i18n/content';
+import { runInfo } from './combatInfo';
 import { cardFace, showCombat } from './combatView';
+import { setExplain } from './hold';
 import { esc, fitCards } from './dom';
 import { levelIcons, renderLevelRules } from './levels';
 import { capture, countTo, flash, fly, type Ghost } from './motion';
@@ -87,6 +89,8 @@ export interface RunViewOptions {
   records: Records;
   /** "New run" on the last screen of a finished run. */
   onNewRun: () => void;
+  /** Set while the first fight's guide hasn't been seen; called once it was. */
+  guide?: { due: () => boolean; done: () => void };
   /** The weather levels of a new run. */
   levels?: Levels;
   /** A saved run to continue instead of starting a new one. */
@@ -134,6 +138,7 @@ export function showRun(root: HTMLElement, options: RunViewOptions): void {
   const render = () => {
     root.onclick = onClick;
     if (screen.name === 'combat') return;
+    setExplain(runInfo);
     setWeatherFx(null);
     // A new screen fades in; redrawing the same one doesn't.
     const entering = scroll !== 'keep';
@@ -183,7 +188,8 @@ export function showRun(root: HTMLElement, options: RunViewOptions): void {
   const showFight = (state: CombatState, label: string) => {
     screen = { name: 'combat', label };
     persist(state);
-    showCombat(root, { state, label, levels: run.levels, grimoire, onFinished: afterFight, onExit, onChange: persist });
+    const onGuided = options.guide?.due() ? options.guide.done : undefined;
+    showCombat(root, { state, label, levels: run.levels, grimoire, onFinished: afterFight, onExit, onChange: persist, onGuided });
   };
 
   const startNodeFight = (node: MapNode, weather: WeatherId) => {
@@ -457,11 +463,11 @@ function renderHeader(run: RunState): string {
     </header>
     <section class="relic-bar" aria-label="${esc(t('run.relicBar'))}">
       ${run.relics
-        .map((id) => `<button class="relic" data-relic="${esc(id)}" title="${esc(relicName(id))}">${RELIC_ICONS[id] ?? '❔'}</button>`)
+        .map((id) => `<button class="relic" data-relic="${esc(id)}" data-info="relic:${esc(id)}" title="${esc(relicName(id))}">${RELIC_ICONS[id] ?? '❔'}</button>`)
         .join('')}
       ${run.potions
         .map(
-          (id) => `<button class="relic potion-icon" data-potion-info="${esc(id)}" title="${esc(recipeName(id))}">${ICONS.potion}</button>`,
+          (id) => `<button class="relic potion-icon" data-potion-info="${esc(id)}" data-info="potion:${esc(id)}" title="${esc(recipeName(id))}">${ICONS.potion}</button>`,
         )
         .join('')}
     </section>

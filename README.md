@@ -10,6 +10,8 @@ A roguelike deck-builder like *Slay the Spire*, built around **weather** and **b
 
 Made for **Android (APK)** first, and also runs in a web browser. iOS and desktop builds may come later.
 
+The first fight explains itself with a short guide, and a **long press** on a card, an enemy or almost anything else tells you what it does.
+
 Plays in **English**, **Korean** (한국어), **Japanese** (日本語), **Simplified Chinese** (简体中文) and **Spanish** (Español): choose under ⚙️ Settings on the title screen. Sound, vibration and weather effects can be turned off there too.
 
 See [PLAN.md](PLAN.md) for the full game design and development plan.

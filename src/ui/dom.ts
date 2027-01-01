@@ -6,7 +6,11 @@
  */
 export function fitCards(root: ParentNode): void {
   const cards = [...root.querySelectorAll<HTMLElement>('.card')];
-  const overflowing = cards.filter((card) => card.scrollHeight > card.clientHeight + 1);
+  // The last text's edge, not scrollHeight: the badges on a card's corners stick out on purpose.
+  const overflowing = cards.filter((card) => {
+    const last = card.querySelector('.card-note') ?? card.querySelector('.card-text');
+    return last instanceof HTMLElement && last.offsetTop + last.offsetHeight > card.clientHeight;
+  });
   for (const card of overflowing) card.classList.add('tight');
 }
 

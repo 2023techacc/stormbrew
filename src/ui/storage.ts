@@ -12,6 +12,7 @@ const RUN_KEY = 'stormbrew.run';
 const GRIMOIRE_KEY = 'stormbrew.grimoire';
 const RECORDS_KEY = 'stormbrew.records';
 const SETTINGS_KEY = 'stormbrew.settings';
+const GUIDE_KEY = 'stormbrew.guide';
 
 function read(key: string): string | null {
   try {
@@ -64,4 +65,14 @@ export function loadSettings(): Settings {
 
 export function saveSettings(settings: Settings): void {
   write(SETTINGS_KEY, JSON.stringify(settings));
+}
+
+/** Whether the next fight starts with the guide: for new players, and when it was asked for in the settings. */
+export function guideDue(records: Records): boolean {
+  const saved = read(GUIDE_KEY);
+  return saved === 'again' || (saved === null && records.runs === 0);
+}
+
+export function saveGuide(state: 'done' | 'again'): void {
+  write(GUIDE_KEY, state);
 }

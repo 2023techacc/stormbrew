@@ -1,7 +1,6 @@
 import type { Levels } from '../data/levels';
 import { WEATHER_ELEMENTS, findBrew } from '../core/brewing';
 import {
-  WEAK_MULTIPLIER,
   cannotPlayReason,
   cardEffects,
   cardNeedsTarget,
@@ -33,28 +32,24 @@ import type {
   CardDef,
   CardInstance,
   Combatant,
-  Effect,
   ElementId,
   RecipeDef,
   CombatEvent,
   CombatState,
-  EnemyMove,
   EnemyState,
   LastingId,
   UnitRef,
   WeatherId,
 } from '../core/types';
 import { sandboxAddCard, sandboxRefillEnergy, sandboxSetWeather } from '../core/sandbox';
-import { MIN_BROUGHT_TURNS, WEATHER_IDS, modifyDamage, skyWeather, turnsUntilChange } from '../core/weather';
+import { WEATHER_IDS, skyWeather, turnsUntilChange } from '../core/weather';
 import { CARDS, getCard } from '../data/cards';
 import { DISTILLED_CARDS } from '../data/distilled';
 import { getEnemy } from '../data/enemies';
 import { RECIPES, SLUDGE, getRecipe } from '../data/recipes';
-import { getSkyCard } from '../data/sky';
 import { listOf, t } from '../i18n';
 import {
   cardName,
-  cardText,
   elementName,
   enemyName,
   moveName,
@@ -65,12 +60,18 @@ import {
   weatherEffect,
   weatherName,
 } from '../i18n/content';
+import { cardArt } from './art/cards';
+import { enemyArt } from './art/enemies';
+import { combatInfo, describeExposure, describeForecast, describeSkyCard, moveIcons } from './combatInfo';
 import { esc, fitCards } from './dom';
 import { combatFeedback } from './feedback';
+import { showGuide } from './guide';
+import { setExplain } from './hold';
 import { levelIcons, renderLevelRules } from './levels';
 import { playSfx } from './sound';
 import { CARD_KIND_COLORS, RARE_COLOR, cardIcon, ELEMENTS, ENEMY_LOOKS, ICONS, RELIC_ICONS, WEATHERS } from './theme';
 import { burst, capture, flash, floatText, fly, motionAllowed, shake } from './motion';
+import { brewItem, cardItem, plainText, recipeItem, richText } from './text';
 import { flashSky, setWeatherFx } from './weatherFx';
 
 export interface CombatViewOptions {
@@ -88,6 +89,8 @@ export interface CombatViewOptions {
   grimoire?: Grimoire;
   /** Called after every change to the fight (for auto-save). */
   onChange?: (state: CombatState) => void;
+  /** Show the first fight's guide; called once it was read or skipped. */
+  onGuided?: (() => void) | undefined;
 }
 
 type Overlay = 'none' | 'recipes' | 'cards' | 'levels';
@@ -349,6 +352,8 @@ export function showCombat(root: HTMLElement, options: CombatViewOptions): void 
   };
 
   render();
+  setExplain((key, el) => combatInfo(state, key, el, known));
+  if (options.onGuided && state.status === 'playing') showGuide(root, options.onGuided);
 }
 
 interface CombatUi {
@@ -395,7 +400,7 @@ function renderCombat(state: CombatState, ui: CombatUi): string {
 
       <p class="hint" aria-live="polite"><span>${esc(hint)}</span></p>
 
-      <section class="player unit" data-unit="player">
+      <section class="player unit" data-unit="player" data-info="player">
         <span class="energy" title="${esc(t('combat.energy'))}">
           <span class="energy-value">${player.energy}/${player.maxEnergy}</span>
         </span>
@@ -415,7 +420,7 @@ function renderCombat(state: CombatState, ui: CombatUi): string {
 
       <footer class="controls">
         <span class="pile" data-pile="draw" title="${esc(t('combat.drawPile'))}">${ICONS.drawPile} ${state.drawPile.length}</span>
-        <button class="stance ${player.exposed ? 'out' : 'cover'} ${canTakeCover(state) ? '' : 'locked'}" data-action="exposure"
+        <button class="stance ${player.exposed ? 'out' : 'cover'} ${canTakeCover(state) ? '' : 'locked'}" data-info="stance" data-action="exposure"
           aria-label="${esc(t(player.exposed ? 'combat.outAria' : 'combat.coverAria'))}">
           <span>${player.exposed ? WEATHERS[state.weather.current].icon : ICONS.cover}</span>
           <small>${esc(t(player.exposed ? 'combat.out' : 'combat.cover'))}</small>
@@ -469,11 +474,11 @@ function renderEnemy(
   const def = getEnemy(enemy.defId);
   const hunter = [...def.moves, ...(def.phase2?.moves ?? [])].some((m) => m.exposedBonus);
   return `
-    <button class="enemy unit ${targeting ? 'targetable' : ''}" data-enemy="${index}" data-unit="enemy-${index}"
+    <button class="enemy unit ${targeting ? 'targetable' : ''}" data-enemy="${index}" data-unit="enemy-${index}" data-info="enemy:${index}"
       aria-label="${esc(t('combat.enemyAria', { name, hp: enemy.hp }))}">
       <span class="intent ${intentParts.length ? '' : 'idle'}" title="${esc(t('combat.nextMove', { move: moveName(move.name) }))}">${intentParts.join(' ') || esc(moveName(move.name))}</span>
       ${move.shatter ? `<small class="intent-note">${esc(t('combat.shatter', { n: SHATTER_MULTIPLIER, hp: shatterPreview(state, move, damage) }))}</small>` : ''}
-      <span class="enemy-body" style="--unit-color: ${look.color}">${look.icon}</span>
+      <span class="enemy-body" style="--unit-color: ${look.color}">${enemyArt(enemy.defId) || look.icon}</span>
       <span class="unit-name">
         ${esc(name)}
         ${
@@ -498,8 +503,8 @@ function renderLasting(state: CombatState): string {
     const def = getCard(id);
     const n = lastingCount(state, id);
     const name = cardName(def);
-    return `<button class="lasting-badge" data-action="lasting" data-lasting="${id}" title="${esc(name)}"
-      aria-label="${esc(t('combat.lastingAria', { name }))}">${cardIcon(def)}${n > 1 ? `<small>×${n}</small>` : ''}</button>`;
+    return `<button class="lasting-badge" data-action="lasting" data-lasting="${id}" data-info="card:${id}" title="${esc(name)}"
+      aria-label="${esc(t('combat.lastingAria', { name }))}">${cardArt(def)}${n > 1 ? `<small>×${n}</small>` : ''}</button>`;
   });
   return ` <span class="lasting-badges">${badges.join('')}</span>`;
 }
@@ -618,7 +623,7 @@ export function cardFace(
   const rare = def.rarity === 'rare';
   const aria = t('card.aria', { name, cost, text: plainText(item, weather, options.weak) + infusionText });
   return `
-    <button class="card ${infusion ? 'infused' : ''} ${options.attuned ? 'attuned' : ''} ${rare ? 'rare' : ''} ${options.className ?? ''}" ${options.attrs ?? ''}
+    <button class="card ${infusion ? 'infused' : ''} ${options.attuned ? 'attuned' : ''} ${rare ? 'rare' : ''} ${options.className ?? ''}" data-info="card:${esc(def.id)}" ${options.attrs ?? ''}
       style="--card-color: ${CARD_KIND_COLORS[def.kind]}${rare ? `; --rare-color: ${RARE_COLOR}` : ''}${attunedTo ? `; --attuned-color: ${WEATHERS[attunedTo].color}` : ''}${options.style ? `; ${options.style}` : ''}"
       aria-label="${esc(aria)}${rare ? ` ${esc(t('card.rare'))}` : ''}${options.tuned ? ` ${esc(t('card.tuned'))}` : ''}${options.attuned ? ` ${esc(t('card.attunedNow'))}` : ''}">
       ${rare ? `<span class="card-rarity" title="${esc(t('card.rare'))}">${ICONS.rare}</span>` : ''}
@@ -628,7 +633,7 @@ export function cardFace(
       ${infusion ? `<span class="card-infusion" style="--chip-color: ${ELEMENTS[infusion].color}" title="${esc(t('card.infused'))}">${ELEMENTS[infusion].icon}</span>` : ''}
       ${options.tuned ? `<span class="card-tuned" title="${esc(t('card.tuned'))}">${ICONS.tuned}</span>` : ''}
       <span class="card-name" style="--name-em: ${longestWordEm(name).toFixed(2)}">${esc(name)}</span>
-      <span class="card-icon">${cardIcon(def)}</span>
+      <span class="card-icon">${cardArt(def)}</span>
       <span class="card-text">${richText(item, weather, options.weak)}${esc(infusionText)}</span>
       ${options.note ? `<span class="card-note">${esc(options.note)}</span>` : ''}
     </button>
@@ -649,7 +654,7 @@ function renderSandboxTools(): string {
 function renderCardPicker(): string {
   const row = (def: CardDef) => `
     <li><button class="picker-row" data-add-card="${esc(def.id)}">
-      <span class="picker-icon">${cardIcon(def)}</span>
+      <span class="picker-icon">${cardArt(def)}</span>
       <span class="recipe-body"><strong>${esc(cardName(def))}</strong> (${def.cost}) ${richText(cardItem(def), 'clear')}</span>
     </button></li>`;
   return `
@@ -677,7 +682,7 @@ function renderPotions(state: CombatState, selected: number | null): string {
       ${state.potions
         .map((id, i) => {
           const recipe = getRecipe(id);
-          return `<button class="potion ${selected === i ? 'selected' : ''}" data-potion="${i}" title="${esc(recipeName(id))}">
+          return `<button class="potion ${selected === i ? 'selected' : ''}" data-potion="${i}" data-info="potion:${esc(id)}" title="${esc(recipeName(id))}">
             ${ICONS.potion}<small>${recipe.elements.map((e) => ELEMENTS[e].icon).join('')}</small></button>`;
         })
         .join('')}
@@ -710,7 +715,7 @@ function renderCauldron(state: CombatState, known: (recipeId: string) => boolean
   if (state.bottleNext > 0) preview += ` <strong>${ICONS.potion} ${esc(t('cauldron.bottled'))}</strong>`;
   if (state.doubleNext > 0) preview += ` <strong>${ICONS.double} ${esc(t('cauldron.doubled'))}</strong>`;
   return `
-    <button class="cauldron" data-action="recipes" aria-label="${esc(t('cauldron.aria'))}">
+    <button class="cauldron" data-info="cauldron" data-action="recipes" aria-label="${esc(t('cauldron.aria'))}">
       <span class="cauldron-row">
         <span class="cauldron-icon">${ICONS.cauldron}</span>
         <span class="slots">${slots}</span>
@@ -784,7 +789,7 @@ function renderForecast(state: CombatState): string {
       ? t('forecast.nextTurn')
       : t('forecast.inTurns', { n: turns });
   return `
-    <button class="forecast" data-action="forecast" aria-label="${esc(t('forecast.aria'))}">
+    <button class="forecast" data-info="weather" data-action="forecast" aria-label="${esc(t('forecast.aria'))}">
       <span class="forecast-now" style="--chip-color: ${WEATHERS[current].color}">
         <span class="forecast-icon">${WEATHERS[current].icon}</span>
         <span class="forecast-text">
@@ -805,58 +810,6 @@ function renderForecast(state: CombatState): string {
       }
     </button>
   `;
-}
-
-/** An enemy's move as icons and numbers. */
-export function moveIcons(move: EnemyMove, damage: number, block: number, exposed: boolean, statusExtra = 0): string[] {
-  const hits = (move.hits ?? 1) > 1 ? `×${move.hits}` : '';
-  return [
-    move.weather ? WEATHERS[move.weather].icon : '',
-    move.shatter ? `${ICONS.shatter}${ICONS.block}×${SHATTER_MULTIPLIER}` : '',
-    move.damage ? `${ICONS.attack} ${damage}${hits}${move.element === 'fire' ? ICONS.burn : ''}${exposed && move.exposedBonus ? ICONS.hunter : ''}` : '',
-    block ? `${ICONS.block} ${block}` : '',
-    move.heal ? `${ICONS.heal} ${move.heal}` : '',
-    move.status ? `${ICONS[move.status.status]} ${move.status.amount + statusExtra}` : '',
-    move.stealElement ? ICONS.steal : '',
-  ].filter(Boolean);
-}
-
-/** What standing out (or taking cover) means in the current weather. */
-function describeExposure(state: CombatState): string {
-  const weather = state.weather.current;
-  const element = WEATHER_ELEMENTS[weather];
-  if (!state.player.exposed) return `${ICONS.cover} ${t('exposure.cover')}`;
-  if (!element) return t('exposure.outClear', { weather: weatherName(weather) });
-  const harm = weather === 'storm' ? ` ${t('exposure.lightning')}` : weather === 'heatwave' ? ` ${t('exposure.burn')}` : '';
-  const out = t('exposure.out', { weather: weatherName(weather), icon: ELEMENTS[element].icon, element: elementName(element) });
-  return out + harm;
-}
-
-/** What isn't in the forecast bar itself, which shows what the weather does. */
-function describeForecast(state: CombatState): string {
-  const next = state.weather.forecast[0];
-  const turns = turnsUntilChange(state.weather, state.turn);
-  const change = hasRelic(state, 'skyAnchor')
-    ? `${ICONS.anchor} ${t('forecast.anchoredLong')} `
-    : next
-      ? `${turns === 1 ? t('forecast.next1', { sky: describeSkyCard(next) }) : t('forecast.next', { sky: describeSkyCard(next), n: turns })} ${t('forecast.beat', { n: MIN_BROUGHT_TURNS })} `
-      : '';
-  return `${change}${describeExposure(state)} ${ICONS.sky} ${t('forecast.sky', { summary: summarizeSky(state.weather.skyDeck) })}`;
-}
-
-/** "Monsoon (Rain, 5 turns)" or just "Storm" for a basic card. */
-function describeSkyCard(id: string): string {
-  const card = getSkyCard(id);
-  const name = skyName(id);
-  const weather = weatherName(card.weather);
-  return name === weather ? weather : t('sky.cardDetail', { name, weather, turns: card.turns });
-}
-
-/** "2 Storm, 1 Rain, …" */
-export function summarizeSky(sky: readonly string[]): string {
-  const counts = new Map<string, number>();
-  for (const id of sky) counts.set(skyName(id), (counts.get(skyName(id)) ?? 0) + 1);
-  return [...counts].map(([name, n]) => t('sky.count', { n, name })).join(t('list.sep'));
 }
 
 /** A short message about the most important thing that just happened. */
@@ -940,50 +893,6 @@ function describeEvents(state: CombatState, events: CombatEvent[]): string {
     }
   }
   return messages.join(' ');
-}
-
-interface HasText {
-  effects: readonly Effect[];
-  text: string;
-  /** How much less its damage is than its effects say. */
-  less?: number | undefined;
-}
-
-/** A card's effects with its text in the current language. */
-function cardItem(def: CardDef): HasText {
-  return { effects: def.effects, text: cardText(def) };
-}
-
-/** A recipe's effects with its text in the current language. */
-function recipeItem(id: string): HasText {
-  return { effects: getRecipe(id).effects, text: recipeText(id) };
-}
-
-/** The same for brewing it now, when a weather level may have watered it down. */
-function brewItem(id: string, state: CombatState): HasText {
-  return { ...recipeItem(id), less: state.rules?.brewDamage };
-}
-
-/** The damage of the first damage effect, before and after weather and the player's Weak. */
-function damageNumbers(item: HasText, weather: WeatherId, weak = false): { base: number; now: number } | null {
-  const effect = item.effects.find((e) => e.type === 'damage');
-  if (!effect || effect.type !== 'damage') return null;
-  const modified = modifyDamage(Math.max(0, effect.amount - (item.less ?? 0)), effect.element, weather);
-  return { base: effect.amount, now: weak ? Math.floor(modified * WEAK_MULTIPLIER) : modified };
-}
-
-/** Card or recipe text with `{damage}` filled in. */
-function plainText(item: HasText, weather: WeatherId, weak = false): string {
-  return item.text.replace('{damage}', String(damageNumbers(item, weather, weak)?.now ?? ''));
-}
-
-/** Like plainText, as HTML, with damage changed by weather or Weak highlighted. */
-function richText(item: HasText, weather: WeatherId, weak = false): string {
-  const damage = damageNumbers(item, weather, weak);
-  if (!damage || !item.text.includes('{damage}')) return esc(plainText(item, weather, weak));
-  const [before = '', after = ''] = esc(item.text).split('{damage}');
-  const change = damage.now > damage.base ? 'buffed' : damage.now < damage.base ? 'nerfed' : '';
-  return `${before}<span class="${change}">${damage.now}</span>${after}`;
 }
 
 function unitSelector(ref: UnitRef): string {
@@ -1118,7 +1027,7 @@ function animateChanges(
     if (!is || !unit) continue;
     if (was.alive && !is.alive) {
       const enemy = state.enemies[Number(key.split('-')[1])];
-      fall(unit, enemy ? (ENEMY_LOOKS[enemy.defId]?.icon ?? '👾') : '👾');
+      fall(unit, (enemy && enemyArt(enemy.defId)) || '👾');
       continue;
     }
     if (!is.alive) continue;
@@ -1173,7 +1082,7 @@ function slideHp(unit: HTMLElement, was: ShownUnit, is: ShownUnit): void {
 }
 
 /** A defeated enemy's figure tips over and fades while the puff of smoke takes its place. */
-function fall(unit: HTMLElement, icon: string): void {
+function fall(unit: HTMLElement, picture: string): void {
   flash(unit, 'dying');
   const body = unit.querySelector<HTMLElement>('.enemy-body');
   if (!body || !motionAllowed()) return;
@@ -1181,7 +1090,7 @@ function fall(unit: HTMLElement, icon: string): void {
   const figure = document.createElement('span');
   figure.className = 'falling';
   figure.setAttribute('aria-hidden', 'true');
-  figure.textContent = icon;
+  figure.innerHTML = picture;
   Object.assign(figure.style, {
     left: `${body.offsetLeft}px`,
     top: `${body.offsetTop}px`,

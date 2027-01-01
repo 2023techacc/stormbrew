@@ -567,11 +567,14 @@ The rules are in `src/data/levels.ts`:
 - Weather appears as a background color tint plus simple particles (rain lines,
   snow dots, a lightning flash).
 - Cards are text plus an icon in a colored frame by type.
-- All visuals come from a single theme file, so real art can be swapped in
-  later without changing game code.
-- **Planned: an art revamp.** Playtesting says the icon, sounds and animations
-  work, but the enemy and card pictures (emoji for now) should be redrawn
-  overall later on, with a consistent style.
+- Colors and icons come from a single theme file (`src/ui/theme.ts`).
+- **Pictures**: every enemy and every card has its own, drawn in code as flat
+  SVG shapes without outlines (`src/ui/art`), so there are no image files and
+  they are sharp at any size. Cards share parts (the same flame, drop, bolt,
+  cloud and cauldron), and a Flask or Essence is drawn from its recipe's
+  elements. A test fails when a new enemy or card has no picture. Elements,
+  weathers, relics and map spots keep their emoji: those are also written
+  inside texts, where a picture can't go.
 
 ### 6.4 Languages
 - **English** (the default), **Korean**, **Japanese**, **Simplified Chinese**
@@ -643,6 +646,17 @@ The rules are in `src/data/levels.ts`:
   cauldron, on the game's night blue. The art is plain shapes in
   `resources/icon.svg`, and the Android icon and splash screen use the same
   shapes as a vector, so they are sharp on every screen.
+
+### 6.6 Learning the game
+- **First fight's guide** (`src/ui/guide.ts`): seven short notes light up one
+  part of the screen at a time (enemy, hand, energy and HP, weather, Out/Cover,
+  cauldron, End turn). Only players without a finished run see it, once; it can
+  be skipped, and Settings can bring it back for the next fight.
+- **Long press** (`src/ui/hold.ts`, right-click on a computer) explains
+  whatever is under the finger: an enemy's next move in words, its traits and
+  statuses; a card at full size with the words it uses; you, with your relics;
+  the weather, the cauldron, Out/Cover, potions and piles. It works on the map,
+  shop and reward screens too. Letting go never also taps the thing.
 
 ---
 
@@ -717,7 +731,7 @@ Important choices:
 | 6 | **Discovery & potions** ✅ | Grimoire (persistent), Bottling, potions, auto-save and resume |
 | 7 | **Identity** (A–D done, see §11) | The features that make Stormbrew play differently from *Slay the Spire*: Exposure, enemy cauldrons, the Sky Deck, Distilling |
 | 8 | **MVP content & balance** ✅ | MVP content targets reached (§5), events, a balance pass with a computer player and `WEATHER_INTERVAL` tested (§12). Playtesting on real phones is still to do |
-| 9 | **Polish** (in progress) | Languages (English, Korean, Japanese, Simplified Chinese and Spanish) ✅. Round 1 ✅: animations, sound, vibration feedback, weather particles, app icon and splash screen (§6.5). Round 2 ✅: every screen fits the phone without scrolling (§6.2), fewer vibrations. Round 3 ✅: more motion (health bars, turns, defeated enemies, results, run screens; §6.5). Later: new enemy and card art (§6.3). Next rounds follow feedback from playing on a phone |
+| 9 | **Polish** (in progress) | Languages (English, Korean, Japanese, Simplified Chinese and Spanish) ✅. Round 1 ✅: animations, sound, vibration feedback, weather particles, app icon and splash screen (§6.5). Round 2 ✅: every screen fits the phone without scrolling (§6.2), fewer vibrations. Round 3 ✅: more motion (health bars, turns, defeated enemies, results, run screens; §6.5). Round 4 ✅: a guide for the first fight, long-press explanations (§6.6), and pictures for every enemy and card (§6.3). Next rounds follow feedback from playing on a phone |
 | 10 | **Expansion** (in progress) | Acts 2–3 with their own enemies, elites and bosses, and boss relics ✅ (§5.6). Rare and Lasting cards, relics, recipes, potions by act and events ✅ (§5.7). Weather levels and records ✅ (§5.8). Later: Fog/Gale/Eclipse, a second character, iOS/desktop builds |
 
 Milestones 1–3 prove the game's core idea. If combat with weather and brewing
