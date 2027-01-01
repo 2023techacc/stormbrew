@@ -253,5 +253,7 @@ describe('new enemy moves', () => {
     expect(attack(0)).toEqual({ lost: 18, blocked: 0, broke: undefined });
     expect(attack(30)).toEqual({ lost: 8, blocked: 10, broke: { type: 'shatter', amount: 30 } });
     expect(attack(60)).toEqual({ lost: 0, blocked: 18, broke: { type: 'shatter', amount: 54 } });
+    s.rules = { ...s.rules, chip: 1 }; // Storm 10: an attack never costs nothing
+    expect(attack(60).lost).toBe(1);
   });
 });

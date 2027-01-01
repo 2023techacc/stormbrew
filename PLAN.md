@@ -2470,3 +2470,16 @@ It also made nearly all of these fights' difficulty: they cost 20.8 HP on averag
 
 Now: 3 Block stop 1 damage. Trample 18 (was 12), Crush and Tail Sweep 20 (13), Ice Shards 6×3 (4×3), Glacial Bite 29 (19).
 Under the enemy's next move the fight says what it is and how much HP it would cost with the Block you have now.
+
+Planned player on the same seeds (none and all 5: 60 runs, the others 240):
+
+| Levels | Before | New attacks, same player | New attacks, trained again | Difference to before |
+|---|---|---|---|---|
+| None | not run | | 100% | |
+| All at 5 | not run | | 98% | |
+| All at 8 | 78% ±5 | 80% ±5 | 86% ±4 | +8.8 ±6.9 |
+| All at 10 | 14% ±4 | 16% ±5 | 15% ±5 | +0.8 ±5.7 |
+
+- At all 8, 7 of 240 runs now end in Act 2 (29 before), but 19 end in Act 1 (9): the player gives up some early safety for later acts.
+- At all 10 most lost runs end in Act 1 (114 of 205), before any shattering attack.
+- Block is worth more: Earthen Wall is taken in 97% of its offers at all 8 and 10 (81% by the player from before), Brace in 76% (64%).

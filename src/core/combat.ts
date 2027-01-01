@@ -448,7 +448,7 @@ export function shatterPreview(state: CombatState, move: EnemyMove, amount: numb
   const player = { ...state.player };
   let lost = 0;
   for (let hit = 0; hit < (move.hits ?? 1); hit++) lost += dealDamage(player, amount, SHATTER_MULTIPLIER).hpLost;
-  return lost;
+  return amount > 0 ? Math.min(state.player.hp, Math.max(lost, state.rules?.chip ?? 0)) : 0;
 }
 
 /** How much Block an enemy's move gives it in this weather. */
